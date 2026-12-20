@@ -898,6 +898,24 @@ async function toggleVote(ideaId){
     else await cols.votes.doc(id).set({idea: ideaId, by: me, at: new Date().toISOString()});
   } catch (e) { DBNOTE = 'Vote impossible, réessaie.'; render(); }
 }
+// Modification d'une proposition par la personne qui l'a créée
+let IEDIT = '';
+function ideaEditRow(i){
+  return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="ied-name" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" style="margin-top:6px">` : ''}<div class="actions" style="margin-top:8px"><button class="main" data-act="iesave" data-id="${esc(i.id)}">Enregistrer</button><button class="ghost" data-act="iecancel">Annuler</button></div></div>`;
+}
+async function ideaSave(ideaId){
+  const i = IDEAS_DOCS[ideaId];
+  if (!i || (i.by !== me && i.saisi !== me) || !writeOk()) return;
+  const name = ($('ied-name')?.value || '').trim();
+  if (!name) { DBNOTE = 'Le nom du plat ne peut pas être vide.'; render(); return; }
+  const acc = i.t === 'plat' ? ($('ied-acc')?.value || '').trim() : '';
+  try {
+    await cols.ideas.doc(ideaId).set(Object.assign(clone(i), {name, acc}));
+    // Le nom reste le même dans les créneaux où ce plat est déjà placé
+    for (const s of Object.keys(SLOTS_DOCS)) if (SLOTS_DOCS[s].ideaId === ideaId) await cols.slots.doc(s).set(Object.assign(clone(SLOTS_DOCS[s]), {name}));
+    IEDIT = ''; DBNOTE = ''; render();
+  } catch (e) { DBNOTE = 'Modification impossible, réessaie.'; render(); }
+}
 async function delIdea(ideaId){
   const i = IDEAS_DOCS[ideaId];
   if (!i || (i.by !== me && i.saisi !== me) || !writeOk()) return;
@@ -1262,7 +1280,7 @@ function viewIdeas(){
   const groups = COURSES.map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
-    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + ' · ' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + ' · ' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="iedit" data-id="${esc(i.id)}">modifier</button> <button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
   }).join('');
   return `${subTabs('ideas')}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
@@ -1610,6 +1628,9 @@ document.addEventListener('click', e => {
   if (act === 'nav') { VIEW = d.to; render(); return; }
   if (act === 'vote') { toggleVote(d.id); return; }
   if (act === 'idel') { delIdea(d.id); return; }
+  if (act === 'iedit') { IEDIT = d.id; render(); return; }
+  if (act === 'iecancel') { IEDIT = ''; render(); return; }
+  if (act === 'iesave') { ideaSave(d.id); return; }
   if (act === 'iadd') { addIdea(); return; }
   if (act === 'ityp') { ITYP = d.k; render(); return; }
   if (act === 'unslot') { unslot(d.doc); return; }
