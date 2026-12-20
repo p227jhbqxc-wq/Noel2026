@@ -179,8 +179,8 @@ main{padding-bottom:110px}
 .vcount{flex:none;font-family:"Fraunces",Georgia,serif;font-size:1.9rem;font-weight:700;color:var(--accent);line-height:1}
 .vbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0}
 .vbar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1d5b3a,#d6a632);transition:width .5s var(--ease)}
-.vfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.vrow{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.vfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.vrow{display:flex;gap:4px;flex-wrap:wrap;min-width:0;min-height:36px;align-items:center;align-content:flex-end}
 .vav{display:inline-block;width:34px;height:34px}
 .vav .av{width:34px;height:34px}
 .vbtn{min-width:130px;padding:10px 18px}
@@ -412,8 +412,9 @@ h3.who-h + .when{margin-left:54px}
 .vname b,.idea-row b{display:block;overflow-wrap:anywhere}
 @media (max-width:600px){h3.who-h + *{margin-left:54px}.card{padding:14px 14px}}
 /* Pouces : boutons vote et pouce en bas */
-.vbtns{display:flex;gap:8px;align-items:center}
-.vdown{min-width:0;padding:10px 14px;font-size:1rem;line-height:1}
+.vbtns{display:flex;gap:8px;align-items:center;justify-self:end;flex:none}
+.vdown{width:46px;min-width:46px;padding:10px 0;font-size:1rem;line-height:1;text-align:center}
+.vbtns .vbtn{width:124px;min-width:124px;justify-content:center;white-space:nowrap}
 .vcount.neg{color:var(--muted)}
 .vav.vneg .av{box-shadow:0 0 0 2px #b5232c,0 2px 8px rgba(42,36,32,.16);opacity:.7}
 /* Liste : colonnes alignées (nom, personne, retirer) sur web et mobile */
@@ -434,6 +435,20 @@ details.card > .addfree > select.wide,details.card > .addfree > input.wide{grid-
 details.card > .addfree > .main{grid-column:1 / -1;width:100%}
 details.card > .addfree > select.unit,details.card > .addfree > input.sm,details.card > .addfree > select.sm{min-width:0;width:100%}
 details.card > .addfree > select,details.card > .addfree > input{height:44px;box-sizing:border-box}
+/* États des boutons de vote : activé = plein, désactivé = contour gris */
+.vbtns .vbtn{border:1.5px solid #d9ccb2;border-radius:999px;transition:background .15s,color .15s,border-color .15s}
+.vbtn.vote.on{background:#1d5b3a;color:#fff;border-color:#1d5b3a;box-shadow:0 3px 10px rgba(29,91,58,.28)}
+.vbtn.vote.off{background:#fffefb;color:#1d5b3a;border-color:#b9cdbf}
+.vbtn.vdown.on{background:#b5232c;color:#fff;border-color:#b5232c;box-shadow:0 3px 10px rgba(181,35,44,.28)}
+.vbtn.vdown.off{background:#fffefb;border-color:#d9ccb2;color:#8a7f72;filter:grayscale(1);opacity:.7}
+.vbtn:focus-visible{outline:2px solid #1d5b3a;outline-offset:2px}
+
+/* Pouces : icônes seules, style trait minimaliste */
+.vbtns .vbtn{width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.vbtns .vbtn .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vbtn.vote.off .ic{stroke:#1d5b3a}
+.vbtn.vdown.off .ic{stroke:#8a7f72}
+.vbtn.vdown.off{filter:none;opacity:1}
 </style>
 </head>
 <body>
@@ -525,6 +540,8 @@ const ICO = {
   calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
   pen: svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   filter: svgI('<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>'),
+  thumbUp: svgI('<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7 11l4-7a2 2 0 0 1 2 2v3h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.9 20H7"/>'),
+  thumbDown: svgI('<g transform="rotate(180 12 12)"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7 11l4-7a2 2 0 0 1 2 2v3h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.9 20H7"/></g>'),
   trash: svgI('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>'),
   vote: svgI('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.7-4.7"/>'),
   leaf: svgI('<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15z"/><path d="M5 19 13 11"/>'),
@@ -1362,10 +1379,10 @@ function viewVotes(){
       if (s > 0) rank++;
       const acc = i.t === 'plat' && i.acc ? 'avec ' + esc(i.acc) + '<br>' : '';
       const voters = vs.map(v => `<span class="vav${voteVal(v) < 0 ? ' vneg' : ''}" title="${esc(v.by)} : ${voteVal(v) < 0 ? 'pouce en bas' : 'pouce en haut'}">${avatarHTML(v.by)}</span>`).join('');
-      return `<div class="vcard${mv ? ' mine' : ''}"><div class="vtop"><span class="vrank">${s > 0 ? rank : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${acc}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount${s < 0 ? ' neg' : ''}">${s > 0 ? '+' + s : s}</span></div><div class="vbar"><span style="width:${Math.round(100 * Math.max(0, s) / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters || '<span class="when">Pas encore de vote</span>'}</div><div class="vbtns"><button class="${mv === 1 ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}" aria-pressed="${mv === 1}">👍 ${mv === 1 ? 'Voté' : 'Voter'}</button><button class="${mv === -1 ? 'main' : 'ghost'} vdown" data-act="vdown" data-id="${esc(i.id)}" aria-pressed="${mv === -1}" aria-label="Pouce en bas">👎</button></div></div></div>`;
+      return `<div class="vcard${mv ? ' mine' : ''}"><div class="vtop"><span class="vrank">${s > 0 ? rank : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${acc}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount${s < 0 ? ' neg' : ''}">${s > 0 ? '+' + s : s}</span></div><div class="vbar"><span style="width:${Math.round(100 * Math.max(0, s) / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters || '<span class="when">Pas encore de vote</span>'}</div><div class="vbtns"><button class="vbtn vdown ${mv === -1 ? 'on' : 'off'}" data-act="vdown" data-id="${esc(i.id)}" aria-pressed="${mv === -1}" title="Pouce en bas" aria-label="Pouce en bas">${ICO.thumbDown}</button><button class="vbtn vote ${mv === 1 ? 'on' : 'off'}" data-act="vote" data-id="${esc(i.id)}" aria-pressed="${mv === 1}" title="Pouce en haut" aria-label="Pouce en haut">${ICO.thumbUp}</button></div></div></div>`;
     }).join('');
   };
-  return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). 👍 si tu aimes, 👎 si tu n'en veux pas. Les plats sont classés par préférence.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
+  return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakHTML(){
