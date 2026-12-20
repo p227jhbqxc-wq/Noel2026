@@ -405,6 +405,11 @@ h3.who-h + .when{margin-left:54px}
 .vname .when,.idea-row .when{line-height:1.45}
 .vname b,.idea-row b{display:block;overflow-wrap:anywhere}
 @media (max-width:600px){h3.who-h + *{margin-left:54px}.card{padding:14px 14px}}
+/* Pouces : boutons vote et pouce en bas */
+.vbtns{display:flex;gap:8px;align-items:center}
+.vdown{min-width:0;padding:10px 14px;font-size:1rem;line-height:1}
+.vcount.neg{color:var(--muted)}
+.vav.vneg .av{box-shadow:0 0 0 2px #b5232c,0 2px 8px rgba(42,36,32,.16);opacity:.7}
 </style>
 </head>
 <body>
@@ -897,12 +902,15 @@ async function addIdea(){
     document.querySelectorAll('details[data-key="add-idea"]').forEach(d => { d.open = false; });
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
-async function toggleVote(ideaId){
+// Vote : +1 (pouce en haut) ou -1 (pouce en bas). Un vote sans valeur compte comme +1.
+const voteVal = v => (v && v.val === -1 ? -1 : 1);
+async function toggleVote(ideaId, val = 1){
   if (!writeOk()) return;
   const id = ideaId + '__' + me;
+  const cur = VOTES_DOCS[id];
   try {
-    if (VOTES_DOCS[id]) await cols.votes.doc(id).delete();
-    else await cols.votes.doc(id).set({idea: ideaId, by: me, at: new Date().toISOString()});
+    if (cur && voteVal(cur) === val) await cols.votes.doc(id).delete();
+    else await cols.votes.doc(id).set({idea: ideaId, by: me, at: new Date().toISOString(), val});
   } catch (e) { DBNOTE = 'Vote impossible, réessaie.'; render(); }
 }
 // Modification d'une proposition par la personne qui l'a créée
@@ -936,7 +944,7 @@ async function delIdea(ideaId){
 function ideasFor(course){
   const placed = new Set(Object.values(SLOTS_DOCS).map(d => d.ideaId).filter(Boolean));
   return Object.keys(IDEAS_DOCS)
-    .map(id => Object.assign({id}, IDEAS_DOCS[id], {votes: Object.values(VOTES_DOCS).filter(v => v.idea === id).length}))
+    .map(id => Object.assign({id}, IDEAS_DOCS[id], {votes: Object.values(VOTES_DOCS).filter(v => v.idea === id).reduce((s, v) => s + voteVal(v), 0)}))
     .filter(i => i.t === course && !placed.has(i.id) && i.votes > 0)
     .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, 'fr'));
 }
@@ -1311,22 +1319,27 @@ function viewIdeasOld(){
 // Espace votes : classement visuel par type de plat
 function viewVotes(){
   const votesOf = id => Object.values(VOTES_DOCS).filter(v => v.idea === id);
-  const votersOf = id => Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].idea === id).map(k => VOTES_DOCS[k].by);
+  const scoreOf = id => votesOf(id).reduce((t, v) => t + voteVal(v), 0);
+  const myVal = id => (VOTES_DOCS[id + '__' + me] ? voteVal(VOTES_DOCS[id + '__' + me]) : 0);
   const ideas = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
   const placed = new Set(Object.values(SLOTS_DOCS).map(d => d.ideaId).filter(Boolean));
-  const max = Math.max(1, ...ideas.map(i => votesOf(i.id).length));
-  const mine = ideas.filter(i => !!VOTES_DOCS[i.id + '__' + me]).length;
+  const max = Math.max(1, ...ideas.map(i => scoreOf(i.id)));
+  const mine = ideas.filter(i => myVal(i.id) !== 0).length;
   const section = k => {
-    const list = ideas.filter(i => i.t === k).sort((a, b) => votesOf(b.id).length - votesOf(a.id).length || a.name.localeCompare(b.name, 'fr'));
+    const list = ideas.filter(i => i.t === k).sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.name.localeCompare(b.name, 'fr'));
     if (!list.length) return '';
-    return `<h3 class="vsec">${LABEL[k]}s</h3>` + list.map((i, n) => {
-      const c = votesOf(i.id).length;
-      const isMine = !!VOTES_DOCS[i.id + '__' + me];
-      const voters = votersOf(i.id);
-      return `<div class="vcard${isMine ? ' mine' : ''}"><div class="vtop"><span class="vrank">${c ? n + 1 : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${i.t === 'plat' && i.acc ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount">${c}</span></div><div class="vbar"><span style="width:${Math.round(100 * c / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters.map(v => `<span class="vav" title="${esc(v)}">${avatarHTML(v)}</span>`).join('') || '<span class="when">Pas encore de vote</span>'}</div><button class="${isMine ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}">${isMine ? ICO.heartOn + ' Voté' : ICO.heart + ' Voter'}</button></div></div>`;
+    let rank = 0;
+    return `<h3 class="vsec">${LABEL[k]}s, par préférence</h3>` + list.map(i => {
+      const vs = votesOf(i.id);
+      const s = scoreOf(i.id);
+      const mv = myVal(i.id);
+      if (s > 0) rank++;
+      const acc = i.t === 'plat' && i.acc ? 'avec ' + esc(i.acc) + '<br>' : '';
+      const voters = vs.map(v => `<span class="vav${voteVal(v) < 0 ? ' vneg' : ''}" title="${esc(v.by)} : ${voteVal(v) < 0 ? 'pouce en bas' : 'pouce en haut'}">${avatarHTML(v.by)}</span>`).join('');
+      return `<div class="vcard${mv ? ' mine' : ''}"><div class="vtop"><span class="vrank">${s > 0 ? rank : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${acc}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount${s < 0 ? ' neg' : ''}">${s > 0 ? '+' + s : s}</span></div><div class="vbar"><span style="width:${Math.round(100 * Math.max(0, s) / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters || '<span class="when">Pas encore de vote</span>'}</div><div class="vbtns"><button class="${mv === 1 ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}" aria-pressed="${mv === 1}">👍 ${mv === 1 ? 'Voté' : 'Voter'}</button><button class="${mv === -1 ? 'main' : 'ghost'} vdown" data-act="vdown" data-id="${esc(i.id)}" aria-pressed="${mv === -1}" aria-label="Pouce en bas">👎</button></div></div></div>`;
     }).join('');
   };
-  return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Plusieurs choix possibles.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
+  return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). 👍 si tu aimes, 👎 si tu n'en veux pas. Les plats sont classés par préférence.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakHTML(){
@@ -1633,7 +1646,8 @@ document.addEventListener('click', e => {
   if (act === 'cfn') { CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
   if (act === 'nav') { VIEW = d.to; render(); return; }
-  if (act === 'vote') { toggleVote(d.id); return; }
+  if (act === 'vote') { toggleVote(d.id, 1); return; }
+  if (act === 'vdown') { toggleVote(d.id, -1); return; }
   if (act === 'idel') { delIdea(d.id); return; }
   if (act === 'iedit') { IEDIT = d.id; render(); return; }
   if (act === 'iecancel') { IEDIT = ''; render(); return; }
