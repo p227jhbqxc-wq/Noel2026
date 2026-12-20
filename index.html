@@ -116,7 +116,13 @@ details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:"+";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--green);font-weight:700;font-size:1.1rem;transition:transform .25s var(--ease)}
 details.card[open] summary::after{transform:rotate(45deg)}
 details.card[open]>summary{margin-bottom:8px}
-.idea-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.idea-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px;padding:10px 0;border-bottom:1px dashed #e8dcc8}
+.idea-row:last-child{border-bottom:0}
+.iacts{display:flex;gap:6px;align-items:center;padding-top:0}
+.iicon{width:34px;height:34px;border-radius:50%;border:1.5px solid #e6d9c2;background:#fffefb;color:var(--accent,#1d5b3a);display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.iicon svg{width:17px;height:17px}
+.iicon-del{color:#b5232c}
+.iicon:hover{background:#f7efe2}
 .votes{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--green);font-weight:700;font-family:"Fraunces",Georgia,serif;font-size:1.2rem}
 .card.idea .actions{margin-top:10px}
 .garland{position:relative;height:34px;margin:0 -18px 12px}
@@ -410,6 +416,14 @@ h3.who-h + .when{margin-left:54px}
 .vdown{min-width:0;padding:10px 14px;font-size:1rem;line-height:1}
 .vcount.neg{color:var(--muted)}
 .vav.vneg .av{box-shadow:0 0 0 2px #b5232c,0 2px 8px rgba(42,36,32,.16);opacity:.7}
+/* Liste : colonnes alignées (nom, personne, retirer) sur web et mobile */
+.mrow:has(> select){display:grid;grid-template-columns:minmax(0,1fr) 132px 60px;align-items:center;gap:8px}
+.mrow:has(> select) > select{width:100%;min-width:0}
+.mrow:has(> select) > .link{justify-self:start;white-space:nowrap}
+/* Propositions : colonnes modifier et supprimer fixes */
+@media (max-width:600px){.idea-row{grid-template-columns:minmax(0,1fr) auto}.iacts{gap:8px}}
+.flabel{display:inline-flex;align-items:center;gap:6px}
+.flabel svg{width:15px;height:15px;flex:none}
 </style>
 </head>
 <body>
@@ -500,6 +514,8 @@ const ICO = {
   cart: svgI('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.5 11.5h10.4l2.3-7.8H6.3"/>'),
   calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
   pen: svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  filter: svgI('<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>'),
+  trash: svgI('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>'),
   vote: svgI('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.7-4.7"/>'),
   leaf: svgI('<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15z"/><path d="M5 19 13 11"/>'),
   lock: svgI('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
@@ -1295,7 +1311,7 @@ function viewIdeas(){
   const groups = COURSES.map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
-    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="iedit" data-id="${esc(i.id)}">modifier</button> <button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${(i.by === me || i.saisi === me) ? `<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>` : ''}</span></div>`).join('') + `</div>`;
   }).join('');
   return `${subTabs('ideas')}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
@@ -1310,7 +1326,7 @@ function viewIdeasOld(){
     return `<h3 style="margin:18px 0 8px">${LABEL[k]}s</h3>` + items.map(i => {
       const vs = votesOf(i.id);
       const mine = !!VOTES_DOCS[i.id + '__' + me];
-      return `<div class="card idea"><div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${i.recipeId ? '' : ' · ingrédients libres'}</div></div><span class="votes">${vs.length}</span></div><div class="actions"><button class="${mine ? 'main' : 'ghost'}" data-act="vote" data-id="${esc(i.id)}">${mine ? 'Retirer mon vote' : 'Voter'}</button>${i.by === me ? `<button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div><div class="when" style="margin-top:8px">${vs.map(v => esc(v.by)).join(', ') || 'Aucun vote pour l\'instant'}</div></div>`;
+      return `<div class="card idea"><div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${i.recipeId ? '' : ' · ingrédients libres'}</div></div><span class="votes">${vs.length}</span></div><div class="actions"><button class="${mine ? 'main' : 'ghost'}" data-act="vote" data-id="${esc(i.id)}">${mine ? 'Retirer mon vote' : 'Voter'}</button>${i.by === me ? `<button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>` : ''}</div><div class="when" style="margin-top:8px">${vs.map(v => esc(v.by)).join(', ') || 'Aucun vote pour l\'instant'}</div></div>`;
     }).join('');
   }).join('');
   return `${subTabs('ideas')}${form}${groups || '<p class="when">Aucune idée pour l\'instant. Propose la première !</p>'}`;
@@ -1345,7 +1361,7 @@ function viewVotes(){
 function breakHTML(){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
   const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité"><select id="pd-u" class="sm">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
-  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="link" data-act="xdel" data-doc="${esc(x.id)}">retirer</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
+  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
   return `<h2 class="dayh">Petit-déjeuners · tous les jours</h2>${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
@@ -1371,7 +1387,7 @@ function courseRows(s, k){
   const pick = opts.length
     ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
     : `<span class="free">Libre · aucune idée disponible</span>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${pick}<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button></div></div>`;
 }
 // Une catégorie d'un créneau : liste des propositions visible en permanence, et bouton « Proposer » pour une nouvelle idée
@@ -1380,7 +1396,7 @@ function courseRows2(s, k){
   const ids = Object.keys(SLOTS_DOCS).filter(x => x === base || x.startsWith(base + '-')).sort();
   const opts = ideasFor(k);
   const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter parmi les propositions…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
   const open = k !== 'plat' || !ids.length;
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${accs}${open ? `<div class="pickrow">${select}</div><button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>` : ''}</div></div>`;
@@ -1395,7 +1411,7 @@ function viewPlanning(){
       const d = SLOTS_DOCS[id];
       let cell;
       if (d) {
-        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`;
+        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`;
       } else {
         const opts = ideasFor(k);
         cell = opts.length
@@ -1473,7 +1489,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="link" data-act="xdel" data-doc="${esc(x.id)}">retirer</button>` : ''}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('');
     }).join('');
     return form + fbar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
@@ -1570,7 +1586,7 @@ let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
 let FBY = {ideas: '', boisson: '', logi: ''};
 function fbar(k){
-  return `<div class="fbar"><span class="when">Filtrer par personne :</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tout le monde</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`;
+  return `<div class="fbar"><span class="when flabel">${ICO.filter}Filtrer par personne :</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tout le monde</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`;
 }
 // Invitation de première connexion : affichée une seule fois sur cet appareil pour chaque personne
 function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' + me); } catch (e) { return false; } }
