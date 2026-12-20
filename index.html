@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Application partagée pour organiser le week-end de Noël à 7 personnes : identification, idées de repas, votes, planning des créneaux, boissons, logistique et listes de courses par personne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<title>Noël 2026 — organisation</title>
+<style>
+:root{--bg:#f7f1e6;--card:#fffdf8;--ink:#2a2420;--muted:#6f6357;--accent:#b5232c;--line:#e4d3b4;--soft:#eaf2e7;--green:#1d5b3a;--gold:#d6a632;--radius:16px;--shadow:0 1px 2px rgba(42,36,32,.06),0 8px 24px rgba(42,36,32,.07);--shadow-hover:0 2px 4px rgba(42,36,32,.08),0 14px 34px rgba(42,36,32,.12);--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;background:radial-gradient(1200px 600px at 10% -10%,#fff6e8 0%,transparent 60%),radial-gradient(900px 500px at 110% 0%,#eaf2e7 0%,transparent 55%),#f7f1e6;background-attachment:fixed;min-height:100vh}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:18px 18px 64px}
+h1,h2,h3{font-family:"Fraunces",Georgia,"Times New Roman",serif;color:var(--green);margin:0;font-weight:700}
+h1{color:var(--accent);font-size:2rem;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:1.25rem}
+h3{font-size:1rem}
+.sub{color:var(--muted);margin:0 0 10px}
+.hint-h{color:var(--muted);font-size:.87rem;margin:0 0 12px}
+.when{font-size:.85rem;color:var(--muted)}
+.lbl{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.card{background:rgba(255,253,248,.94);border:1px solid rgba(214,166,50,.2);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px;transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.card:hover{box-shadow:var(--shadow-hover)}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:.95rem}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:rgba(247,241,230,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:0 -18px 18px;padding:10px 18px;border-bottom:1px solid rgba(228,211,180,.7)}
+input[type=text],input[type=number],select{font:inherit;padding:10px 14px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);min-width:0;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(181,35,44,.12)}
+input.sm,select.sm{width:110px}
+input.wide{width:100%}
+select.wide{flex:1;min-width:180px}
+select{padding:7px 10px;font-size:.9rem}
+input[type=checkbox]{accent-color:var(--green);width:18px;height:18px}
+button{font:inherit;cursor:pointer;transition:transform .15s var(--ease),background .2s,border-color .2s,box-shadow .2s,color .2s}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid rgba(181,35,44,.25);outline-offset:2px}
+button.nav-b{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:500}
+button.nav-b:hover{background:rgba(29,91,58,.08);color:var(--green)}
+button.nav-b.on{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(29,91,58,.25)}
+button.main{border:0;border-radius:999px;padding:11px 22px;background:linear-gradient(135deg,#1d5b3a,#2a7a4e);color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(29,91,58,.25)}
+button.main:hover{box-shadow:0 10px 22px rgba(29,91,58,.3);transform:translateY(-1px)}
+button.ghost{background:rgba(255,253,248,.6);color:var(--green);border:1.5px solid var(--green);border-radius:999px;padding:8px 16px;font-weight:500}
+button.ghost:hover{background:var(--green);color:#fff;transform:translateY(-1px)}
+button.link{background:none;border:0;color:var(--accent);padding:0;text-decoration:underline}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.res{display:block;width:100%;text-align:left;background:#fffefb;border:1px solid #eadcc5;border-radius:12px;padding:12px 14px;color:var(--ink);margin-bottom:6px}
+button.res:hover{transform:translateX(4px);border-color:var(--accent);box-shadow:0 4px 12px rgba(42,36,32,.07)}
+button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border:1px dashed var(--accent);color:var(--accent);border-radius:12px;padding:11px 14px;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;padding:8px 16px;font-weight:500}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:.85rem}
+.steps span{padding:6px 12px;border-radius:999px;background:rgba(234,242,231,.8);color:var(--muted);font-weight:500}
+.steps span.on{background:var(--accent);color:#fff;box-shadow:0 4px 10px rgba(181,35,44,.2)}
+.results{max-height:340px;overflow:auto;margin-top:8px;padding-right:6px}
+.banner{background:#fbeeea;border:1px solid #e8c4b8;color:#7a2a20;padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:.92rem}
+.ok-b{border-color:#bcd9c3;background:#eef6f0}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.homecard{display:flex;flex-direction:column;gap:8px}
+.homecard:hover{transform:translateY(-2px)}
+.homecard p{margin:0;color:var(--muted);font-size:.92rem}
+.people-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.people-pick{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.people-pick>*{min-width:0;width:100%}
+@media (max-width:380px){.fcin{height:180px}.fc-txt{font-size:.8rem}}
+.people-pick button{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fffefb;border:1px solid #eadcc5;border-radius:16px;padding:18px;font-weight:600;font-size:1rem;color:var(--ink);box-shadow:var(--shadow)}
+.people-pick button:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--green)}
+.av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:#fffefb;box-shadow:0 2px 8px rgba(42,36,32,.16);vertical-align:middle}
+.av svg{width:100%;height:100%;display:block}
+.av-init{background:var(--soft);color:var(--green);font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.1rem}
+.people-pick .av{width:72px;height:72px}
+.who-h{display:flex;align-items:center;gap:10px}
+.phases{list-style:none;margin:0;padding:0}
+.phases li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:#fffefb}
+.phases li.done{border-color:#bcd9c3;opacity:.75}
+.phases li.now{border-color:var(--accent);box-shadow:0 4px 14px rgba(181,35,44,.12)}
+.phases li div{display:flex;flex-direction:column}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.plan,.two{grid-template-columns:1fr}}
+.crow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px dashed #e8dcc8}
+.crow:first-of-type{border-top:0}
+.ck{display:inline-block;background:var(--soft);color:var(--green);padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;height:fit-content}
+.taken b{font-size:.98rem}
+.taken .who-b{font-size:.82rem;color:var(--muted)}
+.free{color:var(--muted);font-size:.9rem}
+.pick{width:100%}
+.tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:2px 10px;border-radius:999px;color:var(--accent);margin-left:6px}
+.irow{display:grid;grid-template-columns:70px 110px 1fr 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
+.irow input{padding:6px 8px;font-size:.9rem}
+.irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
+@media(max-width:520px){.irow{grid-template-columns:60px 80px 1fr 30px}}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.addfree{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addfree input.wide{flex:1;min-width:140px}
+.rayon{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--green);background:var(--soft);padding:3px 10px;border-radius:999px;margin:16px 0 8px}
+.split-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.split-head select{margin-left:6px}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;margin:0 -10px;border-bottom:1px dashed #e8dcc8;border-radius:10px;cursor:pointer;transition:background .2s}
+.mrow:hover{background:rgba(29,91,58,.05)}
+.mrow .nm{flex:1;min-width:160px}
+.mrow.ok .nm{text-decoration:line-through;opacity:.5}
+.mrow .src{font-size:.78rem;color:var(--muted)}
+.mrow input.qin{width:130px;padding:5px 12px;font-size:.85rem;border:1.5px dashed var(--accent);border-radius:999px;background:#fffefb}
+.prog{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 6px}
+.prog span{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .4s var(--ease)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul.plain{margin:4px 0 0;padding-left:18px;font-size:.9rem}
+ul.plain li{margin:2px 0}
+a.rlink{border-radius:999px;background:var(--soft);padding:2px 10px;text-decoration:none;color:var(--green);font-weight:500;font-size:.82rem}
+a.rlink:hover{background:var(--green);color:#fff}
+details.card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--green);font-weight:700;font-size:1.1rem;transition:transform .25s var(--ease)}
+details.card[open] summary::after{transform:rotate(45deg)}
+details.card[open]>summary{margin-bottom:8px}
+.idea-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.votes{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--green);font-weight:700;font-family:"Fraunces",Georgia,serif;font-size:1.2rem}
+.card.idea .actions{margin-top:10px}
+.garland{position:relative;height:34px;margin:0 -18px 12px}
+.garland::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:#6b5a3e}
+.bulb{position:absolute;top:10px;width:10px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:chase 2.2s ease-in-out infinite}
+@keyframes chase{0%,100%{opacity:.3;transform:scale(.85);box-shadow:none}40%{opacity:1;transform:scale(1.15);box-shadow:0 0 10px 3px currentColor}}
+.xhead{display:flex;align-items:center;gap:12px}
+.tree{width:46px;height:56px;flex:none;transform-origin:50% 100%;animation:pop .9s var(--ease) backwards,sway 6s ease-in-out .9s infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.star{transform-box:fill-box;transform-origin:center;animation:starglow 2.2s ease-in-out infinite}
+@keyframes starglow{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.3);opacity:1}}
+.tl{transform-box:fill-box;transform-origin:center;animation:lit 1.8s ease-in-out infinite}
+@keyframes lit{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.flake{position:absolute;top:-20px;color:#fff;text-shadow:0 0 3px rgba(60,40,20,.35);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#view.enter{animation:fadeIn .35s ease backwards}
+#view.enter .card,#view.enter .people-pick button,#view.enter .grid-cards>*{animation:rise .55s var(--ease) backwards}
+#view.enter .card:nth-child(2),#view.enter .grid-cards>*:nth-child(2){animation-delay:.08s}
+#view.enter .card:nth-child(3),#view.enter .grid-cards>*:nth-child(3){animation-delay:.16s}
+#view.enter .people-pick button:nth-child(2){animation-delay:.05s}
+#view.enter .people-pick button:nth-child(3){animation-delay:.1s}
+#view.enter .people-pick button:nth-child(4){animation-delay:.15s}
+#view.enter .people-pick button:nth-child(5){animation-delay:.2s}
+#view.enter .people-pick button:nth-child(6){animation-delay:.25s}
+#view.enter .people-pick button:nth-child(7){animation-delay:.3s}
+.results button.res{animation:rise .3s var(--ease) backwards}
+main{position:relative}
+/* Navigation mobile : barre du bas, une zone par onglet */
+main{padding-bottom:110px}
+/* Tableau de bord d'accueil : grosses pastilles cliquables */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tiles .tile:first-child{grid-column:1/-1}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px;border-radius:20px;border:1px solid rgba(214,166,50,.25);background:var(--card);box-shadow:var(--shadow);text-align:left;color:var(--ink);min-height:120px;min-width:0}
+.tile:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.tile .tico{font-size:2rem;line-height:1}
+.tile .tt{font-weight:600;color:var(--green)}
+.tile .tbig{font-family:"Fraunces",Georgia,serif;font-size:2.1rem;line-height:1;color:var(--accent)}
+.tile .ts{font-size:.85rem;color:var(--muted)}
+.tile.hot{background:linear-gradient(135deg,#b5232c,#8e1b22);color:#fff;border-color:transparent}
+.tile.hot .tt,.tile.hot .ts,.tile.hot .tbig{color:#fff}
+.hello{margin-bottom:12px}
+/* Espace votes : classement visuel */
+.vsec{margin:18px 0 8px}
+.vcard{background:var(--card);border:1px solid rgba(214,166,50,.2);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;min-width:0}
+.vcard.mine{border-color:var(--accent);box-shadow:0 6px 18px rgba(181,35,44,.15)}
+.vtop{display:flex;align-items:center;gap:12px;min-width:0}
+.vrank{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--green);font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.05rem}
+.vname{flex:1;min-width:0;overflow-wrap:anywhere}
+.vname b{font-size:1.02rem}
+.vcount{flex:none;font-family:"Fraunces",Georgia,serif;font-size:1.9rem;font-weight:700;color:var(--accent);line-height:1}
+.vbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0}
+.vbar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1d5b3a,#d6a632);transition:width .5s var(--ease)}
+.vfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vrow{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.vav{display:inline-block;width:34px;height:34px}
+.vav .av{width:34px;height:34px}
+.vbtn{min-width:130px;padding:10px 18px}
+/* Charte : couleurs du texte, des liens et du focus restent dans la palette (pas de bleu par défaut) */
+a,a:visited{color:var(--green)}
+a:hover{color:var(--accent)}
+label,summary,b,strong,legend,select,option,input,textarea{color:var(--ink)}
+.lbl,.when,.hint-h,.sub,.free{color:var(--muted)}
+h1{color:var(--accent)}
+h2,h3,h4{color:var(--green)}
+:focus-visible{outline-color:var(--accent)}
+::selection{background:var(--soft);color:var(--green)}
+select option{background:#fffefb}
+/* Boutons : texte dans la palette, pas de bleu par défaut */
+button{color:var(--ink)}
+.tabs button{color:var(--ink)}
+.tabs button.on{color:#fff}
+button.res{color:var(--ink)}
+button.freebtn{color:var(--accent)}
+/* Identité : petite pastille discrète en haut à droite */
+#who{position:fixed;top:8px;right:10px;z-index:30;margin:0;padding:3px 10px;font-size:.7rem;line-height:1.4;color:var(--muted);background:rgba(255,253,248,.94);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 8px rgba(42,36,32,.08)}
+#who:empty{display:none}
+.xhead #who{position:static;margin:0 0 0 auto;align-self:center;flex:none;padding:5px 12px;font-size:.78rem;white-space:nowrap}
+/* Fond d00e9coratif discret selon la zone (motifs en filigrane, sans gêner la lecture) */
+body[data-zone]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.1;background-repeat:repeat;background-size:180px 180px}
+body[data-zone="repas"]::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='%231d5b3a' stroke-width='2'><circle cx='40' cy='40' r='18'/><circle cx='40' cy='40' r='11'/><path d='M130 22v40M125 22v14a5 5 0 0 0 10 0V22'/><path d='M110 118c10-14 26-14 36 0-10 14-26 14-36 0z'/></g></svg>")}
+body[data-zone="boissons"]::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='%23b5232c' stroke-width='2'><path d='M30 20h24l-2 22a10 10 0 0 1-20 0z'/><path d='M42 52v28M30 80h24'/><path d='M116 120l8-30h12l8 30zM120 90l6-30'/></g></svg>")}
+body[data-zone="logi"]::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='%231d5b3a' stroke-width='2'><path d='M20 60l20-18 20 18v22H20z'/><path d='M36 82V66h8v16'/><rect x='104' y='28' width='34' height='22' rx='11'/></g></svg>")}
+body[data-zone="liste"]::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='%23d6a632' stroke-width='2.2'><path d='M20 40l6 6 12-12'/><path d='M50 40h40'/><path d='M20 110l6 6 12-12'/><path d='M50 110h40'/></g></svg>")}
+body[data-zone="home"]::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><g fill='none' stroke='%23b5232c' stroke-width='2'><path d='M40 20v40M22 40h36M27 25l26 30M53 25L27 55'/><path d='M130 100l4 9 9 4-9 4-4 9-4-9-9-4 9-4z'/></g></svg>")}
+/* Champs vides : libellés gris à remplir */
+select.unit:invalid{color:var(--muted)}
+input::placeholder{color:var(--muted);opacity:1}
+/* En-tête léger hors accueil : seulement le titre de la page */
+body.inner .tree{display:none}
+body.inner .xhead{margin-bottom:2px}
+body.inner h1{font-size:1.2rem;line-height:1.2}
+body.inner main{padding-top:40px}
+/* Recherche de recette et propositions d'ingrédients */
+textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);resize:vertical}
+.webbox{border-top:1px dashed #e8dcc8;margin-top:12px;padding-top:12px}
+.srow{display:grid;grid-template-columns:24px minmax(0,70px) minmax(0,100px) minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.srow input[type=text]{padding:6px 8px;font-size:.9rem}
+select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
+.people-pick button.fc{display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;perspective:900px;min-height:0}
+.people-pick button.fc:hover{transform:none;box-shadow:none}
+.fcin{position:relative;display:grid;width:100%;min-height:180px;transform-style:preserve-3d}
+.fcin{transition:transform .6s var(--ease)}
+.fcin.on{transform:rotateY(180deg)}
+@keyframes flipTo{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.fc-face{grid-area:1/1;position:relative;min-width:0;min-height:180px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;border:1px solid #eadcc5;background:#fffefb;box-shadow:var(--shadow);font-weight:600;color:var(--ink);text-align:center}
+.fc-back{transform:rotateY(180deg);background:var(--soft);font-weight:400}
+.fc-txt{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:.86rem;line-height:1.35;color:var(--green)}
+.fc-hint{font-size:.78rem;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(42,36,32,.45)}
+.modal{width:100%;max-width:360px;margin:0;text-align:center}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pills button{border:1px solid #e2d5bf;background:#fffefb;border-radius:999px;padding:6px 14px;font-weight:500;color:var(--ink)}
+.pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Grand repas de Noël (vendredi 25, dîner) : carte verte, guirlande et sapins */
+.card.fete{position:relative;overflow:hidden;background:linear-gradient(160deg,#1f7a3a,#0f4d24);border:3px solid #c8102e;box-shadow:0 14px 32px rgba(15,77,36,.45);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='40'><path d='M0 6 Q50 34 100 6 T200 6' fill='none' stroke='%23ffd33d' stroke-width='2'/><circle cx='25' cy='18' r='4' fill='%23ffd33d'/><circle cx='50' cy='27' r='4' fill='%23e02b3a'/><circle cx='75' cy='24' r='4' fill='%23ffd33d'/><circle cx='100' cy='26' r='4' fill='%23e02b3a'/><circle cx='125' cy='24' r='4' fill='%23ffd33d'/><circle cx='150' cy='27' r='4' fill='%23e02b3a'/><circle cx='175' cy='18' r='4' fill='%23ffd33d'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><polygon points='45,4 70,44 58,44 82,82 8,82 32,44 20,44' fill='%23ffffff' fill-opacity='.12'/></svg>");background-color:#1a6e33;background-repeat:repeat-x,no-repeat;background-position:top center,bottom right;background-size:200px 40px,90px 90px}
+.card.fete h3{color:#ffd84d}
+.card.fete,.card.fete b,.card.fete .when,.card.fete .free,.card.fete .who-b,.card.fete .taken .who-b{color:#fff}
+.card.fete .ck{background:#ffd84d;color:#0f4d24}
+.card.fete button.link{color:#ffd84d}
+.card.fete .tag{background:#c8102e;color:#fff}
+.dayh{margin:24px 0 10px;font-size:1.05rem;color:var(--green);border-bottom:1px dashed var(--line);padding-bottom:6px}
+.mini{display:inline-block;margin-top:6px;font-family:"Inter",system-ui,sans-serif;font-style:italic;font-size:.78rem;font-weight:500;color:var(--muted);background:#f1ede6;border:1px dashed #b9ad9b;border-radius:999px;padding:3px 11px;box-shadow:none}
+.mini:hover{background:#8e1b22;border-color:#8e1b22;color:#fff;transform:translateY(-1px);box-shadow:0 6px 14px rgba(181,35,44,.3)}
+.mini,.mini:hover{background:var(--accent);border:0;color:#fff;font-size:.84rem;font-weight:700;padding:6px 14px;margin-top:8px;box-shadow:0 4px 10px rgba(181,35,44,.22)}
+/* Icônes et typographie épurées */
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none;display:inline-block}
+.ic-f{fill:currentColor}
+.nav .ic{width:22px;height:22px;vertical-align:0}
+.tile .ic{width:28px;height:28px;vertical-align:0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+h1{font-weight:800}
+.tbig,.vcount,.vrank,.votes,.fc-txt,details.card>summary,.av-init{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+/* Harmonisation : pas d'italique, graisses identiques partout */
+*,*::before,*::after{font-style:normal !important}
+*,*::before,*::after,button,input,select,textarea,option,summary,b,strong{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif !important}
+.mrow .src{font-style:italic !important}
+b,strong{font-weight:600}
+details.card>summary{font-weight:600;font-size:1.05rem;color:var(--accent)}
+button.main,button.ghost,.tabs button,.subtabs button{font-weight:600}
+.mini{font-weight:500}
+/* Ma liste : lignes compactes, source en italique sous l'article */
+.mrow{padding:5px 8px;gap:8px;align-items:center}
+.mrow .nm{flex:1 1 140px;display:flex;flex-direction:column;gap:0;min-width:0;line-height:1.35}
+.mrow .src{font-style:italic !important;font-size:.76rem;color:var(--muted);display:block}
+.rayon{margin:12px 0 2px}
+/* Ma liste : une couleur douce par rayon */
+.rayon.rz{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}
+.rayon.rz[data-rz="0"]{background:#dceef3;color:#1f5d70}
+.rayon.rz[data-rz="1"]{background:#f6dcd9;color:#8e1b22}
+.rayon.rz[data-rz="2"]{background:#eadff3;color:#5b3a7a}
+.rayon.rz[data-rz="3"]{background:#f7ecc9;color:#7a5a10}
+.rayon.rz[data-rz="4"]{background:#fbe3cf;color:#8a4a1c}
+.rayon.rz[data-rz="5"]{background:#f3efe4;color:#6f6357}
+.rayon.rz[data-rz="6"]{background:#dff0e0;color:#1d5b3a}
+.rayon.rz[data-rz="7"]{background:#ececec;color:#555}
+.rayon.rz[data-rz="boisson"]{background:#eadff3;color:#5b3a7a}
+.rayon.rz[data-rz="maison"]{background:#e4e9f2;color:#3d4a5c}
+.fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.fbar select{padding:6px 10px;font-size:.88rem}
+/* Accueil : bienvenue à gauche, bloc votes à droite */
+.vote-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
+.vote-row>.hello{flex:1 1 220px;margin:0;min-width:0}
+.vote-box{flex:0 0 auto;margin:0;min-width:0;padding:12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-color:var(--accent)}
+.vote-box h3{color:var(--accent);margin:0}
+.vote-box .main{padding:7px 14px;font-size:.88rem}
+.vote-box .when{font-size:.78rem}
+/* Accueil condensé : tout tient sur un seul écran */
+.card.hello{padding:12px 16px;margin-bottom:12px}
+.card.hello h2{font-size:1.1rem}
+.tiles{gap:10px;margin-bottom:12px}
+.tile{min-height:0;padding:12px 14px;gap:2px}
+.tile .tbig{font-size:1.6rem}
+.tile .ts{font-size:.78rem}
+.tile .ic{width:22px;height:22px}
+.tiles.group{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px}
+.tiles.group .tile{padding:10px 12px}
+.tiles.group .tbig{font-size:1.3rem}
+.tiles.group .tt{font-size:.78rem}
+.tiles.group .ts{font-size:.7rem}
+#view details.card[data-key="home-mine"]{padding:10px 16px;margin-bottom:12px}
+#view details.card[data-key="home-group"],#view details.card[data-key="home-mine"]{display:none !important}
+/* Animation douce du bouton Voter : halo qui pulse et icône qui se balance */
+.votebtn{animation:votePulse 4s ease-in-out infinite;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-width:200px;padding:14px 20px;text-align:left}
+.votebtn .ic{width:26px;height:26px;stroke:#fff}
+.votebtn span{flex:1;text-align:left}
+.votebtn{order:2}
+.vote-row>.card:not(.hello){flex:1 1 100%;order:1;margin:0 0 12px}
+.votebtn small{font-size:.78rem;font-weight:500;opacity:.9;text-align:right;white-space:nowrap}
+
+@keyframes votePulse{0%,100%{box-shadow:0 6px 16px rgba(29,91,58,.25),0 0 0 0 rgba(181,35,44,.18)}50%{box-shadow:0 6px 16px rgba(29,91,58,.25),0 0 0 5px rgba(181,35,44,0)}}
+
+@media (max-width:600px){.votebtn{width:100%;flex:1 1 100%;padding:14px 16px;font-size:1rem}}
+/* Grand bouton « Planning des repas » dans la zone Repas */
+.planbig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:16px 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#1d5b3a,#2a7a4e);color:#fff;font-size:1.05rem;font-weight:600;text-align:left;box-shadow:0 10px 24px rgba(29,91,58,.28)}
+.planbig:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(29,91,58,.34)}
+.planbig .ic{width:30px;height:30px;stroke:#fff;flex:none}
+.planbig span{flex:1;color:#fff}
+.planbig b{font-size:.85rem;font-weight:500;color:#fff;opacity:.9}
+
+
+
+
+
+
+
+/* Flocons et guirlandes : uniquement sur l'accueil, pour alléger les autres pages */
+body:not([data-zone="home"]) #snow,body:not([data-zone="home"]) .garland{display:none}
+/* Boutons d'ajout repliables (Proposer un plat, Ajouter une boisson, Ajouter un article) : gras italique, couleur d'accent */
+details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--accent)}
+/* Sous-menus Repas : trois boutons alignés sur une seule ligne */
+.subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.subtabs button{width:100%;min-width:0;padding:9px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
+.subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
+@media (max-width:420px){.subtabs button{font-size:.78rem;padding:8px 2px}}
+#who b{color:var(--green);font-weight:600}
+#who button.link{font-size:.7rem}
+main{padding-top:44px}
+@media (max-width:600px){main{padding-top:40px}}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tiles .tile:first-child{grid-column:auto}}
+.tiles.group .tile:first-child{grid-column:auto}
+.tiles.group{grid-template-columns:1fr}
+@media (min-width:760px){.tiles.group{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Pas de défilement horizontal : tout reste dans la largeur de l'écran */
+html,body{max-width:100%;overflow-x:hidden}
+main{max-width:100%;overflow-x:hidden}
+.garland{margin:0 0 12px}
+.mrow{margin:0;min-width:0;max-width:100%}
+.mrow .nm{min-width:0;flex:1 1 140px;word-break:break-word}
+.card,.plan>*,.two>*,.grid-cards>*,.crow>*,.row2>*,.addfree>*{min-width:0;max-width:100%}
+.plan,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.addfree input.wide,select.wide{min-width:0;flex:1 1 150px;max-width:100%}
+.addfree input.sm,.addfree select.sm{max-width:100%}
+.irow{grid-template-columns:minmax(0,60px) minmax(0,90px) minmax(0,1fr) 34px}
+.xhead h1{font-size:clamp(1.3rem,6vw,2rem);overflow-wrap:anywhere}
+ul.plain,.hint-h,.when,p{overflow-wrap:anywhere}
+.people-pick button{min-width:0}
+@media (max-width:600px){.plan,.two{grid-template-columns:minmax(0,1fr)}.addfree{gap:6px}.addfree>*{flex:1 1 100%}.addfree>button.main{flex:1 1 100%}}
+.nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(255,253,248,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,36,32,.08);z-index:20}
+.nav button.nav-b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 2px;border-radius:14px;font-size:.72rem;font-weight:600;color:var(--muted);background:transparent;width:100%}
+.nav button.nav-b .ico{font-size:1.4rem;line-height:1.1}
+.nav button.nav-b.on{background:var(--soft);color:var(--green);box-shadow:none}
+.nav button.nav-b.hot{color:var(--accent)}
+.nav button.nav-b.hot.on{background:var(--accent);color:#fff}
+.badge{position:absolute;top:3px;left:calc(50% + 10px);background:var(--accent);color:#fff;border-radius:999px;font-size:.66rem;font-weight:700;padding:0 6px;min-width:18px;line-height:17px;text-align:center}
+.nav button.nav-b.hot.on .badge{background:#fff;color:var(--accent)}
+@media (min-width:760px){.nav{left:50%;right:auto;width:min(640px,calc(100% - 24px));transform:translateX(-50%);border:1px solid var(--line);border-radius:18px 18px 0 0}}
+@media (max-width:600px){h1{font-size:1.45rem}main{padding:12px 12px 110px}.card{padding:14px;border-radius:14px}.xhead .tree{width:38px;height:46px}}
+.help-bub{flex:none;align-self:center;margin-left:8px;padding:5px 12px;font-size:.78rem;font-weight:600;white-space:nowrap;border-radius:999px;border:1px solid var(--green);background:var(--card);color:var(--green);box-shadow:var(--shadow)}
+.help-bub:hover{background:var(--green);color:#fff}
+#who:empty ~ .help-bub{margin-left:auto}
+.xhead{flex-wrap:wrap;row-gap:8px}
+.xhead>div:first-of-type{flex:1 1 160px;min-width:0}
+.xhead #who{white-space:normal;text-align:right;max-width:100%;line-height:1.3}
+@media (max-width:600px){.xhead #who{font-size:.72rem;padding:4px 10px;margin-left:auto}.help-bub{margin-left:0;font-size:.72rem;padding:4px 10px}#who:empty ~ .help-bub{margin-left:auto}.xhead h1{font-size:clamp(1.2rem,6.5vw,1.6rem)}}
+.xhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.xhead>div:first-of-type{flex:1 1 auto;min-width:0}
+.topr{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+.xhead #who{margin:0;flex:0 0 auto;white-space:nowrap;padding:5px 12px;font-size:.78rem;line-height:1.4}
+.xhead #who:empty{display:none}
+.help-bub{margin:0;flex:none;padding:5px 12px;font-size:.78rem;font-weight:600;white-space:nowrap;line-height:1.4}
+@media (max-width:600px){.xhead #who{font-size:.7rem;padding:4px 9px}.help-bub{font-size:.7rem;padding:4px 9px}.topr{gap:6px}.xhead h1{font-size:clamp(1.1rem,5.5vw,1.5rem)}}
+.help-band{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;background:var(--soft);color:var(--green);text-align:left;font-size:.72rem;line-height:1.3;box-shadow:none}
+.help-band{cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s !important}
+.help-band:hover{border-style:solid;background:#e3efdc;box-shadow:var(--shadow-hover)}
+.help-band:active{transform:none}
+
+.hb-ic{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:.66rem}
+.help-band b{font-weight:700}
+.card.idea,.vcard{border:1.5px solid var(--accent);background:linear-gradient(135deg,#fdf1ee,#fffdf8 70%)}
+.vcard.mine{border-color:var(--accent);background:linear-gradient(135deg,#f9e1dc,#fffdf8 70%)}
+details.card[data-key^="add-"]{border:1.5px dashed var(--accent);background:linear-gradient(135deg,#fdf1ee,#fffdf8 70%);box-shadow:0 4px 14px rgba(181,35,44,.12)}
+details.card[data-key^="add-"]:hover{border-style:solid;box-shadow:0 6px 18px rgba(181,35,44,.2)}
+details.card[data-key^="add-"]>summary{color:var(--accent);font-size:1.02rem}
+details.card[data-key^="add-"]>summary::after{background:var(--accent);color:#fff;width:32px;height:32px;box-shadow:0 4px 10px rgba(181,35,44,.3)}
+.help-band{position:static;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;box-shadow:none;background:var(--soft);font-size:.72rem;line-height:1.3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="xhead"><svg class="tree" viewBox="0 0 46 56" aria-hidden="true"><rect x="20" y="46" width="6" height="8" fill="#6b4a2b"/><polygon points="23,2 36,20 30,20 40,34 33,34 44,48 2,48 13,34 6,34 16,20 10,20" fill="#1d5b3a"/><circle class="star" cx="23" cy="2.5" r="2.6" fill="#ffd34d"/><circle class="tl" style="animation-delay:0s" cx="23" cy="15" r="2.2" fill="#ff4d5e"/><circle class="tl" style="animation-delay:.5s" cx="17" cy="25" r="2.2" fill="#ffd34d"/><circle class="tl" style="animation-delay:1s" cx="30" cy="25" r="2.2" fill="#6ab4ff"/><circle class="tl" style="animation-delay:.25s" cx="22" cy="35" r="2.2" fill="#ff8fb1"/><circle class="tl" style="animation-delay:.75s" cx="12" cy="42" r="2.2" fill="#ffd34d"/><circle class="tl" style="animation-delay:1.25s" cx="34" cy="42" r="2.2" fill="#ff4d5e"/></svg><div><h1 id="ptitle">Noël 2026</h1></div><div class="topr"><div class="who" id="who"></div></div></div>
+<p class="sub" id="psub">Du jeudi 24 au dimanche 27 décembre · 7 personnes</p>
+<div class="nav" id="nav"></div>
+<div id="dbnote"></div>
+<div id="view"></div>
+</main>
+<datalist id="units">
+<option value="kg"></option><option value="g"></option><option value="l"></option><option value="cl"></option><option value="ml"></option>
+<option value="pièce(s)"></option><option value="tranche(s)"></option><option value="gousse(s)"></option><option value="botte(s)"></option>
+<option value="boîte(s)"></option><option value="sachet(s)"></option>
+<option value="c. à soupe"></option><option value="c. à café"></option>
+</datalist>
+<datalist id="sugg-boisson"><option value="Vin rouge"></option><option value="Vin blanc"></option><option value="Champagne"></option><option value="Crémant"></option><option value="Whisky"></option><option value="Rhum"></option><option value="Calvados"></option><option value="Eau plate"></option><option value="Eau gazeuse"></option><option value="Coca-Cola"></option><option value="Jus d'orange"></option><option value="Bière"></option><option value="Café"></option><option value="Thé"></option><option value="Glaçons"></option></datalist>
+<datalist id="sugg-logi"><option value="Papier toilette"></option><option value="Essuie-tout"></option><option value="Liquide vaisselle"></option><option value="Éponges"></option><option value="Sacs poubelle"></option><option value="Produit WC"></option><option value="Lessive"></option><option value="Sel"></option><option value="Poivre"></option><option value="Allumettes"></option><option value="Bougies"></option><option value="Film alimentaire"></option><option value="Papier cuisson"></option><option value="Serviettes"></option><option value="Gobelets"></option></datalist>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+// Base de données partagée : Firebase Realtime Database (remplace l'ancien stockage de l'artefact)
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDYORuvgIW8utiUhicIpWpLjlbMczT6uac",
+  authDomain: "noel2026-af9b6.firebaseapp.com",
+  databaseURL: "https://noel2026-af9b6-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "noel2026-af9b6",
+  storageBucket: "noel2026-af9b6.firebasestorage.app",
+  messagingSenderId: "845263378060",
+  appId: "1:845263378060:web:e071185f4c82058a7d8da9"
+};
+(function(){
+  const app = firebase.initializeApp(FIREBASE_CONFIG);
+  const rtdb = firebase.database(app);
+  const clean = o => JSON.parse(JSON.stringify(o));
+  const col = n => ({
+    onSnapshot(ok, err){
+      const ref = rtdb.ref(n);
+      const h = snap => { const v = snap.val() || {}; ok({docs: Object.keys(v).map(id => ({id, exists: true, data: () => v[id]}))}); };
+      ref.on('value', h, err);
+      return () => ref.off('value', h);
+    },
+    doc(id){
+      const r = rtdb.ref(n + '/' + id);
+      return {
+        get: async () => { const s = await r.get(); return {exists: s.exists(), data: () => s.val()}; },
+        set: d => r.set(clean(d)),
+        delete: () => r.remove()
+      };
+    },
+    add: d => rtdb.ref(n).push(clean(d))
+  });
+  window.claude = window.claude || {};
+  window.claude.use = async () => ({collection: n => col(n)});
+})();
+</script>
+<script>
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const num = s => parseFloat(String(s).replace(',', '.'));
+const fmt = x => String(Math.round(x * 100) / 100).replace('.', ',');
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const PEOPLE = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime'];
+// Pour la blague : avatars décoratifs, non utilisables dans l'application
+// Mots affichés dans « Les listes des autres » de Ma liste
+const DECOR_LIST = {Martin: 'J’ai pas un copec pour l’instant.', Scoop: 'Je peux payer en croquettes si vous voulez.', Joker: '(silence complet)'};
+const DECOR = ['Martin','Scoop','Joker'];
+const DECOR_TXT = {Martin: 'Ouin, ouin, ouin, ouin, ouin !', Scoop: 'Couiiic… couin… couiiic…', Joker: '(silence complet)'};
+const GENRE = {'Gilles':'h','Béatrice':'f','Nolwenn':'f','Maxime':'h','Dina':'f','Margaux':'f','Benjamin':'h'};
+const SLOTS = [1,2,3,4,5,6];
+const COURSES = ['entree','plat','dessert'];
+const LABEL = {entree:'Entrée', plat:'Plat', dessert:'Dessert'};
+const NAMES = {1:'Jeudi 24 déc. — dîner',2:'Vendredi 25 déc. — déjeuner',3:'Vendredi 25 déc. — dîner',4:'Samedi 26 déc. — déjeuner',5:'Samedi 26 déc. — dîner',6:'Dimanche 27 déc. — déjeuner'};
+const SHORT = {1:'jeudi 24 dîner',2:'vendredi 25 déjeuner',3:'vendredi 25 dîner',4:'samedi 26 déjeuner',5:'samedi 26 dîner',6:'dimanche 27 déjeuner'};
+const WHEN = {1:'Réveillon',2:'Jour de Noël',6:'Dernier repas',3:'Grand repas de Noël'};
+// Icônes en traits fins (style épuré), couleur héritée du texte
+const svgI = (p, f) => `<svg class="ic${f ? ' ic-f' : ''}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICO = {
+  home: svgI('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  utensils: svgI('<path d="M5 3v6a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21V3c-2.2 1.3-3 3.6-3 7.2 0 2.2 1.3 3.2 3 3.2"/>'),
+  wine: svgI('<path d="M8 3h8l-.8 7.2a3.2 3.2 0 0 1-6.4 0z"/><path d="M12 13.4V21M8.5 21h7"/>'),
+  package: svgI('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+  cart: svgI('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.5 11.5h10.4l2.3-7.8H6.3"/>'),
+  calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
+  pen: svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  vote: svgI('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.7-4.7"/>'),
+  leaf: svgI('<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15z"/><path d="M5 19 13 11"/>'),
+  lock: svgI('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
+  heart: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
+  heartOn: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>', true)
+};
+const NAV = [['home','Accueil',ICO.home],['ideas','Repas',ICO.utensils],['drinks','Boissons',ICO.wine],['logi','Maison',ICO.package],['list','Liste',ICO.cart]];
+// Catégories des boissons (s = boisson) et de la logistique (s = logi)
+const CATS = {
+  vin:{l:'Vins',s:'boisson'}, champagne:{l:'Champagne & crémant',s:'boisson'}, alcool:{l:'Alcools & digestifs',s:'boisson'},
+  soft:{l:'Softs & jus',s:'boisson'}, eau:{l:'Eau',s:'boisson'}, autre_boisson:{l:'Autres boissons',s:'boisson'},
+  entretien:{l:'Entretien & vaisselle',s:'logi'}, hygiene:{l:'Papier & hygiène',s:'logi'}, cuisine:{l:'Cuisine & table',s:'logi'},
+  maison:{l:'Maison & confort',s:'logi'}, autre_logi:{l:'Autres',s:'logi'}, petitdej:{l:'Petit-déjeuner',s:'repas'}
+};
+const CAT_SEL = {boisson:[['vin','Vins'],['champagne','Champagne & crémant'],['alcool','Alcools & digestifs'],['soft','Softs & jus'],['eau','Eau'],['autre_boisson','Autres boissons']],
+  logi:[['entretien','Entretien & vaisselle'],['hygiene','Papier & hygiène'],['cuisine','Cuisine & table'],['maison','Maison & confort'],['autre_logi','Autres']]};
+
+// Articles proposés par catégorie (le choix « Autre… » ouvre un champ libre)
+const ITEMS = {
+  vin:['Vin rouge','Vin blanc','Vin rosé'],
+  champagne:['Champagne','Crémant'],
+  alcool:['Whisky','Rhum','Calvados','Cognac','Vodka','Gin','Pastis','Liqueur','Digestif'],
+  soft:['Coca-Cola','Coca zéro','Limonade',"Jus d'orange",'Jus de pomme','Jus multifruits','Sirop'],
+  eau:['Eau plate','Eau gazeuse'],
+  autre_boisson:['Bière','Cidre','Café','Thé','Glaçons'],
+  entretien:['Liquide vaisselle','Éponges','Produit WC','Lessive','Sacs poubelle','Produit multi-usage'],
+  hygiene:['Papier toilette','Essuie-tout','Mouchoirs','Savon / gel douche','Shampoing','Dentifrice'],
+  cuisine:['Film alimentaire','Papier cuisson','Sel','Poivre','Sucre','Huile','Serviettes','Gobelets','Couverts jetables'],
+  maison:['Allumettes','Bougies','Piles','Ampoules','Sacs de glace'],
+  autre_logi:[]
+};
+// Conditionnements habituels : l'unité choisie est suivie d'une quantité
+const UNITS = {
+  boisson:['Bouteille(s) 75 cl','Magnum 1,5 l','Bouteille(s) 1 l','Bouteille(s) 50 cl','Canette(s) 33 cl','Pack de 6 bouteilles','Pack de 6 canettes','Carton de 12 bouteilles','Pack de 6 bouteilles 1,5 l','Litre(s)'],
+  logi:['Rouleau(x)','Pack de 4 rouleaux','Pack de 12 rouleaux','Flacon(s)','Paquet(s)','Boîte(s)','Sac(s)','Pièce(s)']
+};
+
+// Pictogrammes simples selon le genre (pas de ressemblance avec les personnes)
+const SIL = {
+  f: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#f6e7dc"/><ellipse cx="50" cy="50" rx="27" ry="32" fill="#5a3d2e"/><circle cx="50" cy="46" r="16" fill="#e3ad8e"/><path d="M34 42 Q36 27 50 27 Q64 27 66 42 Q56 36 50 36 Q42 36 34 42 Z" fill="#5a3d2e"/><path d="M28 95 Q30 73 50 72 Q70 73 72 95 Q50 102 28 95 Z" fill="#b5545a"/></svg>',
+  h: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#dfeaf5"/><circle cx="50" cy="46" r="16" fill="#e3ad8e"/><path d="M34 40 Q36 28 50 28 Q64 28 66 40 Q58 34 50 34 Q42 34 34 40 Z" fill="#5a3d2e"/><path d="M28 95 Q30 73 50 72 Q70 73 72 95 Q50 102 28 95 Z" fill="#3d6f9e"/></svg>'
+};
+// Avatars illustrés (non réalistes) : coiffure et détails propres à chaque personne
+const EYES = '<circle cx="44" cy="47" r="1.8" fill="#2a2420"/><circle cx="56" cy="47" r="1.8" fill="#2a2420"/>';
+const GLASSES = '<g fill="none" stroke="#2a2420" stroke-width="1.6"><circle cx="44" cy="47" r="5"/><circle cx="56" cy="47" r="5"/><path d="M49 47 L51 47"/></g>';
+const LONG = (c) => `<path d="M28 56 Q21 16 50 14 Q79 16 72 56 L77 94 Q60 88 58 60 L42 60 Q40 88 23 94 Z" fill="${c}"/>`;
+const AV = {
+  Gilles: {bg:'#dfeaf5', body:'#3d6f9e', back:'', top:'<path d="M33 42 Q31 20 50 21 Q69 20 67 42 Q62 31 50 31 Q38 31 33 42 Z" fill="#eeeeee"/>', ex: EYES},
+  Béatrice: {bg:'#f6e7dc', body:'#b5545a', back:'<path d="M30 54 Q25 22 50 19 Q75 22 70 54 L71 64 Q62 44 50 36 Q38 44 29 64 Z" fill="#6b4a2e"/>', top:'<path d="M34 40 Q35 27 50 26 Q65 27 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#6b4a2e"/><path d="M40 27 Q44 35 42 44 M60 27 Q56 35 58 44" stroke="#c9a06b" stroke-width="2.4" fill="none"/>', ex: EYES + GLASSES},
+  Nolwenn: {bg:'#f6e7dc', body:'#b5545a', back:'<path d="M31 50 Q28 21 50 20 Q72 21 69 50 L71 68 L62 66 Q60 44 50 36 Q40 44 38 66 L29 68 Z" fill="#c4935f"/>', top:'<path d="M34 40 Q35 26 50 25 Q65 26 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#c4935f"/>', ex: EYES},
+  Maxime: {bg:'#dfeaf5', body:'#3d6f9e', back:'', top:'<path d="M37 37 Q38 27 50 27 Q62 27 63 37 Q56 31 50 31 Q44 31 37 37 Z" fill="#3b2a1e"/>', ex: EYES + '<path d="M37 52 Q40 70 50 70 Q60 70 63 52 Q60 61 50 61 Q40 61 37 52 Z" fill="#3b2a1e"/>'},
+  Dina: {bg:'#f6e7dc', body:'#b5545a', back: LONG('#1a1a1a'), top:'<path d="M34 40 Q35 25 50 24 Q65 25 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#1a1a1a"/>', ex: EYES},
+  Margaux: {bg:'#f6e7dc', body:'#b5545a', back: LONG('#b98a5b'), top:'<path d="M34 40 Q35 25 50 24 Q65 25 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#b98a5b"/>', ex: EYES},
+  Martin: {bg:'#fff3c4', body:'#9ccfe0', back:'', brow:'#c9a06b', top:'<path d="M38 33 Q44 27 50 29 Q56 27 62 33 Q58 30 50 31 Q42 30 38 33 Z" fill="#d8b07a"/><path d="M47 27 Q50 22 53 27" stroke="#d8b07a" stroke-width="1.6" fill="none"/>', ex: EYES},
+  Benjamin: {bg:'#dfeaf5', body:'#3d6f9e', back:'', top:'<path d="M37 36 Q39 28 50 28 Q61 28 63 36 Q56 31 50 31 Q44 31 37 36 Z" fill="#5a4030"/>', ex: EYES + '<path d="M42 57 Q50 53 58 57 L57 59.5 Q50 56 43 59.5 Z" fill="#5a4030"/>'}
+};
+// Chiens : Scoop (cocker) et Joker (Yorkshire)
+const DOGS = {
+  Scoop: {bg:'#f4ead8', fur:'#1e1a18', light:'#8a5a33', ear:'#141210', collar:'#c2423a'},
+  Joker: {bg:'#e7e3ef', fur:'#8a5a2c', grey:'#6c7480', ear:'#1f1c1a', bow:'#d6342f'}
+};
+function dogHTML(p){
+  const d = DOGS[p];
+  const cocker = p === 'Scoop';
+  const body = cocker ? `<ellipse cx="50" cy="90" rx="30" ry="13" fill="${d.fur}"/>` : `<ellipse cx="50" cy="90" rx="30" ry="13" fill="${d.grey}"/>`;
+  const ears = cocker
+    ? `<path d="M30 40 Q13 40 14 64 Q15 92 30 90 Q37 72 34 44 Z" fill="${d.ear}"/><path d="M70 40 Q87 40 86 64 Q85 92 70 90 Q63 72 66 44 Z" fill="${d.ear}"/>`
+    : `<path d="M36 36 Q28 30 26 16 Q36 22 42 30 Z" fill="${d.ear}"/><path d="M64 36 Q72 30 74 16 Q64 22 58 30 Z" fill="${d.ear}"/>`;
+  const head = cocker
+    ? `<ellipse cx="50" cy="48" rx="24" ry="23" fill="${d.fur}"/><ellipse cx="50" cy="64" rx="13" ry="10" fill="${d.light}"/><ellipse cx="42" cy="36" rx="6" ry="3" fill="#fff" opacity=".18"/>`
+    : `<ellipse cx="50" cy="50" rx="19" ry="21" fill="${d.fur}"/><ellipse cx="50" cy="60" rx="9" ry="6" fill="#b9bdc6"/><path d="M40 32 Q50 18 60 32 Q50 28 40 32 Z" fill="#8a5a2c"/>`;
+  const eyes = cocker
+    ? `<ellipse cx="41" cy="45" rx="3" ry="3.4" fill="#2a1e18"/><ellipse cx="59" cy="45" rx="3" ry="3.4" fill="#2a1e18"/><circle cx="42" cy="44" r=".9" fill="#fff"/><circle cx="60" cy="44" r=".9" fill="#fff"/>`
+    : `<circle cx="42" cy="46" r="2.4" fill="#2a1e18"/><circle cx="58" cy="46" r="2.4" fill="#2a1e18"/>`;
+  const nose = `<ellipse cx="50" cy="${cocker ? 56 : 55}" rx="4.6" ry="3.2" fill="#1f1714"/>`;
+  const mouth = `<path d="M50 59 Q46 64 42 62 M50 59 Q54 64 58 62" stroke="#2a1e18" stroke-width="1.4" fill="none" stroke-linecap="round"/>` + (cocker ? `<path d="M46 63.5 Q50 74 54 63.5 Z" fill="#e0707a"/>` : '');
+  const collar = cocker
+    ? `<path d="M34 78 Q50 86 66 78 L66 84 Q50 92 34 84 Z" fill="${d.collar}"/><circle cx="50" cy="87" r="2.4" fill="#f4c542"/>`
+    : `<path d="M42 26 L36 20 L36 32 Z M58 26 L64 20 L64 32 Z" fill="${d.bow}"/><circle cx="50" cy="27" r="2.6" fill="${d.bow}"/>`;
+  return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${d.bg}"/><g transform="${cocker ? '' : 'translate(50 58) scale(0.68) translate(-50 -50)'}">${body}${ears}${head}${eyes}${nose}${mouth}${collar}</g></svg></span>`;
+}
+const DOG_NAMES = ['Scoop','Joker'];
+function avatarHTML(p){
+  if (DOG_NAMES.includes(p)) return dogHTML(p);
+  const a = AV[p];
+  if (!a) return `<span class="av av-init">${esc(p.charAt(0))}</span>`;
+  const id = 'av-' + p.normalize('NFD').replace(/[^a-zA-Z]/g, '');
+  const eye = x => `<path d="M${x - 4.6} 45.6 Q${x} ${42.4} ${x + 4.6} 45.6" stroke="#2a2018" stroke-width="1.1" fill="none" stroke-linecap="round"/><ellipse cx="${x}" cy="47.2" rx="4" ry="2.6" fill="#fffdfa"/><circle cx="${x + 0.3}" cy="47.2" r="2.05" fill="#5a3a24"/><circle cx="${x + 0.3}" cy="47.2" r="1" fill="#1a1410"/><circle cx="${x + 1}" cy="46.3" r=".6" fill="#fff"/><path d="M${x - 4.2} 44.4 Q${x} 43.4 ${x + 4.2} 44.4" stroke="#2a2018" stroke-width=".5" fill="none" opacity=".5"/>`;
+  return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}-bg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="${a.bg}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}-sk" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#f6cdb0"/><stop offset="0.6" stop-color="#eeb894"/><stop offset="1" stop-color="#d99b74"/></linearGradient>
+      <radialGradient id="${id}-fs" cx="45%" cy="38%" r="62%"><stop offset="0.55" stop-color="#b56d46" stop-opacity="0"/><stop offset="1" stop-color="#9a5a38" stop-opacity=".28"/></radialGradient>
+      <linearGradient id="${id}-bd" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="50" fill="${a.bg}"/>
+    <circle cx="50" cy="50" r="50" fill="url(#${id}-bg)"/>
+    ${a.back}
+    <path d="M26 96 Q28 74 50 72 Q72 74 74 96 Z" fill="${a.body}"/>
+    <path d="M26 96 Q28 74 50 72 Q72 74 74 96 Z" fill="url(#${id}-bd)"/>
+    <path d="M41 60 L41 76 Q50 82 59 76 L59 60 Z" fill="#d39470"/>
+    <path d="M41 60 L41 70 Q50 76 59 70 L59 60 Z" fill="#b87a58" opacity=".45"/>
+    <path d="M39 73 Q50 88 61 73 Q50 78 39 73 Z" fill="#fbfaf7"/>
+    <path d="M39 73 Q50 88 61 73" stroke="#000" stroke-opacity=".08" stroke-width=".8" fill="none"/>
+    <ellipse cx="33.4" cy="48" rx="3.4" ry="5.2" fill="#e2a27d"/>
+    <ellipse cx="66.6" cy="48" rx="3.4" ry="5.2" fill="#e2a27d"/>
+    <path d="M34.4 46 Q33.2 48 34.6 50" stroke="#c98661" stroke-width=".9" fill="none"/>
+    <ellipse cx="50" cy="68.5" rx="11" ry="3.2" fill="#a86a4a" opacity=".22"/>
+    <ellipse cx="50" cy="46" rx="16" ry="19" fill="url(#${id}-sk)"/>
+    <ellipse cx="50" cy="46" rx="16" ry="19" fill="url(#${id}-fs)"/>
+    <ellipse cx="40.5" cy="56" rx="4.2" ry="2.6" fill="#ee7a7a" opacity=".24"/>
+    <ellipse cx="59.5" cy="56" rx="4.2" ry="2.6" fill="#ee7a7a" opacity=".24"/>
+    <path d="M38.2 40.8 Q43.6 37.6 48.2 39.8 M51.8 39.8 Q56.4 37.6 61.8 40.8" stroke="${a.brow || '#4a3426'}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    ${eye(44)}${eye(56)}
+    <path d="M50 50.2 Q48.4 54.6 49.6 56" stroke="#b57355" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M47.6 56.4 Q50 57.6 52.4 56.4" stroke="#a86448" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M43 61.4 Q50 60.6 57 61.4 Q55.2 67.6 50 67.6 Q44.8 67.6 43 61.4 Z" fill="#b8615c"/>
+    <path d="M45.4 62.2 Q50 61.5 54.6 62.2 Q53.2 64.3 50 64.3 Q46.8 64.3 45.4 62.2 Z" fill="#fbfaf6"/>
+    <path d="M43 61.4 Q50 60.6 57 61.4" stroke="#9a4a46" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    ${a.top}
+    <path d="M38 30 Q46 25 58 27" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${a.ex}
+  </svg></span>`;
+}
+function avatarHTMLOld(p){
+  const a = AV[p];
+  if (!a) return `<span class="av av-init">${esc(p.charAt(0))}</span>`;
+  const id = 'av-' + p.normalize('NFD').replace(/[^a-zA-Z]/g, '');
+  return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <radialGradient id="${id}-bg" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="${a.bg}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c7a6"/><stop offset="1" stop-color="#d99a72"/></linearGradient>
+      <linearGradient id="${id}-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    </defs>
+    <circle cx="50" cy="50" r="50" fill="${a.bg}"/>
+    <circle cx="50" cy="50" r="50" fill="url(#${id}-bg)"/>
+    ${a.back}
+    <path d="M28 95 Q30 73 50 72 Q70 73 72 95 Q50 102 28 95 Z" fill="${a.body}"/>
+    <path d="M28 95 Q30 73 50 72 Q70 73 72 95 Q50 102 28 95 Z" fill="url(#${id}-sh)"/>
+    <path d="M41 64 L41 76 Q50 82 59 76 L59 64 Z" fill="#cf8e66"/>
+    <path d="M40 72 Q50 86 60 72 Q50 77 40 72 Z" fill="#fff" opacity=".92"/>
+    <ellipse cx="33.5" cy="48" rx="3.4" ry="5" fill="#e0a07a"/>
+    <ellipse cx="66.5" cy="48" rx="3.4" ry="5" fill="#e0a07a"/>
+    <ellipse cx="50" cy="46" rx="16" ry="19" fill="url(#${id}-sk)"/>
+    <ellipse cx="40.5" cy="56" rx="4" ry="2.4" fill="#f07f7f" opacity=".28"/>
+    <ellipse cx="59.5" cy="56" rx="4" ry="2.4" fill="#f07f7f" opacity=".28"/>
+    <path d="M38.5 40.5 Q43.5 38 47.5 40 M52.5 40 Q56.5 38 61.5 40" stroke="${a.brow || '#4a3426'}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="47" rx="3.6" ry="2.4" fill="#fff"/>
+    <ellipse cx="56" cy="47" rx="3.6" ry="2.4" fill="#fff"/>
+    <path d="M49.2 50 Q51 55 49.3 56.4 Q50 57 51 56.6" stroke="#b97a58" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M44.5 62 Q50 66.5 55.5 62" stroke="#a24b4b" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    ${a.top}
+    <path d="M38 30 Q46 25 58 27" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${a.ex}
+  </svg></span>`;
+}
+
+// Base de recettes : [identifiant, type, nom, mots-clés, ingrédients pour 7 personnes]
+// Ingrédients : "quantité|unité|ingrédient", séparés par ";"
+const RAW = [
+  ["huitres","entree","Huîtres fraîches au citron et à l'échalote","fruits de mer huîtres marin iode froid fête réveillon simple","42||huîtres n°3;2||citrons;1||échalote;1|c. à soupe|vinaigre de xérès"],
+  ["huitres-gratinees","entree","Huîtres chaudes gratinées au beurre persillé","fruits de mer huîtres gratinées ail four fête chaud","42||huîtres n°3;150|g|beurre;3|gousse(s)|ail;1|botte|persil;50|g|chapelure"],
+  ["plateau-fruits-mer","entree","Plateau de fruits de mer","fruits de mer plateau fête réveillon froid crevettes bulots huîtres","2||tourteaux cuits;1|kg|crevettes roses cuites;1|kg|bulots;1|kg|bigorneaux;42||huîtres n°3;2||citrons;1|pot|mayonnaise"],
+  ["bulots-mayonnaise","entree","Bulots mayonnaise","fruits de mer bulots escargots de mer froid mayonnaise","1|kg|bulots cuits;250|g|mayonnaise;1|botte|ciboulette;1||citron"],
+  ["crevettes-ail","entree","Crevettes sautées à l'ail et au piment","fruits de mer crevettes ail piment rapide poêle","1,2|kg|grosses crevettes crues;4|gousse(s)|ail;1|c. à café|piment d'Espelette;3|c. à soupe|huile d'olive;1|bouquet|persil"],
+  ["gambas-plancha","entree","Gambas à la plancha au citron vert","fruits de mer gambas plancha citron vert été grillé","1|kg|gambas;2||citrons verts;3|c. à soupe|huile d'olive;2|gousse(s)|ail;1|botte|coriandre"],
+  ["saint-jacques-panais","entree","Noix de Saint-Jacques snackées sur purée de panais","fruits de mer Saint-Jacques noix chic fête poêle","21||noix de Saint-Jacques;1|kg|panais;20|cl|crème liquide;50|g|beurre;1|c. à soupe|huile neutre"],
+  ["saint-jacques-gratin","entree","Coquilles Saint-Jacques gratinées à la crème","fruits de mer Saint-Jacques gratin fête four crème","14||noix de Saint-Jacques;30|cl|crème liquide;100|g|gruyère râpé;2||échalotes;50|g|beurre;15|cl|vin blanc sec"],
+  ["verrine-crevettes","entree","Verrine avocat et crevettes","fruits de mer avocat crevettes verrine apéritif léger frais","3||avocats;300|g|crevettes cuites;1||citron;200|g|yaourt grec;1|bouquet|ciboulette"],
+  ["calamars-frits","entree","Calamars frits et mayonnaise citronnée","fruits de mer calamars frits friture été","1,2|kg|calamars;250|g|farine;1|l|huile de friture;2||citrons;200|g|mayonnaise"],
+  ["salade-homard","entree","Salade de homard et avocat","fruits de mer homard fête luxe salade avocat","2||homards cuits;400|g|mesclun;2||avocats;1||citron;4|c. à soupe|huile d'olive"],
+  ["tartare-saumon","entree","Tartare de saumon à l'avocat","saumon avocat cru frais poisson froid léger","800|g|saumon frais (qualité sushi);3||avocats;2||citrons;1|bouquet|aneth;2|c. à soupe|huile d'olive"],
+  ["carpaccio-boeuf","entree","Carpaccio de bœuf au parmesan","boeuf viande carpaccio parmesan roquette cru","700|g|filet de bœuf;100|g|parmesan;100|g|roquette;1||citron;6|c. à soupe|huile d'olive"],
+  ["foie-gras-toasts","entree","Toasts de foie gras et confiture de figues","foie gras canard figue fête réveillon toast","300|g|foie gras;14||tranches de pain de campagne;3|c. à soupe|confiture de figues"],
+  ["blinis-saumon","entree","Blinis au saumon fumé et crème citronnée","saumon fumé blinis fête réveillon froid","300|g|saumon fumé;14||blinis;20|cl|crème fraîche;1||citron;1|bouquet|aneth"],
+  ["soupe-oignon","entree","Soupe à l'oignon gratinée","soupe oignon hiver gratinée fromage chaud","2|kg|oignons;100|g|beurre;2|c. à soupe|farine;2|l|bouillon de bœuf;14||tranches de pain;200|g|gruyère râpé;15|cl|vin blanc sec"],
+  ["salade-chevre-chaud","entree","Salade de chèvre chaud","chèvre salade végétarien hiver toasts","14||rondelles de chèvre;500|g|salade mesclun;14||tranches de pain de campagne;2|c. à soupe|miel;3|c. à soupe|huile d'olive"],
+  ["oeufs-mimosa","entree","Œufs mimosa","oeufs mayonnaise facile froid végétarien","14||œufs;200|g|mayonnaise;1|botte|ciboulette"],
+  ["terrine-campagne","entree","Terrine de campagne maison","terrine pâté porc froid fête","1|kg|porc haché (épaule et poitrine);250|g|foie de volaille;3||échalotes;7|cl|cognac"],
+  ["salade-gourmande","entree","Salade gourmande aux gésiers et lardons","salade lardons gésiers œuf hiver","500|g|salade frisée;300|g|gésiers;200|g|lardons;7||œufs;100|g|croûtons"],
+  ["burrata-tomates","entree","Burrata et tomates","burrata tomates été végétarien facile","3||burrata;1|kg|tomates;1|bouquet|basilic;4|c. à soupe|huile d'olive"],
+  ["asperges-mousseline","entree","Asperges vertes sauce mousseline","asperges printemps légume mousseline","1,5|kg|asperges vertes;3||jaunes d'œufs;150|g|beurre;1||citron"],
+  ["tartelettes-poireaux","entree","Tartelettes fines aux poireaux","poireau tarte végétarien hiver lardons","2|rouleaux|pâte brisée;4||poireaux;100|g|lardons;3||œufs;20|cl|crème fraîche;100|g|gruyère râpé"],
+  ["veloute-champignons","entree","Velouté de champignons","soupe champignons automne végétarien chaud crème","700|g|champignons de Paris;2||échalotes;1|l|bouillon de volaille;20|cl|crème fraîche;1|c. à soupe|huile d'olive"],
+  ["gaspacho","entree","Gaspacho de tomates","soupe tomates été froid léger végétarien","2|kg|tomates;1||concombre;1||poivron rouge;1|gousse(s)|ail;4|c. à soupe|huile d'olive;1|c. à soupe|vinaigre de vin"],
+  ["magret","plat","Magret de canard aux figues, pommes sarladaises","canard figue fête réveillon hiver sarladaises","4||magrets de canard;12||figues fraîches;20|cl|porto;20|cl|fond de volaille;2||échalotes;1|c. à soupe|miel;1,5|kg|pommes de terre;4|c. à soupe|graisse de canard;4|gousse(s)|ail;1|botte|persil"],
+  ["fondue","plat","Fondue savoyarde","fromage savoie hiver fondue convivial montagne","1,2|kg|fromages à fondue (Beaufort, Comté, Emmental);75|cl|vin blanc sec de Savoie;2|gousse(s)|ail;2|c. à soupe|fécule de maïs;7|cl|kirsch;1|pincée|noix de muscade;2||baguettes;1,5|kg|pommes de terre;1|pot|cornichons"],
+  ["raclette","plat","Raclette","fromage convivial hiver montagne charcuterie","1,4|kg|fromage à raclette;1,5|kg|pommes de terre;700|g|charcuterie (jambon, bacon, saucisses);1|pot|cornichons;1|pot|oignons grelots"],
+  ["bourguignon","plat","Bœuf bourguignon","boeuf hiver mijoté vin rouge","1,5|kg|joue ou paleron de bœuf;75|cl|vin rouge (Bourgogne);200|g|lardons;500|g|champignons de Paris;500|g|oignons grelots;4||carottes;2||oignons;3|gousse(s)|ail;2|c. à soupe|concentré de tomate;2|c. à soupe|farine;1||bouquet garni;50|g|beurre"],
+  ["pot-au-feu","plat","Pot-au-feu","boeuf hiver mijoté bouillon famille","2|kg|viande de bœuf (paleron, plat de côtes, os à moelle);1,5|kg|pommes de terre;6||carottes;4||navets;4||poireaux;1||branche de céleri;3||oignons;1||bouquet garni;2||clous de girofle;gros sel"],
+  ["blanquette","plat","Blanquette de veau","veau hiver mijoté crème","1,5|kg|épaule de veau;4||carottes;2||oignons;1||poireau;250|g|champignons de Paris;1||citron;50|g|beurre;40|g|farine;20|cl|crème fraîche;2||jaunes d'œufs;350|g|riz"],
+  ["tartiflette","plat","Tartiflette","reblochon pommes de terre hiver montagne fromage four","1,5|kg|pommes de terre;1||reblochon;300|g|lardons;3||oignons;15|cl|vin blanc sec;20|cl|crème fraîche"],
+  ["gratin-dauphinois","plat","Gratin dauphinois","pommes de terre crème fromage four hiver végétarien","1,5|kg|pommes de terre;50|cl|crème liquide;25|cl|lait;1|gousse(s)|ail;30|g|beurre;100|g|gruyère râpé;noix de muscade"],
+  ["velouté-potimarron","plat","Velouté de potimarron","soupe potimarron courge hiver végétarien chaud","1,5|kg|potimarron;2||oignons;0,5|kg|pommes de terre;1,5|l|bouillon de volaille;20|cl|crème fraîche"],
+  ["chapon","plat","Chapon rôti aux herbes","volaille fête réveillon four","1||chapon (environ 3 kg);150|g|beurre;1||citron;1|bouquet|thym et romarin;2|kg|pommes de terre"],
+  ["saumon-croute","plat","Saumon en croûte aux épinards","saumon poisson fête four feuilleté","1,5|kg|filet de saumon;2||pâtes feuilletées;500|g|épinards;200|g|fromage frais;1||citron;1||jaune d'œuf"],
+  ["pizza","plat","Pizzas maison","pizza four famille enfants","1|kg|farine;1|sachet|levure de boulanger;40|cl|eau tiède;3|c. à soupe|huile d'olive;800|g|tomates pelées (boîte);1|kg|mozzarella;400|g|jambon;300|g|champignons"],
+  ["aligot","plat","Aligot","pommes de terre tomme auvergne fromage","2|kg|pommes de terre;500|g|tomme fraîche;20|cl|crème fraîche;80|g|beurre;2|gousse(s)|ail"],
+  ["poulet-roti","plat","Poulet rôti au citron et au thym","poulet volaille four dimanche simple","2|kg|poulets fermiers (2 pièces);2||citrons;1|bouquet|thym;50|g|beurre;1|kg|pommes de terre"],
+  ["lasagnes","plat","Lasagnes à la bolognaise","pâtes viande four famille italien","500|g|feuilles de lasagnes;1|kg|viande hachée de bœuf;2|boîtes|tomates concassées;2||oignons;400|g|mozzarella;1|l|lait;60|g|farine;60|g|beurre;150|g|parmesan râpé"],
+  ["hachis-parmentier","plat","Hachis parmentier","boeuf pommes de terre four famille hiver","1|kg|viande hachée de bœuf;1,5|kg|pommes de terre;2||oignons;30|cl|lait;50|g|beurre;100|g|gruyère râpé"],
+  ["moules-marinieres","plat","Moules marinières","fruits de mer moules vin blanc rapide ail","3|kg|moules de bouchot;3||échalotes;30|cl|vin blanc sec;50|g|beurre;1|bouquet|persil"],
+  ["risotto-champignons","plat","Risotto aux champignons","riz champignons végétarien crémeux automne","500|g|riz arborio;500|g|champignons de Paris;1||oignon;15|cl|vin blanc sec;1,5|l|bouillon;100|g|parmesan râpé;50|g|beurre"],
+  ["curry-poulet","plat","Curry de poulet au lait de coco","poulet curry coco épicé asiatique","1,5|kg|blancs de poulet;2||oignons;2|boîtes|lait de coco;2|c. à soupe|pâte de curry;300|g|riz basmati"],
+  ["couscous-royal","plat","Couscous royal","couscous semoule maghreb fête viande merguez","1,5|kg|agneau (épaule);500|g|merguez;500|g|poulet;1|kg|semoule fine;1|kg|carottes;2||courgettes;2|boîtes|pois chiches"],
+  ["bouillabaisse","plat","Bouillabaisse","fruits de mer poisson provence soupe fête safran","2|kg|poissons de roche (rascasse, vieux, daurade);1|kg|tomates;2||poireaux;4|gousse(s)|ail;1|pincée|safran;1|kg|pommes de terre;1||baguette"],
+  ["paella","plat","Paella aux fruits de mer","fruits de mer riz espagnol fête crevettes moules calamars","500|g|riz à paella;1|kg|moules;500|g|crevettes roses;300|g|calamars;1||poivron rouge;2|pincées|safran;1||oignon"],
+  ["spaghetti-palourdes","plat","Spaghetti aux palourdes","fruits de mer pâtes palourdes vin blanc rapide ail","1,5|kg|palourdes;500|g|spaghetti;4|gousse(s)|ail;15|cl|vin blanc sec;1|bouquet|persil;4|c. à soupe|huile d'olive"],
+  ["langoustines-beurre","plat","Langoustines rôties au beurre d'ail","fruits de mer langoustines fête beurre four","14||langoustines;150|g|beurre;2|gousse(s)|ail;1|bouquet|persil;1||citron"],
+  ["dinde-marrons","plat","Rôti de dinde aux marrons","dinde marrons fête noël four volaille","2,5|kg|rôti de dinde;500|g|marrons cuits;2||oignons;15|cl|vin blanc;50|g|beurre"],
+  ["gigot-agneau","plat","Gigot d'agneau rôti aux herbes","agneau fête pâques four romarin ail","2|kg|gigot d'agneau;4|gousse(s)|ail;2|branches|romarin;3|c. à soupe|huile d'olive;1,5|kg|pommes de terre"],
+  ["pave-boeuf-poivre","plat","Pavés de bœuf au poivre vert","boeuf steak poivre rapide poêle crème","7||pavés de bœuf;3|c. à soupe|poivre vert en grains;20|cl|crème fraîche;7|cl|cognac"],
+  ["quiche-lorraine","plat","Quiche lorraine","quiche lardons oeufs fromage tarte salé simple","2|rouleaux|pâte brisée;300|g|lardons;4||œufs;25|cl|crème fraîche;1|pincée|muscade"],
+  ["tajine-poulet","plat","Tajine de poulet aux olives et citron confit","tajine poulet maghreb olives citron","1,5|kg|cuisses de poulet;3||oignons;1|pot|olives vertes;1||citron confit;1|c. à café|ras-el-hanout;3|c. à soupe|huile d'olive"],
+  ["chili-con-carne","plat","Chili con carne","boeuf haricots épicé mexicain fête","1,2|kg|viande hachée de bœuf;2|boîtes|haricots rouges;800|g|tomates concassées;2||oignons;1|c. à café|cumin;2|c. à soupe|paprika"],
+  ["cabillaud-four","plat","Dos de cabillaud au four et tomates","poisson cabillaud four léger","1,5|kg|dos de cabillaud;3|c. à soupe|huile d'olive;1||citron;4||tomates;1|botte|persil"],
+  ["galettes-sarrasin","plat","Galettes de sarrasin complètes","galettes sarrasin crêpes oeuf jambon fromage","500|g|farine de sarrasin;1|l|lait;7||œufs;500|g|jambon;500|g|emmental râpé"],
+  ["fajitas-poulet","plat","Fajitas au poulet","mexicain poulet poivrons tortillas rapide","1,4|kg|blancs de poulet;3||poivrons;2||oignons;14||tortillas;200|g|crème fraîche;1|c. à café|cumin"],
+  ["flammekueche","plat","Flammekueche","tarte alsace fromage crème lardons fine four","1,5|kg|pâte à pain;500|g|crème fraîche;350|g|lardons;3||oignons;300|g|fromage râpé"],
+  ["osso-bucco","plat","Osso bucco à la milanaise","veau italien mijoté os hiver","7||tranches de jarret de veau;2||oignons;2||carottes;15|cl|vin blanc sec;400|g|tomates concassées;1|bouquet|persil;1||citron"],
+  ["stroganoff","plat","Bœuf stroganoff","boeuf crème champignons paprika rapide","1,2|kg|bœuf (bavette ou rumsteck);500|g|champignons de Paris;2||oignons;20|cl|crème fraîche;1|c. à soupe|moutarde;2|c. à café|paprika"],
+  ["poulet-basquaise","plat","Poulet basquaise","poulet poivrons tomates piment sud-ouest mijoté","2|kg|poulet découpé;4||poivrons;800|g|tomates concassées;2||oignons;2|gousse(s)|ail;1|c. à café|piment d'Espelette"],
+  ["cassoulet","plat","Cassoulet","haricots coco saucisse confit canard hiver sud-ouest fête","1|kg|haricots coco;4||cuisses de confit de canard;500|g|saucisse de Toulouse;300|g|lard;2||oignons;3|gousse(s)|ail;400|g|tomates concassées;1|brin|thym"],
+  ["lapin-moutarde","plat","Lapin à la moutarde","lapin moutarde crème mijoté viande","1,5|kg|lapin découpé;20|cl|crème fraîche;3|c. à soupe|moutarde à l'ancienne;15|cl|vin blanc sec;2||oignons"],
+  ["boeuf-carottes","plat","Bœuf aux carottes","boeuf carottes mijoté hiver famille","1,5|kg|paleron de bœuf;1|kg|carottes;2||oignons;2|gousse(s)|ail;25|cl|vin rouge;1||bouquet garni"],
+  ["buche","dessert","Bûche chocolat-noisette","noël fête chocolat bûche gâteau noisettes","6||œufs;200|g|chocolat noir;200|g|beurre;200|g|sucre;100|g|poudre de noisettes;60|g|farine"],
+  ["mousse-chocolat","dessert","Mousse au chocolat","chocolat mousse facile froid dessert","300|g|chocolat noir;7||œufs;30|cl|crème liquide;50|g|sucre"],
+  ["tiramisu","dessert","Tiramisu","italien café mascarpone froid dessert","500|g|mascarpone;7||œufs;100|g|sucre;40|cl|café froid;200|g|biscuits à la cuillère;2|c. à soupe|cacao amer"],
+  ["creme-brulee","dessert","Crème brûlée à la vanille","crème vanille caramel fête dessert œufs","70|cl|crème liquide;14||jaunes d'œufs;150|g|sucre;1||gousse de vanille"],
+  ["tarte-pommes","dessert","Tarte fine aux pommes","pommes tarte automne hiver fruits dessert","2|rouleaux|pâte brisée;7||pommes;80|g|sucre;50|g|beurre"],
+  ["poires-belle-helene","dessert","Poires belle-Hélène","poire chocolat glace dessert fête classique","7||poires;200|g|chocolat noir;20|cl|crème liquide;1|l|glace vanille;100|g|sucre"],
+  ["fondant-chocolat","dessert","Fondant au chocolat","chocolat gâteau fondant rapide","200|g|chocolat noir;150|g|beurre;150|g|sucre;5||œufs;50|g|farine"],
+  ["pain-perdu","dessert","Pain perdu","brioche petit-déjeuner dessert rapide enfants","14||tranches de brioche;4||œufs;50|cl|lait;50|g|beurre;50|g|sucre"],
+  ["riz-au-lait","dessert","Riz au lait à la vanille","riz lait vanille enfants dessert hiver","350|g|riz rond;1,75|l|lait;150|g|sucre;1||gousse de vanille"],
+  ["panna-cotta","dessert","Panna cotta aux fruits rouges","crème italien fruits rouges froid dessert","70|cl|crème liquide;100|g|sucre;4||feuilles de gélatine;500|g|fruits rouges"],
+  ["clafoutis","dessert","Clafoutis aux cerises","cerises clafoutis été four dessert","500|g|cerises;4||œufs;100|g|sucre;100|g|farine;50|cl|lait"],
+  ["ile-flottante","dessert","Île flottante","oeufs meringue crème anglaise dessert","7||œufs;100|g|sucre;1|l|lait;1||gousse de vanille"],
+  ["salade-fruits-hiver","dessert","Salade de fruits d'hiver","fruits hiver léger frais salade","2||oranges;3||pommes;2||poires;2||kiwis;2|c. à soupe|miel"],
+  ["cheesecake","dessert","Cheesecake sans cuisson","fromage frais biscuits sans cuisson fruits rouges","500|g|fromage frais;200|g|biscuits sablés;100|g|beurre;100|g|sucre;200|g|fruits rouges;30|cl|crème liquide"],
+  ["crumble-pommes","dessert","Crumble aux pommes","pommes crumble automne hiver four","1,2|kg|pommes;150|g|farine;100|g|sucre;100|g|beurre;50|g|amandes effilées"],
+  ["gateau-yaourt","dessert","Gâteau au yaourt","gâteau yaourt facile enfants rapide","3||œufs;1|pot|yaourt nature;2|pots|sucre;3|pots|farine;1|sachet|levure chimique"],
+  ["sorbet-citron","dessert","Sorbet au citron","glace sorbet citron été frais léger","1|l|eau;300|g|sucre;8||citrons"],
+  ["galette-rois","dessert","Galette des rois à la frangipane","frangipane galette épiphanie fête amandes","2|rouleaux|pâte feuilletée;200|g|poudre d'amande;150|g|sucre;150|g|beurre;3||œufs;1||fève"],
+  ["mousse-citron","dessert","Mousse au citron","citron mousse froid léger frais","6||citrons;4||œufs;150|g|sucre;30|cl|crème liquide"],
+  ["poires-vin-rouge","dessert","Poires pochées au vin rouge","poires vin rouge épices hiver léger fête","7||poires;75|cl|vin rouge;150|g|sucre;1||bâton de cannelle;2||clous de girofle"],
+  ["brownies","dessert","Brownies au chocolat","chocolat brownies gâteau goûter enfants","250|g|chocolat noir;200|g|beurre;250|g|sucre;4||œufs;100|g|farine;100|g|noix"],
+  ["charlotte-fraises","dessert","Charlotte aux fraises","fraises été fête biscuits dessert","1|kg|fraises;200|g|biscuits à la cuillère;30|cl|crème liquide;80|g|sucre"],
+  ["cookies","dessert","Cookies aux pépites de chocolat","cookies chocolat goûter enfants rapide","200|g|farine;125|g|beurre;150|g|cassonade;1||œuf;150|g|pépites de chocolat"]
+];
+
+const parseIng = s => s.split(';').map(x => { const p = x.split('|'); return {q: p[0] || '', u: p[1] || '', n: p[2] || ''}; });
+const DB = RAW.map(([id, t, n, k, i]) => ({id, t, n, k, i: parseIng(i)}));
+const BY = Object.fromEntries(DB.map(r => [r.id, r]));
+
+// Rayons du magasin : le premier mot-clé qui correspond décide du rayon
+const RAYONS = [
+  ['Poissonnerie & fruits de mer', /saumon|cabillaud|dos de|poisson|crevette|gambas|moule|bulot|bigorneau|hu[iî]tre|saint-jacques|langoustine|calamar|palourde|tourteau|homard|rascasse|daurade|fruits de mer/],
+  ['Boucherie & charcuterie', /b(œ|oe)uf|veau|porc|agneau|canard|magret|poulet|dinde|chapon|lapin|lardon|jambon|bacon|merguez|saucisse|charcuterie|pavé|steak|gésier|foie|\blard\b|couenne|confit|rôti|cuisses|épaule|paleron|joue|gigot|jarret|rumsteck|bavette|viande/],
+  ['Boissons & alcools', /\bvin\b|porto|cognac|kirsch|rhum|\bcafé\b|champagne|bière|\bjus\b/],
+  ['Épicerie sèche', /farine|sucre|chocolat|cacao|vanille|levure|amande|noisette|noix|miel|confiture|biscuit|sablé|pâte|brioche|gélatine|pépites|chapelure|semoule|tortilla|baguette|pain|\briz\b|spaghetti|lasagne|blini|fève|cassonade|sirop|poudre|lait de coco|tomates (concassées|pelées)|haricots|pois chiches|olives|galette|sarrasin|croûtons|pâtes/],
+  ['Épices & condiments', /huile|vinaigre|moutarde|mayonnaise|\bsel\b|poivre|piment|paprika|cumin|curry|safran|muscade|cannelle|ras-el-hanout|concentré|sauce|bouillon|fond de|cornichon|bouquet garni|câpres/],
+  ['Crèmerie & œufs', /crème|beurre|\blait\b|fromage|mozzarella|parmesan|gruyère|emmental|reblochon|comté|raclette|mascarpone|burrata|yaourt|œuf|oeuf|jaune|tomme|chèvre|beaufort/],
+  ['Fruits & légumes', /pomme|poire|figue|citron|orange|kiwi|fraise|cerise|fruits rouges|tomate|oignon|échalote|\bail\b|carotte|poireau|navet|céleri|champignon|courgette|poivron|potimarron|potiron|salade|mesclun|frisée|roquette|épinard|concombre|avocat|persil|ciboulette|basilic|coriandre|thym|romarin|aneth|panais|asperge|marron|bouquet|grelots|menthe/]
+];
+const RAYON_ORDER = RAYONS.map(r => r[0]).concat(['Divers']);
+const rayonOf = name => { const s = name.toLowerCase(); const hit = RAYONS.find(r => r[1].test(s)); return hit ? hit[0] : 'Divers'; };
+
+const scaled = (ing, people) => {
+  const f = people / 7;
+  return ing.map(r => { const x = num(r.q); return {q: (r.q === '' || isNaN(x)) ? r.q : fmt(x * f), u: r.u, n: r.n}; });
+};
+const searchHref = plat => {
+  const q = (plat || '').trim();
+  return 'https://www.marmiton.org/recettes/' + (q ? 'recherche.aspx?aqt=' + encodeURIComponent(q) : '');
+};
+const keyOf = r => norm((r.n || '').trim()) + '|' + norm((r.u || '').trim());
+const slotLabel = id => { const m = id.match(/^s(\d)-(\w+)/); return m ? SHORT[m[1]] + ' (' + LABEL[m[2]].toLowerCase() + ')' : id; };
+
+// ---------- État ----------
+let me = '';
+try { me = localStorage.getItem('noel-me') || ''; } catch (e) {}
+const setMe = p => { me = p; try { localStorage.setItem('noel-me', p); } catch (e) {} };
+let VIEW = 'home';
+let W = newW();
+function newW(){ return {slot: 0, type: 'plat', name: '', free: false, recipeId: '', ideaId: '', ing: [], people: 7, step: 3, msg: ''}; }
+let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {};
+let LOADED = false, DBNOTE = '', DBX = null, cols = {};
+let OPEN_D = {};
+// Cartes retournables sur l'écran d'identification : un clic retourne, un second clic confirme
+let ITYP = 'plat';
+let FLIP = '';
+// Personne dont la connexion attend une confirmation dans la fenêtre
+let CONFIRM = '';
+let GUIDE = null;
+function guideHTML(){ return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>Comment ça marche ?</h2><p class="hint-h" style="font-size:.95rem">Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour 7 personnes : choisir les repas, voter, placer les plats et savoir qui achète quoi.</p><ol class="plain" style="font-size:.95rem;padding-left:20px"><li><b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).</li><li><b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.</li><li><b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.</li><li><b>Liste</b> : ta liste de courses, et « Qui achète quoi » pour répartir les ingrédients.</li></ol><p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bouton « aide » en haut te permet de revoir ce guide.</p><div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`; }
+function confirmModal(){
+  return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal"><h2>Confirmes-tu être vraiment la personne indiquée ?</h2><p style="font-size:1.1rem;color:var(--ink);margin:8px 0 14px"><b>${esc(CONFIRM)}</b></p><div class="actions" style="justify-content:center"><button class="main" data-act="cfy">Oui, c’est bien moi</button><button class="ghost" data-act="cfn">Non, revenir aux cartes</button></div></div></div>`;
+}
+let DFLIP = {};
+// Phrases de chacun, affichées au verso de sa carte (à compléter)
+const PERSON_TXT = {Béatrice: '« Tant que je suis avec mes enfants, tout va bien. »', Dina: '« Je suis Daloua »', Nolwenn: '« Qu’est-ce qu’on fait cet après-midi ? On va faire une balade ? »', Margaux: '« Je pense que je vais prendre une salade César. »', Gilles: '« Non, mais je vais m’asseoir là, je vous attends ici. »', Benjamin: '« Margaux, tu peux changer sa couche, c’est ton tour, je crois ! »', Maxime: '« Vous avez vu mon nouveau tatouage ? »'};
+function flipCard(p){
+  const on = FLIP === p;
+  const back = PERSON_TXT[p] || 'Phrase à venir.';
+  return `<button type="button" class="fc" data-act="who" data-name="${esc(p)}" aria-label="${esc(p)}"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(back)}</span><span class="fc-hint">${on ? 'Clique encore pour confirmer que c’est bien toi.' : 'Clique sur la carte pour la retourner'}</span></span></span></button>`;
+}
+function decorCard(p){
+  const on = !!DFLIP[p];
+  return `<button type="button" class="fc" data-act="flipd" data-name="${esc(p)}" aria-label="${esc(p)}, pour la blague"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(DECOR_TXT[p])}</span><span class="fc-hint">Pour la blague, pas de connexion</span></span></span></button>`;
+}
+let LASTSIG = '';
+let PICK = {};
+let doneCache = null;
+function doneMap(){
+  if (doneCache && doneCache.__for === me) return doneCache;
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem('noel-done-' + me) || '{}'); } catch (e) {}
+  o.__for = me; doneCache = o; return o;
+}
+function setDone(key, v){
+  const m = doneMap();
+  if (v) m[key] = true; else delete m[key];
+  try { localStorage.setItem('noel-done-' + me, JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => k !== '__for')))); } catch (e) {}
+}
+
+// ---------- Données partagées ----------
+async function initDB(){
+  let db = null;
+  try { db = window.claude?.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) {
+    DBNOTE = 'Le partage n\'est pas disponible dans cette vue. Ouvre la page depuis le lien partagé pour voir et enregistrer le planning commun.';
+    render(); return;
+  }
+  DBX = db;
+  cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes')};
+  const sub = (name, setter, label) => cols[name].onSnapshot(snap => {
+    const o = {};
+    snap.docs.forEach(d => { if (d.exists) o[d.id] = clone(d.data()); });
+    setter(o); LOADED = true; DBNOTE = ''; refresh();
+  }, err => { DBNOTE = 'Connexion interrompue (' + label + ', ' + (err?.code || 'erreur') + ').'; render(); });
+  sub('slots', o => SLOTS_DOCS = o, 'planning');
+  sub('extras', o => EXTRAS_DOCS = o, 'listes');
+  sub('ideas', o => IDEAS_DOCS = o, 'idées');
+  sub('votes', o => VOTES_DOCS = o, 'votes');
+}
+// Ne pas redessiner pendant la saisie d'un créneau
+function refresh(){ if (VIEW === 'place' && W.step === 3) return; render(); }
+function writeOk(){ if (!DBX) { DBNOTE = 'Enregistrement impossible dans cette vue.'; render(); return false; } return true; }
+
+// Créneau : écriture seulement si le créneau est libre (ou déjà à moi)
+async function saveSlot(){
+  if (!writeOk()) return;
+  const id = 's' + W.slot + '-' + W.type + (W.type === 'plat' ? '' : '-' + W.ideaId);
+  // Les courses d'un plat reviennent par défaut à la personne qui l'a proposé
+  const owner = (W.ideaId && IDEAS_DOCS[W.ideaId]) ? IDEAS_DOCS[W.ideaId].by : me;
+  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: owner}));
+  try {
+    const cur = await cols.slots.doc(id).get();
+    if (cur.exists && cur.data().by !== me) {
+      W.msg = 'Ce créneau vient d\'être pris par ' + cur.data().by + '. Choisis-en un autre.';
+      VIEW = 'planning'; render(); return;
+    }
+    await cols.slots.doc(id).set({
+      slot: W.slot, course: W.type, by: me, name: W.name,
+      mode: W.free ? 'libre' : 'recette', lien: W.free ? '' : searchHref(W.name),
+      ideaId: W.ideaId || '', ing: rows, at: new Date().toISOString()
+    });
+    W.msg = ''; VIEW = 'planning'; render();
+  } catch (e) { W.msg = 'Enregistrement impossible, réessaie dans un instant.'; render(); }
+}
+async function unslot(id){
+  const d = SLOTS_DOCS[id];
+  const idea = d && d.ideaId && IDEAS_DOCS[d.ideaId];
+  if (!d || (d.by !== me && !(idea && idea.by === me)) || !writeOk()) return;
+  try { await cols.slots.doc(id).delete(); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+}
+// Ouvre l'assistant de placement d'une idée sur un créneau
+function placeIdea(ideaId, slotId){
+  const i = IDEAS_DOCS[ideaId];
+  const m = slotId.match(/^s(\d)-/);
+  if (!i || !m) return;
+  W = newW();
+  W.slot = +m[1]; W.type = i.t; W.name = i.name; W.ideaId = ideaId;
+  // Recette liée à l'idée, ou recette de la base de même nom : ses ingrédients sont pré-remplis
+  const rec = (i.recipeId && BY[i.recipeId]) ? BY[i.recipeId] : DB.find(r => norm(r.n) === norm(i.name));
+  W.free = true; W.ing = [];
+  saveSlot();
+}
+
+// Idées et votes
+async function addIdea(){
+  const name = ($('iname')?.value || '').trim();
+  if (!name || !writeOk()) return;
+  const typ = ITYP || 'plat';
+  const match = DB.find(r => norm(r.n) === norm(name));
+  try {
+    await cols.ideas.add({name: match ? match.n : name, t: match ? match.t : typ, recipeId: match ? match.id : '', acc: typ === 'plat' ? ($('iacc')?.value || '').trim() : '', by: $('iby')?.value || me, saisi: me, at: new Date().toISOString()});
+    if ($('iname')) $('iname').value = '';
+    if ($('iacc')) $('iacc').value = '';
+    document.querySelectorAll('details[data-key="add-idea"]').forEach(d => { d.open = false; });
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+async function toggleVote(ideaId){
+  if (!writeOk()) return;
+  const id = ideaId + '__' + me;
+  try {
+    if (VOTES_DOCS[id]) await cols.votes.doc(id).delete();
+    else await cols.votes.doc(id).set({idea: ideaId, by: me, at: new Date().toISOString()});
+  } catch (e) { DBNOTE = 'Vote impossible, réessaie.'; render(); }
+}
+async function delIdea(ideaId){
+  const i = IDEAS_DOCS[ideaId];
+  if (!i || (i.by !== me && i.saisi !== me) || !writeOk()) return;
+  try {
+    for (const k of Object.keys(VOTES_DOCS)) if (VOTES_DOCS[k].idea === ideaId) await cols.votes.doc(k).delete();
+    // Le plat supprimé entraîne son créneau et sa liste d'ingrédients
+    for (const s of Object.keys(SLOTS_DOCS)) if (SLOTS_DOCS[s].ideaId === ideaId) await cols.slots.doc(s).delete();
+    await cols.ideas.doc(ideaId).delete();
+  } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+}
+function ideasFor(course){
+  const placed = new Set(Object.values(SLOTS_DOCS).map(d => d.ideaId).filter(Boolean));
+  return Object.keys(IDEAS_DOCS)
+    .map(id => Object.assign({id}, IDEAS_DOCS[id], {votes: Object.values(VOTES_DOCS).filter(v => v.idea === id).length}))
+    .filter(i => i.t === course && !placed.has(i.id) && i.votes > 0)
+    .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, 'fr'));
+}
+
+// Boissons et logistique (articles partagés, avec catégorie et personne qui achète)
+async function addExtra(kind){
+  const sel = $(kind + '-item');
+  if (!sel || !writeOk()) return;
+  const [cat, item] = (sel.value || '').split('|');
+  const name = item === '__autre' ? (($(kind + '-other')?.value) || '').trim() : item;
+  const q = parseInt($(kind + '-q')?.value, 10);
+  const u = $(kind + '-u')?.value || '';
+  if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
+  const to = $(kind + '-to')?.value || me;
+  if (!name) { DBNOTE = 'Précise le nom de l\'article.'; render(); return; }
+  if (!(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
+  try {
+    await cols.extras.add({name, q: String(q), u, cat, to, by: me, at: new Date().toISOString()});
+    PICK[kind] = '';
+    document.querySelectorAll('details[data-key="add-' + kind + '"]').forEach(d => { d.open = false; });
+    if (sel) sel.selectedIndex = 0;
+    if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
+    if ($(kind + '-q')) $(kind + '-q').value = '';
+    DBNOTE = '';
+    render();
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+async function delExtra(id){
+  const x = EXTRAS_DOCS[id];
+  if (!x || x.by !== me || !writeOk()) return;
+  try { await cols.extras.doc(id).delete(); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+}
+async function setExtraBuyer(id, to){
+  const x = EXTRAS_DOCS[id];
+  if (!x || !writeOk()) return;
+  try { await cols.extras.doc(id).set(Object.assign(clone(x), {to})); } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+
+// Répartition des ingrédients d'un plat
+// Un ingrédient commun à plusieurs plats a un seul acheteur : le choix vaut pour tous les plats qui l'utilisent
+async function setBuyerKeys(keys, to){
+  if (!writeOk()) return;
+  try {
+    for (const id of Object.keys(SLOTS_DOCS)) {
+      const d = SLOTS_DOCS[id];
+      if (!(d.ing || []).some(r => keys.has(keyOf(r)))) continue;
+      const next = clone(d);
+      next.ing.forEach(r => { if (keys.has(keyOf(r))) r.to = to; });
+      await cols.slots.doc(id).set(next);
+    }
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+function setBuyer(id, idx, to){
+  const cur = SLOTS_DOCS[id];
+  if (!cur || !cur.ing[idx]) return;
+  setBuyerKeys(new Set([keyOf(cur.ing[idx])]), to);
+}
+function setBuyerAll(id, to){
+  const cur = SLOTS_DOCS[id];
+  if (!cur) return;
+  setBuyerKeys(new Set((cur.ing || []).map(keyOf)), to);
+}
+// Modifie la quantité d'un ingrédient (plat) ou d'un article (boissons, logistique) pour la personne qui l'achète
+async function setQty(key, val){
+  if (!writeOk()) return;
+  try {
+    if (key.startsWith('x|')) {
+      const id = key.slice(2), x = EXTRAS_DOCS[id];
+      if (x && (x.to || x.by) === me) await cols.extras.doc(id).set(Object.assign(clone(x), {q: val}));
+      return;
+    }
+    for (const id of Object.keys(SLOTS_DOCS)) {
+      const d = SLOTS_DOCS[id];
+      if (!(d.ing || []).some(r => keyOf(r) === key && (r.to || d.by) === me)) continue;
+      const cur = clone(d);
+      cur.ing.forEach(r => { if (keyOf(r) === key && (r.to || d.by) === me) r.q = val; });
+      await cols.slots.doc(id).set(cur);
+    }
+  } catch (e) { DBNOTE = 'Enregistrement de la quantité impossible, réessaie.'; render(); }
+}
+
+// ---------- Listes ----------
+// Ingrédients de plats que la personne achète (même si elle ne les a pas proposés)
+function rowsOf(person){
+  const rows = [];
+  Object.keys(SLOTS_DOCS).forEach(id => {
+    const d = SLOTS_DOCS[id];
+    (d.ing || []).forEach(r => {
+      const buyer = r.to || d.by;
+      if (buyer !== person || !(r.n || '').trim()) return;
+      rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: slotLabel(id) + (d.by !== person ? ' · proposé par ' + d.by : '')});
+    });
+  });
+  return rows;
+}
+function extrasOf(person){
+  return Object.keys(EXTRAS_DOCS).filter(id => (EXTRAS_DOCS[id].to || EXTRAS_DOCS[id].by) === person)
+    .map(id => Object.assign({id}, EXTRAS_DOCS[id]));
+}
+function aggregate(rows){
+  const map = new Map();
+  rows.forEach(r => {
+    let it = map.get(r.key);
+    if (!it) { it = {key: r.key, name: r.n, unit: r.u, raws: [], sum: 0, numeric: true, src: [], cond: noQty(r)}; map.set(r.key, it); }
+    const q = it.cond ? '' : (r.q || '').trim();
+    if (q) { it.raws.push(q); const x = num(q); if (isNaN(x)) it.numeric = false; else it.sum += x; }
+    if (!it.src.includes(r.src)) it.src.push(r.src);
+  });
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}
+function qtyOf(it){
+  if (it.cond) return '';
+  let q = '';
+  if (it.raws.length) q = it.numeric ? fmt(it.sum) : it.raws.join(' + ');
+  return (q + ' ' + it.unit).trim();
+}
+const labelOf = it => (qtyOf(it) + ' ' + it.name).trim();
+function byRayon(items, rowFn){
+  items.forEach(it => it.rayon = rayonOf(it.name));
+  return RAYON_ORDER.map(r => ({r, list: items.filter(it => it.rayon === r)}))
+    .filter(g => g.list.length)
+    .map(g => `<div class="rayon rz" data-rz="${RAYON_ORDER.indexOf(g.r)}">${esc(g.r)}</div>${g.list.map(rowFn).join('')}`).join('');
+}
+// Répartition : pour chaque plat, qui achète chaque ingrédient
+// Répartition : qui achète quoi, plat par plat (par défaut, la personne qui a proposé le plat)
+function splitHTML(){
+  const ids = Object.keys(SLOTS_DOCS).filter(id => (SLOTS_DOCS[id].ing || []).some(r => (r.n || '').trim())).sort();
+  if (!ids.length) return '';
+  const blocks = ids.map(id => {
+    const d = SLOTS_DOCS[id];
+    const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
+    const proposer = idea ? idea.by : d.by;
+    const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
+    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(((r.q || '') + ' ' + (r.u || '') + ' ' + r.n).trim())}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
+  }).join('');
+  return blocks;
+}
+function splitHTMLOld(){
+  const ids = Object.keys(SLOTS_DOCS).sort();
+  const blocks = ids.map(id => {
+    const d = SLOTS_DOCS[id];
+    const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
+    if (!ing.length) return '';
+    return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)} (proposé par ${esc(d.by)})</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
+      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(((r.q || '') + ' ' + (r.u || '') + ' ' + r.n).trim())}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || d.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('');
+  }).join('');
+  return blocks ? `<details class="card" data-key="split"><summary><b>Répartir les ingrédients des plats</b> <span class="when">choisis qui achète chaque ingrédient</span></summary><p class="hint-h" style="margin-top:8px">Par défaut, c'est la personne qui a placé le plat qui achète. Tu peux confier un ingrédient à quelqu'un d'autre.</p>${blocks}</details>` : '';
+}
+
+// ---------- Vues ----------
+function render(){
+  $('who').innerHTML = me
+    ? `<span>Connecté·e : <b>${esc(me)}</b></span> <button class="link" data-act="chg-who">changer</button>`
+    : '';
+  $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
+    const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place', 'ingr'].includes(VIEW) : VIEW === k;
+    const badge = k === 'list' ? `<span class="badge">${remainingCount()}</span>` : '';
+    return `<button class="nav-b${on ? ' on' : ''}${k === 'list' ? ' hot' : ''}" data-act="nav" data-to="${k === 'ideas' && repasDone() ? 'planning' : k}"><span class="ico" aria-hidden="true">${ico}</span><span>${esc(l)}</span>${badge}</button>`;
+  }).join('') : '';
+  // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
+  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Planning des repas', ''], place: ['Repas', ''], ingr: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
+  const [pt, ps] = PAGE[VIEW] || PAGE.home;
+  document.body.classList.toggle('inner', VIEW !== 'home' || !me);
+  document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', ingr: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
+  $('ptitle').textContent = pt;
+  $('psub').textContent = ps;
+  $('psub').style.display = ps ? '' : 'none';
+  if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
+  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') ;
+  if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
+  const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, ingr: viewIngredients, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
+  const keep = snapshotUI();
+  $('view').innerHTML = f() + helpBand();
+  restoreUI(keep);
+  if (VIEW !== LASTSIG) { LASTSIG = VIEW; window.scrollTo(0, 0); playEnter(); }
+}
+// Garde l'état affiché (sections ouvertes, champs saisis, défilement, focus) à chaque mise à jour
+function snapshotUI(){
+  const a = document.activeElement;
+  let sel = '';
+  if (a && a.id) sel = '#' + a.id;
+  else if (a && a.dataset && a.dataset.f) sel = '[data-f="' + a.dataset.f + '"]' + (a.dataset.idx !== undefined ? '[data-idx="' + a.dataset.idx + '"][data-w="' + a.dataset.w + '"]' : '');
+  const inputs = {};
+  document.querySelectorAll('#view input[id], #view select[id], #view textarea[id]').forEach(el => { inputs[el.id] = el.value; });
+  const open = {};
+  document.querySelectorAll('details[data-key]').forEach(d => { open[d.dataset.key] = d.open; });
+  return {scroll: window.scrollY, sel, selStart: (a && a.selectionStart != null) ? a.selectionStart : null, inputs, open};
+}
+function restoreUI(s){
+  Object.keys(s.inputs).forEach(id => { const el = $(id); if (el) el.value = s.inputs[id]; });
+  Object.keys(s.open || {}).forEach(k => { const el = document.querySelector('details[data-key="' + k + '"]'); if (el) el.open = s.open[k]; });
+  document.querySelectorAll('details[data-key]').forEach(d => { const k = d.dataset.key; if (OPEN_D[k] !== undefined) d.open = OPEN_D[k]; });
+  if (s.sel) {
+    const el = document.querySelector(s.sel);
+    if (el) {
+      el.focus({preventScroll: true});
+      if (s.selStart != null && el.setSelectionRange) { try { el.setSelectionRange(s.selStart, s.selStart); } catch (e) {} }
+    }
+  }
+  window.scrollTo(0, s.scroll);
+}
+document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.key; if (k) OPEN_D[k] = e.target.open; }, true);
+function guideCtx(){
+  const G = {
+    home: ['Comment ça marche ?', 'Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour 7 personnes.', [
+      `<b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).`,
+      `<b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.`,
+      `<b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.`,
+      `<b>Liste</b> : ta liste de courses, et « Qui achète quoi » pour répartir les ingrédients.`]],
+    ideas: ['Repas', 'Ici on organise les repas du week-end, en quatre étapes.', [
+      `<b>Proposer</b> : ajoute un plat (entrée, plat ou dessert), ou choisis une recette de la base.`,
+      `<b>Voter</b> : vote pour les plats qui te plaisent, plusieurs choix possibles.`,
+      `<b>Planifier</b> : place les plats sur les créneaux. Cette étape s'ouvre dès qu'il y a au moins un vote.`,
+      `<b>Composer</b> : détaille les ingrédients de chaque plat, pour les listes de courses.`]],
+    drinks: ['Boissons', 'Ajoute les boissons à acheter pour le week-end.', [
+      `Choisis la catégorie, l'article, la quantité et l'unité, puis la personne qui achète.`,
+      `Le filtre « Filtrer par personne » permet de voir ce que chacun a ajouté.`,
+      `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
+    logi: ['Maison', 'Ajoute les consommables et autres achats pour la maison : papier, vaisselle, bougies…', [
+      `Choisis la catégorie, l'article, la quantité et l'unité, puis la personne qui achète.`,
+      `Le filtre « Filtrer par personne » permet de voir ce que chacun a ajouté.`,
+      `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
+    list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
+      `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
+      `<b>Qui achète quoi</b> : pour chaque plat, choisis qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]]
+  };
+  const k = ['ideas','votes','planning','place','ingr'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
+  const [t, intro, items] = G[k];
+  const foot = k === 'home' ? '<p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bandeau « Besoin d’aide » en bas de chaque page ouvre ce guide.</p>' : '';
+  return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>${t}</h2><p class="hint-h" style="font-size:.95rem">${intro}</p><ol class="plain" style="font-size:.95rem;padding-left:20px">${items.map(x => `<li>${x}</li>`).join('')}</ol>${foot}<div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`;
+}
+function helpBand(){ return `<button type="button" class="help-band" data-act="guide"><span class="hb-ic" aria-hidden="true">?</span><span><b>Besoin d'aide ?</b> Clique ici pour comprendre à quoi sert l'application et comment elle fonctionne.</span></button>`; }
+function playEnter(){
+  const v = $('view');
+  v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+  clearTimeout(window.__enterT);
+  window.__enterT = setTimeout(() => v.classList.remove('enter'), 1400);
+}
+
+// Articles restant à cocher dans ma liste (pour le compteur de la barre)
+function remainingCount(){
+  const dm = doneMap();
+  const items = aggregate(rowsOf(me));
+  const ex = extrasOf(me);
+  return items.filter(it => !dm['k|' + it.key]).length + ex.filter(x => !dm['x|' + x.id]).length;
+}
+// Sous-onglets de la zone repas
+function subTabs(active){
+  const t = [['ideas', ICO.pen + ' Proposer'], ['votes', ICO.vote + ' Voter'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planifier'], ['ingr', ICO.leaf + ' Composer']];
+  return `${active === 'planning' ? '' : `<button class="planbig" data-act="nav" data-to="planning">${ICO.calendar}<span>Planning</span><b>${18 - filledCount()} créneau(x) libre(s)</b></button>`}<div class="subtabs">${t.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${stepLine()}`;
+}
+// Repas terminé : tous les votes faits et les 18 créneaux remplis, la zone Repas ouvre directement le planning
+function repasDone(){
+  return Object.keys(IDEAS_DOCS).length > 0 && filledCount() >= 18 && groupStats().missing === 0;
+}
+// Le planning s'ouvre une fois les plats proposés et au moins un vote donné
+// Nombre de places (créneau + catégorie) déjà occupées, sur les 18 de base
+function filledCount(){
+  const set = new Set();
+  Object.keys(SLOTS_DOCS).forEach(id => { const m = id.match(/^s(\d)-(\w+)/); if (m) set.add(m[1] + '-' + m[2]); });
+  return set.size;
+}
+function planningOpen(){
+  return Object.keys(IDEAS_DOCS).length > 0 && Object.keys(VOTES_DOCS).length > 0;
+}
+// Consigne de l'étape en cours, pour que chacun sache par où commencer
+function stepLine(){
+  const hasIdeas = Object.keys(IDEAS_DOCS).length > 0;
+  const hasVotes = Object.keys(VOTES_DOCS).length > 0;
+  const msg = !hasIdeas
+    ? `<b>Étape 1 · Proposer.</b> Chacun écrit le plat qu'il propose. Le vote viendra ensuite.`
+    : !hasVotes
+      ? `<b>Étape 2 · Voter.</b> Vote pour les plats qui te plaisent. Le planning s'ouvrira ensuite.`
+      : `<b>Étape 3 · Planifier.</b> Place les plats les plus votés sur les créneaux.`;
+  return '';
+}
+// Carte affichée tant que le planning n'est pas ouvert
+function lockedCard(){
+  const hasIdeas = Object.keys(IDEAS_DOCS).length > 0;
+  return `<div class="card"><h2>Le planning ouvrira après les votes</h2><p class="hint-h">Il faut d'abord proposer des plats, puis voter. Le planning s'ouvrira dès qu'il y aura au moins un vote.</p><div class="actions"><button class="main" data-act="nav" data-to="${hasIdeas ? 'votes' : 'ideas'}">${hasIdeas ? 'Aller voter' : 'Proposer un plat'}</button></div></div>`;
+}
+function viewWho(){
+  return `<div class="card"><h2>Qui es-tu ?</h2><p class="hint-h">Choisis ton prénom : il sert à savoir qui propose, vote, place et achète quoi.</p>
+    <div class="people-pick">${PEOPLE.map(p => flipCard(p)).join('')}${DECOR.map(p => decorCard(p)).join('')}</div><div class="actions" style="justify-content:center"><button class="ghost" data-act="guide">Comment ça marche ?</button></div>${CONFIRM ? confirmModal() : ''}</div>`;
+}
+
+// Parcours en étapes : chacune s'ouvre quand la précédente est terminée
+// Accueil : tableau de bord de la personne connectée
+// Chiffres du groupe pour la vue d'ensemble de l'accueil
+function groupStats(){
+  const all = PEOPLE.reduce((n, p) => n + aggregate(rowsOf(p)).length + extrasOf(p).length, 0);
+  const ideas = Object.keys(IDEAS_DOCS);
+  const mine = ideas.filter(id => IDEAS_DOCS[id].by === me).length;
+  const votes = Object.keys(VOTES_DOCS).length;
+  const missing = Math.max(0, ideas.length * PEOPLE.length - votes);
+  const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
+  return {all, mine, ideas: ideas.length, votes, missing, myVotes};
+}
+function viewHome(){
+  const myIdeas = Object.keys(IDEAS_DOCS).filter(id => IDEAS_DOCS[id].by === me);
+  const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
+  const mySlots = Object.keys(SLOTS_DOCS).filter(id => SLOTS_DOCS[id].by === me).sort();
+  const placed = filledCount();
+  const freeSlots = 18 - placed;
+  const extras = extrasOf(me);
+  const drinksN = extras.filter(x => CATS[x.cat] && CATS[x.cat].s === 'boisson').length;
+  const logiN = extras.filter(x => CATS[x.cat] && CATS[x.cat].s === 'logi').length;
+  const left = remainingCount();
+  const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="nav" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
+  return `
+    <div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2><p class="hint-h">Ici, le résumé de l’ensemble des repas, des boissons et de la logistique de notre événement familial, du 24 au 27 décembre. Ta liste de courses est tout en bas à droite.</p></div></div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
+    <div class="tiles">
+      ${tile('list', ICO.cart, 'Liste', left, left ? 'à acheter' : 'tout est acheté', ' hot')}
+      ${tile(repasDone() ? 'planning' : 'ideas', ICO.utensils, 'Mes propositions', myIdeas.length, 'repas que j’ai proposés')}
+      ${tile('planning', ICO.calendar, 'Planning', placed + ' / 18', 'créneaux remplis')}
+      ${tile('drinks', ICO.wine, 'Boissons', drinksN, `article(s) que j'achète`)}
+      ${tile('logi', ICO.package, 'Maison', logiN, `article(s) que j'achète`)}
+    </div>
+    <details class="card" data-key="home-mine"><summary>Mes repas placés</summary>${mySlots.length ? `<ul class="plain">${mySlots.map(id => `<li>${esc(slotLabel(id))} : <b>${esc(SLOTS_DOCS[id].name)}</b></li>`).join('')}</ul>` : `<p class="when">Aucun repas placé par toi pour l'instant.</p>`}</details>
+    <details class="card" data-key="home-group"><summary>Le groupe en un coup d'œil</summary>${(() => { const s = groupStats(); const gt = (big, title, sub) => `<div class="tile" style="cursor:default"><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></div>`; return `<div class="tiles group">${gt(s.all, 'Articles à acheter', `dont ${remainingCount()} pour moi`)}${gt(s.ideas, 'Repas proposés', `dont ${s.mine} par moi`)}${gt(s.votes, 'Votes', `${s.missing} manquant(s) · ${s.myVotes} par moi`)}</div>`; })()}</details>`;
+}
+function viewHomeOld(){
+  const nIdeas = Object.keys(IDEAS_DOCS).length;
+  const voted = Object.keys(IDEAS_DOCS).filter(id => Object.values(VOTES_DOCS).some(v => v.idea === id)).length;
+  const placed = Object.keys(SLOTS_DOCS).length;
+  const steps = [
+    {t: 'Qui es-tu ?', d: 'Connecté·e en tant que ' + me, ok: true, go: null},
+    {t: 'Proposer des idées de repas', d: nIdeas + ' idée(s) proposée(s)', ok: nIdeas > 0, go: 'ideas'},
+    {t: 'Voter pour les idées', d: voted + ' / ' + nIdeas + ' idée(s) avec au moins un vote', ok: nIdeas > 0 && voted === nIdeas, go: 'ideas'},
+    {t: 'Répartir sur le planning', d: placed + ' / 18 créneaux remplis', ok: placed === 18, go: 'planning'},
+    {t: 'Listes de courses', d: 'Chacun vérifie sa liste : plats, boissons et logistique', ok: false, go: 'list'}
+  ];
+  const cur = steps.findIndex(s => !s.ok);
+  return `<div class="card"><h2>Où en est-on ?</h2><p class="hint-h">Chaque étape alimente la suivante : on propose, on vote, on place les plats, puis chacun récupère sa liste.</p>
+    <ol class="phases">${steps.map((s, i) => `<li class="${s.ok ? 'done' : (i === cur ? 'now' : '')}"><div><b>${esc(s.t)}</b><span class="when">${esc(s.d)}</span></div>${s.go && (i === cur || s.ok) ? `<button class="ghost" data-act="nav" data-to="${s.go}">Ouvrir</button>` : ''}</li>`).join('')}</ol></div>
+    <div class="grid-cards">
+      <div class="card homecard"><h2>Idées & votes</h2><p>Propose une recette, vote pour celles des autres.</p><div><button class="main" data-act="nav" data-to="ideas">Ouvrir</button></div></div>
+      <div class="card homecard"><h2>Planning</h2><p>Place les idées les plus votées sur les créneaux.</p><div><button class="ghost" data-act="nav" data-to="planning">Voir le planning</button></div></div>
+      <div class="card homecard"><h2>Boissons</h2><p>Vins, champagne, alcools, softs et eau.</p><div><button class="ghost" data-act="nav" data-to="drinks">Ouvrir</button></div></div>
+      <div class="card homecard"><h2>Logistique</h2><p>Papier toilette, liquide vaisselle, bougies…</p><div><button class="ghost" data-act="nav" data-to="logi">Ouvrir</button></div></div>
+    </div>`;
+}
+
+// Proposer : formulaire replié, liste des plats avec leur proposeur (le vote se fait dans l'onglet Voter)
+function viewIdeas(){
+  const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
+  const form = `<details class="card" data-key="add-idea"><summary>Proposer un plat</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="pills">${COURSES.map(k => `<button type="button" class="${ITYP === k ? 'on' : ''}" data-act="ityp" data-k="${k}">${LABEL[k]}</button>`).join('')}</div><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">Proposer</button></div></details>`;
+  const groups = COURSES.map(k => {
+    const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    if (!items.length) return '';
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + ' · ' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
+  }).join('');
+  return `${subTabs('ideas')}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
+}
+function viewIdeasOld(){
+  const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
+  const votesOf = id => Object.values(VOTES_DOCS).filter(v => v.idea === id);
+  const sorted = list.sort((a, b) => votesOf(b.id).length - votesOf(a.id).length || a.name.localeCompare(b.name, 'fr'));
+  const form = `<div class="card"><h2>Proposer une idée</h2><p class="hint-h">Écris le plat que tu proposes. Les autres peuvent voter, et tu gères ensuite les courses de ce plat.</p><div class="addfree"><select id="ityp" class="sm">${COURSES.map(k => `<option value="${k}">${LABEL[k]}</option>`).join('')}</select><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé"><button class="main" data-act="iadd">Proposer</button></div></div>`;
+  const groups = COURSES.map(k => {
+    const items = sorted.filter(i => i.t === k);
+    if (!items.length) return '';
+    return `<h3 style="margin:18px 0 8px">${LABEL[k]}s</h3>` + items.map(i => {
+      const vs = votesOf(i.id);
+      const mine = !!VOTES_DOCS[i.id + '__' + me];
+      return `<div class="card idea"><div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${i.recipeId ? '' : ' · ingrédients libres'}</div></div><span class="votes">${vs.length}</span></div><div class="actions"><button class="${mine ? 'main' : 'ghost'}" data-act="vote" data-id="${esc(i.id)}">${mine ? 'Retirer mon vote' : 'Voter'}</button>${i.by === me ? `<button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div><div class="when" style="margin-top:8px">${vs.map(v => esc(v.by)).join(', ') || 'Aucun vote pour l\'instant'}</div></div>`;
+    }).join('');
+  }).join('');
+  return `${subTabs('ideas')}${form}${groups || '<p class="when">Aucune idée pour l\'instant. Propose la première !</p>'}`;
+}
+
+// Espace votes : classement visuel par type de plat
+function viewVotes(){
+  const votesOf = id => Object.values(VOTES_DOCS).filter(v => v.idea === id);
+  const votersOf = id => Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].idea === id).map(k => VOTES_DOCS[k].by);
+  const ideas = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
+  const placed = new Set(Object.values(SLOTS_DOCS).map(d => d.ideaId).filter(Boolean));
+  const max = Math.max(1, ...ideas.map(i => votesOf(i.id).length));
+  const mine = ideas.filter(i => !!VOTES_DOCS[i.id + '__' + me]).length;
+  const section = k => {
+    const list = ideas.filter(i => i.t === k).sort((a, b) => votesOf(b.id).length - votesOf(a.id).length || a.name.localeCompare(b.name, 'fr'));
+    if (!list.length) return '';
+    return `<h3 class="vsec">${LABEL[k]}s</h3>` + list.map((i, n) => {
+      const c = votesOf(i.id).length;
+      const isMine = !!VOTES_DOCS[i.id + '__' + me];
+      const voters = votersOf(i.id);
+      return `<div class="vcard${isMine ? ' mine' : ''}"><div class="vtop"><span class="vrank">${c ? n + 1 : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount">${c}</span></div><div class="vbar"><span style="width:${Math.round(100 * c / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters.map(v => `<span class="vav" title="${esc(v)}">${avatarHTML(v)}</span>`).join('') || '<span class="when">Pas encore de vote</span>'}</div><button class="${isMine ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}">${isMine ? ICO.heartOn + ' Voté' : ICO.heart + ' Voter'}</button></div></div>`;
+    }).join('');
+  };
+  return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Plusieurs choix possibles.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
+}
+// Petits-déjeuners : une seule liste commune pour tous les matins
+function breakHTML(){
+  const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
+  const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité"><select id="pd-u" class="sm">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
+  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="link" data-act="xdel" data-doc="${esc(x.id)}">retirer</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
+  return `<h2 class="dayh">Petit-déjeuners · tous les jours</h2>${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
+}
+async function addBreak(){
+  const name = ($('pd-name')?.value || '').trim();
+  if (!name || !writeOk()) return;
+  const u = $('pd-u')?.value || 'Sans quantité';
+  const none = u === 'Sans quantité';
+  const q = none ? '' : String($('pd-q')?.value || '').trim();
+  if (!none && !(num(q) > 0)) { DBNOTE = 'Indique une quantité, ou choisis « Sans quantité ».'; render(); return; }
+  const to = $('pd-to')?.value || me;
+  try {
+    await cols.extras.add({name, q, u: none ? '' : u, cat: 'petitdej', to, by: me, at: new Date().toISOString()});
+    document.querySelectorAll('details[data-key="add-pd"]').forEach(d => { d.open = false; });
+    DBNOTE = ''; render();
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+// Une catégorie d'un créneau : plusieurs entrées ou desserts possibles, chacun avec son bouton Retirer
+// Libellé du bouton d'ajout selon la catégorie du créneau
+const ADDLBL = {entree: '+ Proposer une entrée', plat: '+ Proposer un plat', dessert: '+ Proposer un dessert'};
+function courseRows(s, k){
+  const ids = Object.keys(SLOTS_DOCS).filter(x => x.startsWith('s' + s + '-' + k + '-')).sort();
+  const opts = ideasFor(k);
+  const pick = opts.length
+    ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
+    : `<span class="free">Libre · aucune idée disponible</span>`;
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`; }).join('');
+  return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${pick}<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button></div></div>`;
+}
+// Une catégorie d'un créneau : liste des propositions visible en permanence, et bouton « Proposer » pour une nouvelle idée
+function courseRows2(s, k){
+  const base = 's' + s + '-' + k;
+  const ids = Object.keys(SLOTS_DOCS).filter(x => x === base || x.startsWith(base + '-')).sort();
+  const opts = ideasFor(k);
+  const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter parmi les propositions…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`; }).join('');
+  const open = k !== 'plat' || !ids.length;
+  const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
+  return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${accs}${open ? `<div class="pickrow">${select}</div><button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>` : ''}</div></div>`;
+}
+function viewPlanning(){
+  if (!planningOpen()) return subTabs('planning') + lockedCard();
+  const placed = filledCount();
+  const cards = {};
+  SLOTS.forEach(s => { cards[s] = (() => {
+    const rows = COURSES.map(k => { return courseRows2(s, k);
+      const id = 's' + s + '-' + k;
+      const d = SLOTS_DOCS[id];
+      let cell;
+      if (d) {
+        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="link" data-act="unslot" data-doc="${esc(id)}">Retirer</button>` : ''}</div>`;
+      } else {
+        const opts = ideasFor(k);
+        cell = opts.length
+          ? `<select class="pick" data-pick="${esc(id)}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
+          : `<span class="free">Libre · aucune idée disponible</span>`;
+      }
+      return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${cell}${d ? '' : `<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>`}</div></div>`;
+    }).join('');
+    return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${rows}</div>`;
+  })(); });
+  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18. Les idées les plus votées apparaissent en premier dans chaque menu.</p>${[['Jeudi 24 décembre', [1]], ['Vendredi 25 décembre', [2, 3]], ['Samedi 26 décembre', [4, 5]], ['Dimanche 27 décembre', [6]]].map(([d, ss]) => `<h2 class="dayh">${d}</h2><div class="plan">${ss.map(s => cards[s]).join('')}</div>`).join('')}${breakHTML()}`;
+}
+
+// Assistant de placement : quantités et ingrédients, puis validation du créneau
+// Recherche dans la base, limitée à la catégorie du créneau
+function searchCard(){
+  const q = norm(W.q || '');
+  const hits = q ? DB.filter(r => r.t === W.type && (norm(r.n).includes(q) || norm(r.k).includes(q))).slice(0, 12) : [];
+  const res = q ? (hits.length ? hits.map(r => `<button class="res" data-act="wpick" data-id="${esc(r.id)}"><b>${esc(r.n)}</b></button>`).join('') : '<p class="when">Aucune recette de cette catégorie dans la base.</p>') : '';
+  return `<div class="card"><span class="lbl">Chercher une recette ${esc(LABEL[W.type].toLowerCase())} dans la base</span>
+    <input type="text" class="wide" data-f="wsearch" value="${esc(W.q || '')}" placeholder="Ex. poulet, chocolat, huîtres…">
+    <div class="results">${res}</div>
+    <button class="freebtn" data-act="wfree">Pas trouvé ? Saisir les ingrédients à la main</button></div>`;
+}
+// Placement : on valide le plat sur le créneau, sans ingrédients (ils se saisissent dans Ma liste)
+function viewPlace(){
+  const NAME = NAMES[W.slot], lab = LABEL[W.type];
+  if (W.step === 4) {
+    return `<div class="card ok-b"><h2>Plat placé</h2><p>${esc(W.name)} · ${esc(NAME)} · ${lab}. Ses ingrédients se saisissent ensuite dans Ma liste.</p></div><div class="actions"><button class="main" data-act="nav" data-to="planning">Retour au planning</button><button class="ghost" data-act="nav" data-to="list">Ma liste</button></div>`;
+  }
+  return `${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<div class="card"><p class="hint-h">Créneau : <b>${esc(NAME)}</b> · ${lab}</p><h2>${esc(W.name)}</h2><p class="hint-h">Valider place ce plat sur le créneau. Ses ingrédients se saisissent ensuite dans Ma liste.</p></div><div class="actions"><button class="ghost" data-act="wback">Retour au planning</button><button class="main" data-act="wsubmit">Valider ce plat</button></div>`;
+}
+function viewPlaceOld(){
+  const NAME = NAMES[W.slot], lab = LABEL[W.type];
+  if (W.step === 4) {
+    return `<div class="card ok-b"><h2>Créneau enregistré</h2><p>${esc(W.name)} · ${esc(NAME)} · ${lab}. Les autres voient maintenant ce créneau comme pris.</p></div>
+      <div class="actions"><button class="main" data-act="nav" data-to="planning">Retour au planning</button><button class="ghost" data-act="nav" data-to="list">Ma liste de courses</button></div>`;
+  }
+  const rows = W.ing.map((r, j) =>
+    `<div class="irow"><input type="text" data-f="wrow" data-w="q" data-idx="${j}" value="${esc(r.q)}" placeholder="Qté"><input type="text" list="units" data-f="wrow" data-w="u" data-idx="${j}" value="${esc(r.u)}" placeholder="Unité"><input type="text" data-f="wrow" data-w="n" data-idx="${j}" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="wrm" data-idx="${j}" aria-label="Supprimer">×</button></div>`
+  ).join('');
+  const link = (W.free || !W.recipeId) ? '<span class="when">ingrédients saisis à la main</span>' : `<a class="rlink" target="_blank" rel="noopener" href="${esc(searchHref(W.name))}">Voir la recette →</a>`;
+  return `${searchCard()}<h2>Quantités et ingrédients</h2>
+    <p class="hint-h">Créneau : <b>${esc(NAME)}</b> · ${lab}</p>
+    ${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}
+    <div class="card">
+      <div class="row2">
+        <div style="flex:1;min-width:200px"><span class="lbl">Recette</span><b>${esc(W.name)}</b> · ${link}</div>
+        <div><label class="lbl">Pour combien ?</label><input type="number" class="sm" min="1" max="50" data-f="wpeople" value="${W.people}"></div>
+      </div>
+      <span class="lbl">Ingrédients (modifiables)</span>
+      ${rows}
+      <div class="actions" style="margin-top:6px"><button type="button" class="ghost" data-act="wadd">+ Ligne</button></div>
+    </div>
+    <div class="actions"><button class="ghost" data-act="wback">Retour au planning</button><button class="main" data-act="wsubmit">Valider ce créneau</button></div>`;
+}
+
+// Boissons et logistique : une section par type, chacun ajoute et choisit qui achète
+function viewDrinks(kind){
+  const section = (kind, title, hint) => {
+    const cats = CAT_SEL[kind];
+    const cur = PICK[kind] || '';
+    const groups = cats.map(([k, l]) => `<optgroup label="${esc(l)}">${ITEMS[k].map(n => `<option value="${k}|${esc(n)}">${esc(n)}</option>`).join('')}<option value="${k}|__autre">Autre…</option></optgroup>`).join('');
+    const units = `<option value="" disabled selected hidden>Unité</option>` + UNITS[kind].map(u => `<option>${esc(u)}</option>`).join('');
+    const form = `<details class="card" data-key="add-${kind}"><summary>${kind === 'logi' ? 'Ajouter un article' : 'Ajouter une boisson'}</summary><p class="hint-h" style="margin-top:8px">${hint}</p>
+      <div class="addfree">
+        <select id="${kind}-item" class="wide" data-item="${kind}">${groups}</select>
+        ${cur.endsWith('__autre') ? `<input type="text" id="${kind}-other" class="wide" placeholder="Nom de l'article">` : ''}
+        <select id="${kind}-u" class="wide unit" required>${units}</select>
+        <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité">
+        <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
+        <button class="main" data-act="xadd" data-kind="${kind}">Ajouter</button>
+      </div></details>`;
+    const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || x.by === FBY[kind]));
+    const body = cats.map(([k, l]) => {
+      const list = items.filter(x => x.cat === k);
+      if (!list.length) return '';
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="link" data-act="xdel" data-doc="${esc(x.id)}">retirer</button>` : ''}</div>`).join('');
+    }).join('');
+    return form + fbar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+  };
+  return kind === 'logi'
+    ? section('logi', 'Maison', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…')
+    : section('boisson', 'Boissons', 'Vins, champagne, alcools, softs, eau… Choisis qui achète chaque article.');
+}
+
+// Ingrédients saisis plat par plat (brouillon local, enregistré d'un coup)
+let ING = {};
+// Propositions issues d'une recette trouvée sur internet (à valider ou corriger)
+let SUGG = {};
+// Unités proposées dans la liste déroulante
+const UNIT_LIST = ['Sans quantité','pièce(s)','kg','g','l','ml','c. à soupe','c. à café'];
+const canonU = s => norm(s).replace(/cuill\w*/g, 'c').replace(/\(s\)/g, '').replace(/[.\s]/g, '').replace(/s$/, '');
+function unitOf(u){ const k = canonU(u || ''); return k ? (UNIT_LIST.find(x => canonU(x) === k) || '') : ''; }
+// Condiments : pas de quantité ni d'unité, seulement un élément à prévoir
+const COND = /(^| |')(sel|poivre|huile d.olive|huile neutre|vinaigre|moutarde|piment|paprika|cumin|curry|safran|muscade|cannelle|ras-el-hanout|herbes de provence|épices?)(?![a-zà-ÿ])/i;
+const isCond = n => COND.test(' ' + String(n || '').toLowerCase());
+// Ligne sans quantité : condiment, ou unité « Sans quantité » choisie (huîtres, crevettes…)
+const noQty = r => isCond(r.n) || canonU(r.u) === canonU('Sans quantité');
+function qtyCell(kind, id, j, r){
+  if (noQty(r)) return '<span class="when">à prévoir</span>';
+  return `<input type="text" id="${kind}-${esc(id)}-${j}-q" data-${kind}="${esc(id)}" data-idx="${j}" data-w="q" value="${esc(r.q)}" placeholder="Quantité">`;
+}
+function unitCell(kind, id, j, r){
+  if (isCond(r.n)) return '<span></span>';
+  const cur = unitOf(r.u);
+  return `<select id="${kind}-${esc(id)}-${j}-u" data-${kind}="${esc(id)}" data-idx="${j}" data-w="u" class="unit${cur ? '' : ' bad'}" aria-label="Unité"><option value="">Unité ?</option>${UNIT_LIST.map(x => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+}
+// Découpe une ligne du type « 200 g de farine » en quantité, unité et ingrédient
+const UNIT_SUGG = /^(kg|g|gr|l|cl|ml|c\.? ?à soupe|c\.? ?à café|cuillères? à soupe|cuillères? à café|pincées?|gousses?|bottes?|bouquets?|pièces?|tranches?|boîtes?|sachets?|feuilles?|brins?)\s+(?:d['’]\s*|de\s+|du\s+|des\s+)?/i;
+function parseLineIng(line){
+  let s = line.replace(/^[\-\*•\s]+/, '').trim();
+  let q = '';
+  const m = s.match(/^(\d+(?:[.,]\d+)?(?:\/\d+)?)\s+/);
+  if (m) { q = m[1].replace(',', '.'); s = s.slice(m[0].length); }
+  let u = '';
+  const mu = s.match(UNIT_SUGG);
+  if (mu) { u = unitOf(mu[1]) || mu[1]; s = s.slice(mu[0].length); }
+  if (!q && !u) u = 'Sans quantité';
+  return {q, u, n: s.trim(), keep: true};
+}
+function parseSuggest(id){
+  const txt = $('paste-' + id)?.value || '';
+  SUGG[id] = txt.split(/\n+/).map(s => s.trim()).filter(Boolean).map(parseLineIng);
+  render();
+}
+async function acceptSugg(id){
+  const rows = (SUGG[id] || []).filter(r => r.keep && (r.n || '').trim());
+  const draft = ingDraft(id);
+  rows.forEach(r => { if (!draft.some(x => norm(x.n) === norm(r.n.trim()))) draft.push({q: noQty(r) ? '' : r.q, u: isCond(r.n) ? '' : r.u, n: r.n.trim()}); });
+  delete SUGG[id];
+  await saveIng(id);
+}
+// Bloc de recherche sur internet pour un plat : lien, liste collée, propositions à valider
+function webBlock(id, d){
+  const sug = SUGG[id];
+  const link = 'https://www.google.com/search?q=' + encodeURIComponent('recette ' + d.name);
+  const rows = sug ? sug.map((r, j) => `<div class="srow"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder">${qtyCell('sug', id, j, r)}${unitCell('sug', id, j, r)}<input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient"></div>`).join('') : '';
+  return `<div class="webbox"><p style="margin:0 0 8px"><a class="rlink" target="_blank" rel="noopener" href="${esc(link)}">Chercher une recette sur internet →</a></p><label class="lbl">Colle ici la liste des ingrédients trouvée</label><textarea id="paste-${esc(id)}" class="wide" rows="3" placeholder="Une ligne par ingrédient, par exemple : 200 g de farine"></textarea><div class="actions" style="margin:6px 0 10px"><button class="ghost" data-act="ingparse" data-slot="${esc(id)}">Proposer ces ingrédients</button></div>${sug ? `<p class="hint-h">Coche ceux à garder, corrige si besoin :</p>${rows}<div class="actions"><button class="main" data-act="ingaccept" data-slot="${esc(id)}">Ajouter les ingrédients cochés</button></div>` : ''}</div>`;
+}
+function ingDraft(id){
+  if (!ING[id]) { const d = SLOTS_DOCS[id]; ING[id] = clone((d && d.ing) || []); }
+  return ING[id];
+}
+async function saveIng(id){
+  const d = SLOTS_DOCS[id];
+  if (!d || !writeOk()) return;
+  const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
+  const proposer = idea ? idea.by : d.by;
+  const rows = ingDraft(id).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: r.to || proposer}));
+  try {
+    await cols.slots.doc(id).set(Object.assign(clone(d), {ing: rows}));
+    delete ING[id]; DBNOTE = ''; render();
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
+function ingBoxes(){
+  const ids = Object.keys(SLOTS_DOCS).sort();
+  if (!ids.length) return `<p class="when">Aucun plat placé pour l'instant. Place d'abord les plats dans le planning.</p>`;
+  return ids.map(id => {
+    const d = SLOTS_DOCS[id];
+    const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
+    const proposer = idea ? idea.by : d.by;
+    const lines = ingDraft(id).map((r, j) => `<div class="irow">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
+    return `<details class="card" data-key="ing-${esc(id)}"><summary>${esc(d.name)} <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div>${webBlock(id, d)}</details>`;
+  }).join('');
+}
+// Ingrédients plat par plat, puis répartition entre les personnes : c'est ici qu'on alimente Ma liste
+function viewIngredients(){
+  return `${subTabs('ingr')}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes()}`;
+}
+let LSUB = 'mine';
+// Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
+let FBY = {ideas: '', boisson: '', logi: ''};
+function fbar(k){
+  return `<div class="fbar"><span class="when">Filtrer par personne :</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tout le monde</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`;
+}
+// Invitation de première connexion : affichée une seule fois sur cet appareil pour chaque personne
+function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' + me); } catch (e) { return false; } }
+function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
+function lsubTabs(){
+  const b = (k, ico, l) => `<button class="${LSUB === k ? 'on' : ''}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
+  return `<div class="subtabs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}${b('split', ICO.pen, 'Qui achète quoi')}</div>`;
+}
+function viewList(){
+  if (LSUB === 'split') return lsubTabs() + (splitHTML() || '<p class="when">Aucun plat placé pour l’instant.</p>');
+  return lsubTabs() + viewListMine();
+}
+function viewListMine(){
+  const dm = doneMap();
+  const items = aggregate(rowsOf(me));
+  const ex = extrasOf(me);
+  const total = items.length + ex.length;
+  const doneN = items.filter(it => dm['k|' + it.key]).length + ex.filter(x => dm['x|' + x.id]).length;
+  const pct = total ? Math.round(100 * doneN / total) : 0;
+  const rowFn = it => {
+    const done = !!dm['k|' + it.key];
+    const missing = !it.cond && !it.raws.length;
+    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('k|' + it.key)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(labelOf(it))}</span><span class="src">${it.src.length > 1 ? esc('commun à ' + it.src.length + ' plats') : esc(it.src.join(', '))}</span></span>${missing ? `<input type="text" class="qin" data-qfix="${esc(it.key)}" placeholder="Quantité">` : ''}</label>`;
+  };
+  const exRow = x => {
+    const done = !!dm['x|' + x.id];
+    const missing = !(x.q || '').trim() && !!x.u;
+    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span>${x.by !== me ? `<span class="src">proposé par ${esc(x.by)}</span>` : ''}</span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
+  };
+  const exHTML = Object.keys(CATS).map(k => {
+    const list = ex.filter(x => x.cat === k);
+    return list.length ? `<div class="rayon rz" data-rz="${CATS[k].s === 'boisson' ? 'boisson' : 'maison'}">${esc(CATS[k].l)}</div>` + list.map(exRow).join('') : '';
+  }).join('');
+  const others = PEOPLE.filter(p => p !== me).map(p => {
+    const its = aggregate(rowsOf(p));
+    const xs = extrasOf(p);
+    const n = its.length + xs.length;
+    return `<div class="card"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span> <span class="when">${n} article(s)</span></h3>${n ? `<ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</li>`).join('')}</ul>` : '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+  }).join('');
+  return `<div class="card">
+      
+      ${total ? `<div class="prog"><span style="width:${pct}%"></span></div><p class="when">${doneN} sur ${total} article(s) coché(s)</p>` : ''}
+      
+      ${total ? byRayon(items, rowFn) + exHTML : '<p class="when">Rien à acheter pour l\'instant. Répartis d\'abord les plats et les articles.</p>'}
+    </div>
+    <h2 style="margin-top:22px">Les listes des autres</h2>
+    <div class="two">${others}${DECOR.map(p => `<div class="card" aria-disabled="true"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span></h3><p class="when">${DECOR_LIST[p]}</p></div>`).join('')}</div>`;
+}
+
+// ---------- Événements ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const d = b.dataset, act = d.act;
+  if (act === 'who') {
+    if (FLIP === d.name) { CONFIRM = d.name; render(); }
+    else {
+      FLIP = d.name;
+      DFLIP = {};
+      document.querySelectorAll('#view .fcin.on').forEach(x => x.classList.remove('on'));
+      b.querySelector('.fcin').classList.add('on');
+    }
+    return;
+  }
+  if (act === 'flipd') {
+    const was = !!DFLIP[d.name];
+    DFLIP = {}; FLIP = '';
+    document.querySelectorAll('#view .fcin.on').forEach(x => x.classList.remove('on'));
+    if (!was) { DFLIP[d.name] = true; b.querySelector('.fcin').classList.add('on'); }
+    return;
+  }
+  if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; setMe(n); GUIDE = null; VIEW = 'home'; render(); return; }
+  if (act === 'cfn') { CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
+  if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
+  if (act === 'nav') { VIEW = d.to; render(); return; }
+  if (act === 'vote') { toggleVote(d.id); return; }
+  if (act === 'idel') { delIdea(d.id); return; }
+  if (act === 'iadd') { addIdea(); return; }
+  if (act === 'ityp') { ITYP = d.k; render(); return; }
+  if (act === 'unslot') { unslot(d.doc); return; }
+  if (act === 'wpick') {
+    const r = BY[d.id];
+    if (!r) return;
+    W.recipeId = r.id; W.name = r.n; W.free = false; W.ing = scaled(r.i, W.people); W.q = ''; W.msg = '';
+    render(); return;
+  }
+  if (act === 'wfree') {
+    W.recipeId = ''; W.free = true; W.q = '';
+    if (!W.ing.length) W.ing = [{q: '', u: '', n: ''}];
+    render(); return;
+  }
+  if (act === 'wadd') { W.ing.push({q: '', u: '', n: ''}); render(); return; }
+  if (act === 'wrm') { W.ing.splice(+d.idx, 1); render(); return; }
+  if (act === 'wsubmit') {
+    saveSlot(); return;
+  }
+  if (act === 'wback') { VIEW = 'planning'; W.msg = ''; render(); return; }
+  if (act === 'xadd') { addExtra(d.kind); return; }
+  if (act === 'pdadd') { addBreak(); return; }
+  if (act === 'propose') { ITYP = d.k; OPEN_D['add-idea'] = true; VIEW = 'ideas'; render(); return; }
+  if (act === 'lsub') { LSUB = d.k; render(); return; }
+  if (act === 'seen') { markSeen(); render(); return; }
+  if (act === 'guide') { GUIDE = true; render(); return; }
+  if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
+  if (act === 'seenpropose') { markSeen(); VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
+  if (act === 'ingadd') { ingDraft(d.slot).push({q: '', u: '', n: ''}); render(); return; }
+  if (act === 'ingrm') { ingDraft(d.slot).splice(+d.idx, 1); render(); return; }
+  if (act === 'ingsave') { saveIng(d.slot); return; }
+  if (act === 'ingparse') { parseSuggest(d.slot); return; }
+  if (act === 'ingaccept') { acceptSugg(d.slot); return; }
+  if (act === 'xdel') { delExtra(d.doc); return; }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.f === 'wrow') { W.ing[+d.idx][d.w] = t.value; return; }
+  if (d.f === 'wsearch') { W.q = t.value; render(); return; }
+  if (d.ing !== undefined) { ingDraft(d.ing)[+d.idx][d.w] = t.value; return; }
+  if (d.sug !== undefined) { SUGG[d.sug][+d.idx][d.w] = t.value; return; }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.f === 'wpeople') {
+    const n = parseInt(t.value, 10);
+    if (!(n > 0)) { t.value = W.people; return; }
+    const f = n / W.people;
+    W.ing.forEach(r => { const x = num(r.q); if (r.q !== '' && !isNaN(x)) r.q = fmt(x * f); });
+    W.people = n; render(); return;
+  }
+  if (d.fby !== undefined) { FBY[d.fby] = t.value; render(); return; }
+  if (d.item !== undefined) { PICK[d.item] = t.value; if (t.value.endsWith('__autre')) render(); else t.blur(); return; }
+  if (d.pick !== undefined) { if (t.value) placeIdea(t.value, d.pick); return; }
+  if (d.ball !== undefined) { if (t.value) setBuyerAll(d.ball, t.value); return; }
+  if (d.bslot !== undefined) { setBuyer(d.bslot, +d.bidx, t.value); return; }
+  if (d.xbuy !== undefined) { setExtraBuyer(d.xbuy, t.value); return; }
+  if (d.done) {
+    setDone(d.done, t.checked);
+    const row = t.closest('.mrow');
+    if (row) row.classList.toggle('ok', t.checked);
+    return;
+  }
+  if (d.ing !== undefined && d.w === 'u') { ingDraft(d.ing)[+d.idx].u = t.value; render(); return; }
+  if (d.sug !== undefined && d.w === 'u') { SUGG[d.sug][+d.idx].u = t.value; render(); return; }
+  if (d.qfix) { if (t.value.trim()) setQty(d.qfix, t.value.trim()); return; }
+  if (d.sugk !== undefined) { SUGG[d.sugk][+d.idx].keep = t.checked; return; }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const id = e.target.id || '';
+  if (id === 'iname') addIdea();
+  else if (/^(boisson|logi)-(other|q)$/.test(id)) addExtra(id.split('-')[0]);
+});
+
+// Décor de Noël : guirlande et neige
+(() => {
+  const g = document.getElementById('garland');
+  const C = ['#d7263d','#f4b400','#2e8b57','#3a7bd5','#e96f92'];
+  const n = 22;
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) / n;
+    const b = document.createElement('span');
+    b.className = 'bulb';
+    b.style.left = (x * 100) + '%';
+    b.style.top = (8 + 9 * Math.sin(Math.PI * x)) + 'px';
+    b.style.background = C[i % C.length];
+    b.style.color = C[i % C.length];
+    b.style.animationDelay = (i * 0.11) + 's';
+    b.style.marginLeft = '-5px';
+    g.appendChild(b);
+  }
+  const s = document.getElementById('snow');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 36; i++) {
+      const f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = '\u2744';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.animationDuration = (12 + Math.random() * 16) + 's';
+      f.style.animationDelay = (-Math.random() * 20) + 's';
+      f.style.fontSize = (8 + Math.random() * 12) + 'px';
+      f.style.opacity = String(0.5 + Math.random() * 0.5);
+      s.appendChild(f);
+    }
+  }
+})();
+
+render();
+initDB();
+setTimeout(() => { if (DBX && !LOADED) { DBNOTE = 'Les données partagées ne répondent pas encore. Patiente un instant.'; render(); } }, 10000);
+</script>
+</body>
+</html>
