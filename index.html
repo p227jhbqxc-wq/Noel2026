@@ -417,13 +417,23 @@ h3.who-h + .when{margin-left:54px}
 .vcount.neg{color:var(--muted)}
 .vav.vneg .av{box-shadow:0 0 0 2px #b5232c,0 2px 8px rgba(42,36,32,.16);opacity:.7}
 /* Liste : colonnes alignées (nom, personne, retirer) sur web et mobile */
-.mrow:has(> select){display:grid;grid-template-columns:minmax(0,1fr) 132px 60px;align-items:center;gap:8px}
-.mrow:has(> select) > select{width:100%;min-width:0}
-.mrow:has(> select) > .link{justify-self:start;white-space:nowrap}
+.mrow:has(> select){display:grid;grid-template-columns:minmax(0,1fr) 124px 34px;align-items:center;gap:8px}
+.mrow:has(> select) > .nm{min-width:0;word-break:break-word}
+.mrow:has(> select) > select{width:100%;min-width:0;justify-self:end}
+.mrow:has(> select) > .iicon{justify-self:end}
 /* Propositions : colonnes modifier et supprimer fixes */
 @media (max-width:600px){.idea-row{grid-template-columns:minmax(0,1fr) auto}.iacts{gap:8px}}
 .flabel{display:inline-flex;align-items:center;gap:6px}
 .flabel svg{width:15px;height:15px;flex:none}
+/* Boissons et Maison : mêmes règles que Repas (espacements, colonnes, formulaire) */
+.mrow:has(> select){margin:0;padding:10px 0;border-bottom:1px dashed #e8dcc8;border-radius:0}
+.mrow:has(> select):hover{background:none}
+.mrow:has(> select) > .nm{line-height:1.4}
+details.card > .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+details.card > .addfree > select.wide,details.card > .addfree > input.wide{grid-column:1 / -1;min-width:0;flex:none}
+details.card > .addfree > .main{grid-column:1 / -1;width:100%}
+details.card > .addfree > select.unit,details.card > .addfree > input.sm,details.card > .addfree > select.sm{min-width:0;width:100%}
+details.card > .addfree > select,details.card > .addfree > input{height:44px;box-sizing:border-box}
 </style>
 </head>
 <body>
