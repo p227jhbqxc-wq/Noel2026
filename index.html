@@ -398,6 +398,13 @@ details.card[data-key^="add-"]>summary{color:var(--accent);font-size:1.02rem}
 details.card[data-key^="add-"]>summary::after{background:var(--accent);color:#fff;width:32px;height:32px;box-shadow:0 4px 10px rgba(181,35,44,.3)}
 .help-band{position:static;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;box-shadow:none;background:var(--soft);font-size:.72rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
+/* Alignements cohérents web et mobile */
+h3.who-h{margin-bottom:8px}
+h3.who-h + *{margin-left:54px;margin-top:0}
+h3.who-h + .when{margin-left:54px}
+.vname .when,.idea-row .when{line-height:1.45}
+.vname b,.idea-row b{display:block;overflow-wrap:anywhere}
+@media (max-width:600px){h3.who-h + *{margin-left:54px}.card{padding:14px 14px}}
 </style>
 </head>
 <body>
@@ -1280,7 +1287,7 @@ function viewIdeas(){
   const groups = COURSES.map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
-    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + ' · ' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="iedit" data-id="${esc(i.id)}">modifier</button> <button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div>${(i.by === me || i.saisi === me) ? `<button class="link" data-act="iedit" data-id="${esc(i.id)}">modifier</button> <button class="link" data-act="idel" data-id="${esc(i.id)}">supprimer</button>` : ''}</div>`).join('') + `</div>`;
   }).join('');
   return `${subTabs('ideas')}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
@@ -1316,7 +1323,7 @@ function viewVotes(){
       const c = votesOf(i.id).length;
       const isMine = !!VOTES_DOCS[i.id + '__' + me];
       const voters = votersOf(i.id);
-      return `<div class="vcard${isMine ? ' mine' : ''}"><div class="vtop"><span class="vrank">${c ? n + 1 : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${i.t === 'plat' && i.acc ? 'avec ' + esc(i.acc) + ' · ' : ''}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount">${c}</span></div><div class="vbar"><span style="width:${Math.round(100 * c / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters.map(v => `<span class="vav" title="${esc(v)}">${avatarHTML(v)}</span>`).join('') || '<span class="when">Pas encore de vote</span>'}</div><button class="${isMine ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}">${isMine ? ICO.heartOn + ' Voté' : ICO.heart + ' Voter'}</button></div></div>`;
+      return `<div class="vcard${isMine ? ' mine' : ''}"><div class="vtop"><span class="vrank">${c ? n + 1 : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${i.t === 'plat' && i.acc ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount">${c}</span></div><div class="vbar"><span style="width:${Math.round(100 * c / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters.map(v => `<span class="vav" title="${esc(v)}">${avatarHTML(v)}</span>`).join('') || '<span class="when">Pas encore de vote</span>'}</div><button class="${isMine ? 'main' : 'ghost'} vbtn" data-act="vote" data-id="${esc(i.id)}">${isMine ? ICO.heartOn + ' Voté' : ICO.heart + ' Voter'}</button></div></div>`;
     }).join('');
   };
   return `${subTabs('votes')}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Plusieurs choix possibles.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">+ Proposer un plat</button></div>${COURSES.map(section).join('') || `<p class="when">Aucun plat proposé pour l'instant.</p>`}`;
