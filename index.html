@@ -1574,7 +1574,7 @@ function viewDrinks(kind){
         <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
         <button class="main" data-act="xadd" data-kind="${kind}">Ajouter</button>
       </div></details>`;
-    const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || x.by === FBY[kind]) && (!FCAT[kind] || x.cat === FCAT[kind]));
+    const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || (x.to || x.by) === FBY[kind]) && (!FCAT[kind] || x.cat === FCAT[kind]));
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
