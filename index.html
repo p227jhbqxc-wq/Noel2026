@@ -357,9 +357,9 @@ body:not([data-zone="home"]) #snow,body:not([data-zone="home"]) .garland{display
 details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--accent)}
 /* Sous-menus Repas : trois boutons alignés sur une seule ligne */
 .subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
-.subtabs button{width:100%;min-width:0;padding:9px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
+.subtabs button{width:100%;min-width:0;padding:5px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
-@media (max-width:420px){.subtabs button{font-size:.78rem;padding:8px 2px}}
+@media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
 /* Bandeau Composer : alterne entre blanc et vert, texte toujours lisible */
 .compbig{background:#fffefb;background-image:none;color:#1d5b3a;animation:softTone 5s ease-in-out infinite}
 .compbig.on{animation:none;background:var(--accent);color:#fff}
@@ -428,6 +428,11 @@ details.card[data-key^="add-"]{border:1.5px dashed var(--accent);background:line
 details.card[data-key^="add-"]:hover{border-style:solid;box-shadow:0 6px 18px rgba(181,35,44,.2)}
 details.card[data-key^="add-"]>summary{color:var(--accent);font-size:1.02rem}
 details.card[data-key^="add-"]>summary::after{background:var(--accent);color:#fff;width:32px;height:32px;box-shadow:0 4px 10px rgba(181,35,44,.3)}
+/* Boutons d'ajout repliés : strictement le même visuel que le bouton de Voter (classe .mini) */
+details.card[data-key^="add-"]:not([open]){border:0;background:none;box-shadow:none;padding:0;margin:0 0 6px;text-align:right}
+details.card[data-key^="add-"]:not([open])>summary{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:.84rem;font-weight:500;box-shadow:0 4px 10px rgba(181,35,44,.22);margin-bottom:0}
+details.card[data-key^="add-"]:not([open])>summary::after{content:none;display:none}
+details.card[data-key^="add-"]:not([open])>summary::before{content:"+ "}
 .help-band{position:static;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;box-shadow:none;background:var(--soft);font-size:.72rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
 /* Alignements cohérents web et mobile */
@@ -458,9 +463,12 @@ h3.who-h + .when{margin-left:54px}
 .mrow:has(> select) > .nm{line-height:1.4}
 details.card > .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 details.card > .addfree > select.wide,details.card > .addfree > input.wide{grid-column:1 / -1;min-width:0;flex:none}
-details.card > .addfree > .main{grid-column:1 / -1;width:100%}
+details.card > .addfree > .main{grid-column:1 / -1;width:auto;justify-self:end}
 details.card > .addfree > select.unit,details.card > .addfree > input.sm,details.card > .addfree > select.sm{min-width:0;width:100%}
 details.card > .addfree > select,details.card > .addfree > input{height:44px;box-sizing:border-box}
+/* Boutons d'ajout et de proposition : plus bas, texte plus petit */
+.addfree > button.main{background:var(--accent);background-image:none;color:#fff;padding:6px 14px;font-size:.84rem;font-weight:500;box-shadow:0 4px 10px rgba(181,35,44,.22)}
+.addfree > button.main:hover{box-shadow:0 6px 14px rgba(181,35,44,.3)}
 /* États des boutons de vote : activé = plein, désactivé = contour gris */
 .vbtns .vbtn{border:1.5px solid #d9ccb2;border-radius:999px;transition:background .15s,color .15s,border-color .15s}
 .vbtn.vote.on{background:#1d5b3a;color:#fff;border-color:#1d5b3a;box-shadow:0 3px 10px rgba(29,91,58,.28)}
@@ -487,7 +495,17 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 .vcat:focus-visible{outline:2px solid #1d5b3a;outline-offset:2px}
 .vcats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .catico{display:inline-flex;align-items:center;justify-content:center;width:100%;color:inherit}
-.catico svg{width:26px;height:26px;stroke:currentColor}
+.catico svg{width:22px;height:22px;stroke:currentColor}
+.fab-add{position:fixed;right:10px;bottom:calc(var(--navh,74px) + 10px);z-index:45;border:0;border-radius:999px;padding:11px 20px;font-size:.96rem;font-weight:500;background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(181,35,44,.35)}
+.fab-icon{width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;animation:fabPulse 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes fabPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.fab-icon{animation:none}}
+.fab-add.on{background:#fffefb;color:var(--accent);border:2px solid var(--accent)}
+.addpanel-bg{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(42,36,32,.4);padding:0}
+.addpanel details.card{border:0;box-shadow:none;background:none;padding:0}
+.addpanel details>summary{pointer-events:none;cursor:default}
+.addpanel details>summary::after{display:none}
+.addpanel{width:100%;max-width:560px;max-height:80vh;overflow:auto;background:#fffefb;border-radius:18px 18px 0 0;padding:16px 14px 92px;box-shadow:0 -8px 24px rgba(42,36,32,.2)}
 </style>
 </head>
 <body>
@@ -902,7 +920,7 @@ let VCAT = 'entree'; // catégorie affichée dans l'onglet Voter
 let PDAY = 0; // jour affiché dans l'onglet Planifier (0 = jeudi)
 let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
 // Onglets segmentés (même style que Voter et Planifier)
-function segTabs(cur, act, items){ return `<div class="vcats${items.length === 4 ? ' four' : ''}" role="tablist">${items.map(([k, l]) => `<button class="vcat${cur === k ? ' on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
+function segTabs(cur, act, items){ return `<div class="subtabs" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" role="tablist">${items.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
 const CATLBL = {entree:'Entrées', plat:'Plats', dessert:'Desserts', petitdej:'Petit-déjeuners'};
 // Onglet à icône : l'icône seule, le nom reste en infobulle et pour les lecteurs d'écran
 const catIco = k => `<span class="catico" title="${CATLBL[k]}" aria-label="${CATLBL[k]}" role="img">${ICO[k]}</span>`;
@@ -993,6 +1011,7 @@ async function addIdea(){
     await cols.ideas.add({name: match ? match.n : name, t: match ? match.t : typ, recipeId: match ? match.id : '', acc: typ === 'plat' ? ($('iacc')?.value || '').trim() : '', by: $('iby')?.value || me, saisi: me, at: new Date().toISOString()});
     if ($('iname')) $('iname').value = '';
     if ($('iacc')) $('iacc').value = '';
+    ADDPANEL = '';
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 // Vote : +1 (pouce en haut) ou -1 (pouce en bas). Un vote sans valeur compte comme +1.
@@ -1008,6 +1027,28 @@ async function toggleVote(ideaId, val = 1){
 }
 // Modification d'une proposition par la personne qui l'a créée
 let IEDIT = '';
+// Bouton flottant d'ajout et panneau de formulaire (Proposer, Boissons, Maison)
+let ADDPANEL = '';
+function addPanelHTML(){
+  if (!ADDPANEL) return '';
+  let f = '';
+  if (ADDPANEL === 'ideas' || ADDPANEL === 'votes') f = ideaForm();
+  else if (ADDPANEL === 'drinks') f = drinkForm('boisson', 'Vins, champagne, alcools, softs, eau… Choisis qui achète chaque article.');
+  else if (ADDPANEL === 'logi') f = drinkForm('logi', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…');
+  return `<div class="addpanel-bg"><div class="addpanel">${f.replace('<details class="card"', '<details class="card" open')}<div style="text-align:right;margin-top:8px"><button class="ghost" data-act="addclose">Fermer</button></div></div></div>`;
+}
+function fabAddHTML(){
+  const ico = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  if (VIEW === 'planning') {
+    const lbl = PLANEDIT ? 'Terminer la modification' : 'Modifier la planification';
+    const g = PLANEDIT ? ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ico('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
+    return `<button type="button" class="fab-add fab-icon${PLANEDIT ? ' on' : ''}" data-act="pedit" aria-pressed="${PLANEDIT}" title="${lbl}" aria-label="${lbl}">${g}</button>`;
+  }
+  const cfgs = {ideas: 'Proposer', votes: ADDLBL[VCAT], drinks: 'Ajouter', logi: 'Ajouter'};
+  if (!cfgs[VIEW]) return '';
+  const lbl = cfgs[VIEW];
+  return `<button type="button" class="fab-add fab-icon" data-act="addopen" data-k="${VIEW}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${ico('<path d="M12 5v14M5 12h14"/>')}</button>`;
+}
 function ideaEditRow(i){
   return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="ied-name" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" style="margin-top:6px">` : ''}<div class="actions" style="margin-top:8px"><button class="main" data-act="iesave" data-id="${esc(i.id)}">Enregistrer</button><button class="ghost" data-act="iecancel">Annuler</button></div></div>`;
 }
@@ -1057,7 +1098,7 @@ async function addExtra(kind){
   if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
   try {
     await cols.extras.add({name, q: none ? '' : String(q), u: none ? '' : u, cat, to, by: me, at: new Date().toISOString()});
-    PICK[kind] = '';
+    PICK[kind] = ''; ADDPANEL = '';
     if (sel) sel.selectedIndex = 0;
     if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
     if ($(kind + '-q')) $(kind + '-q').value = '';
@@ -1249,7 +1290,9 @@ function render(){
   if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
   const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, ingr: viewIngredients, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
   const keep = snapshotUI();
-  $('view').innerHTML = f() + helpBand();
+  if (ADDPANEL && ADDPANEL !== VIEW) ADDPANEL = '';
+  $('view').innerHTML = f() + helpBand() + fabAddHTML() + addPanelHTML();
+  const nv = document.querySelector('.nav'); if (nv) document.documentElement.style.setProperty('--navh', nv.offsetHeight + 'px');
   restoreUI(keep);
   if (VIEW !== LASTSIG) { LASTSIG = VIEW; window.scrollTo(0, 0); playEnter(); }
   fitUnits();
@@ -1329,7 +1372,7 @@ function remainingCount(){
 function subTabs(active){
   const t = [['ideas', ICO.pen + ' Proposer'], ['votes', ICO.vote + ' Voter'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planifier']];
   const comp = `<button type="button" class="planbig compbig${active === 'ingr' ? ' on' : ''}" data-act="nav" data-to="ingr">${ICO.leaf}<span>Composer</span><b>Pense à indiquer la liste des ingrédients</b></button>`;
-  return `<div class="subtabs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${t.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${comp}${stepLine()}`;
+  return `<div class="vcats" role="tablist">${t.map(([k, l]) => `<button class="vcat${active === k ? ' on' : ''}" role="tab" aria-selected="${active === k}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${comp}${stepLine()}`;
 }
 // Repas terminé : tous les votes faits et les 18 créneaux remplis, la zone Repas ouvre directement le planning
 function repasDone(){
@@ -1424,21 +1467,22 @@ function viewHomeOld(){
 }
 
 // Proposer : formulaire replié, liste des plats avec leur proposeur (le vote se fait dans l'onglet Voter)
+function ideaForm(){ return `<details class="card" data-key="add-idea"><summary>${ADDLBL[ITYP].replace('+ ', '')}</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">+ Proposer</button></div></details>`; }
 function viewIdeas(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
-  const form = `<details class="card" data-key="add-idea"><summary>${ADDLBL[ITYP].replace('+ ', '')}</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">Proposer</button></div></details>`;
+  const form = ideaForm();
   const groups = [ITYP].map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
     return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${`<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</span></div>`).join('') + `</div>`;
   }).join('');
-  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', CATTABS())}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
+  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', CATTABS())}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
 function viewIdeasOld(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
   const votesOf = id => Object.values(VOTES_DOCS).filter(v => v.idea === id);
   const sorted = list.sort((a, b) => votesOf(b.id).length - votesOf(a.id).length || a.name.localeCompare(b.name, 'fr'));
-  const form = `<div class="card"><h2>Proposer une idée</h2><p class="hint-h">Écris le plat que tu proposes. Les autres peuvent voter, et tu gères ensuite les courses de ce plat.</p><div class="addfree"><select id="ityp" class="sm">${COURSES.map(k => `<option value="${k}">${LABEL[k]}</option>`).join('')}</select><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé"><button class="main" data-act="iadd">Proposer</button></div></div>`;
+  const form = `<div class="card"><h2>Proposer une idée</h2><p class="hint-h">Écris le plat que tu proposes. Les autres peuvent voter, et tu gères ensuite les courses de ce plat.</p><div class="addfree"><select id="ityp" class="sm">${COURSES.map(k => `<option value="${k}">${LABEL[k]}</option>`).join('')}</select><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé"><button class="main" data-act="iadd">+ Proposer</button></div></div>`;
   const groups = COURSES.map(k => {
     const items = sorted.filter(i => i.t === k);
     if (!items.length) return '';
@@ -1474,8 +1518,8 @@ function viewVotes(){
       return `<div class="vcard${mv ? ' mine' : ''}"><div class="vtop"><span class="vrank">${s > 0 ? rank : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${acc}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount${s < 0 ? ' neg' : ''}">${s > 0 ? '+' + s : s}</span></div><div class="vbar"><span style="width:${Math.round(100 * Math.max(0, s) / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters || '<span class="when">Pas encore de vote</span>'}</div><div class="vbtns"><button class="vbtn vdown ${mv === -1 ? 'on' : 'off'}" data-act="vdown" data-id="${esc(i.id)}" aria-pressed="${mv === -1}" title="Pouce en bas" aria-label="Pouce en bas">${ICO.thumbDown}</button><button class="vbtn vote ${mv === 1 ? 'on' : 'off'}" data-act="vote" data-id="${esc(i.id)}" aria-pressed="${mv === 1}" title="Pouce en haut" aria-label="Pouce en haut">${ICO.thumbUp}</button></div></div></div>`;
     }).join('');
   };
-  const vtabs = `<div class="vcats" role="tablist">${COURSES.map(k => `<button class="vcat${VCAT === k ? ' on' : ''}" role="tab" aria-selected="${VCAT === k}" data-act="vcat" data-k="${k}">${catIco(k)}</button>`).join('')}</div>`;
-  return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">${ADDLBL[VCAT]}</button></div>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
+  const vtabs = `<div class="subtabs" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="tablist">${COURSES.map(k => `<button class="${VCAT === k ? 'on' : ''}" role="tab" aria-selected="${VCAT === k}" data-act="vcat" data-k="${k}">${catIco(k)}</button>`).join('')}</div>`;
+  return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakHTML(){
@@ -1557,7 +1601,7 @@ function viewPlanning(){
     }).join('');
     return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${aperoRow()}${rows}</div>`;
   })(); });
-  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="vcats four" role="tablist">${DAYS.map((d, i) => `<button class="vcat${i === PDAY ? ' on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><div class="plan-mode"><span>${PLANEDIT ? 'Mode modification' : 'Mode lecture'}</span><button class="iicon${PLANEDIT ? ' on' : ''}" data-act="pedit" title="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}" aria-label="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}">${ICO.pen}</button></div><p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
+  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="subtabs" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="tablist">${DAYS.map((d, i) => `<button class="${i === PDAY ? 'on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div>${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
 }
 
 // Assistant de placement : quantités et ingrédients, puis validation du créneau
@@ -1605,28 +1649,33 @@ function viewPlaceOld(){
 }
 
 // Boissons et logistique : une section par type, chacun ajoute et choisit qui achète
+function drinkForm(kind, hint){
+  const cats = CAT_SEL[kind];
+  const cur = PICK[kind] || '';
+  const groups = cats.map(([k, l]) => `<optgroup label="${esc(l)}">${ITEMS[k].map(n => `<option value="${k}|${esc(n)}">${esc(n)}</option>`).join('')}<option value="${k}|__autre">Autre…</option></optgroup>`).join('');
+  const units = `<option value="" disabled selected hidden>Unité</option>` + UNITS[kind].map(u => `<option>${esc(u)}</option>`).join('');
+  const form = `<details class="card" data-key="add-${kind}"><summary>${kind === 'logi' ? 'Ajouter un article' : 'Ajouter une boisson'}</summary><p class="hint-h" style="margin-top:8px">${hint}</p>
+    <div class="addfree">
+      <select id="${kind}-item" class="wide" data-item="${kind}">${groups}</select>
+      ${cur.endsWith('__autre') ? `<input type="text" id="${kind}-other" class="wide" placeholder="Nom de l'article">` : ''}
+      <select id="${kind}-u" class="wide unit" required>${units}</select>
+      <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité">
+      <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <button class="main" data-act="xadd" data-kind="${kind}">+ Ajouter</button>
+    </div></details>`;
+  return form;
+}
 function viewDrinks(kind){
   const section = (kind, title, hint) => {
     const cats = CAT_SEL[kind];
-    const cur = PICK[kind] || '';
-    const groups = cats.map(([k, l]) => `<optgroup label="${esc(l)}">${ITEMS[k].map(n => `<option value="${k}|${esc(n)}">${esc(n)}</option>`).join('')}<option value="${k}|__autre">Autre…</option></optgroup>`).join('');
-    const units = `<option value="" disabled selected hidden>Unité</option>` + UNITS[kind].map(u => `<option>${esc(u)}</option>`).join('');
-    const form = `<details class="card" data-key="add-${kind}"><summary>${kind === 'logi' ? 'Ajouter un article' : 'Ajouter une boisson'}</summary><p class="hint-h" style="margin-top:8px">${hint}</p>
-      <div class="addfree">
-        <select id="${kind}-item" class="wide" data-item="${kind}">${groups}</select>
-        ${cur.endsWith('__autre') ? `<input type="text" id="${kind}-other" class="wide" placeholder="Nom de l'article">` : ''}
-        <select id="${kind}-u" class="wide unit" required>${units}</select>
-        <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité">
-        <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
-        <button class="main" data-act="xadd" data-kind="${kind}">Ajouter</button>
-      </div></details>`;
+    const form = drinkForm(kind, hint);
     const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || (x.to || x.by) === FBY[kind]) && (!FCAT[kind] || x.cat === FCAT[kind]));
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
       return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
     }).join('');
-    return form + filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+    return filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
   return kind === 'logi'
     ? section('logi', 'Maison', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…')
@@ -1901,6 +1950,8 @@ document.addEventListener('click', e => {
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
   if (act === 'xdel') { delExtra(d.doc); return; }
   if (act === 'xedit') { XEDIT = d.doc; render(); return; }
+  if (act === 'addopen') { if (d.k === 'votes') ITYP = VCAT; ADDPANEL = d.k; OPEN_D[{ideas: 'add-idea', votes: 'add-idea', drinks: 'add-boisson', logi: 'add-logi'}[d.k]] = true; render(); return; }
+  if (act === 'addclose') { OPEN_D = {...OPEN_D, 'add-idea': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); return; }
   if (act === 'xecancel') { XEDIT = ''; render(); return; }
   if (act === 'xesave') { saveExtraEdit(d.doc); return; }
 });
