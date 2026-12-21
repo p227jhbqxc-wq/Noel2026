@@ -441,7 +441,7 @@ h3.who-h + .when{margin-left:54px}
 .vcount.neg{color:var(--muted)}
 .vav.vneg .av{box-shadow:0 0 0 2px #b5232c,0 2px 8px rgba(42,36,32,.16);opacity:.7}
 /* Liste : colonnes alignées (nom, personne, retirer) sur web et mobile */
-.mrow:has(> select){display:grid;grid-template-columns:minmax(0,1fr) 124px 34px;align-items:center;gap:8px}
+.mrow:has(> select){display:grid;grid-template-columns:minmax(0,1fr) 124px 32px 32px;align-items:center;gap:6px}
 .mrow:has(> select) > .nm{min-width:0;word-break:break-word}
 .mrow:has(> select) > select{width:100%;min-width:0;justify-self:end}
 .mrow:has(> select) > .iicon{justify-self:end}
@@ -1055,6 +1055,33 @@ async function addExtra(kind){
     render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
+// Modification d'un article de Boissons ou Maison (même principe que les plats)
+let XEDIT = '';
+function xEditRow(x, kind){
+  const units = UNITS[kind].map(u => `<option${u === x.u ? ' selected' : ''}>${esc(u)}</option>`).join('');
+  const none = x.u === 'Sans quantité';
+  return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="xed-name" class="wide" value="${esc(x.name)}" placeholder="Nom de l'article">
+    <div class="addfree" style="margin-top:6px"><select id="xed-u" class="wide unit" aria-label="Unité">${units}</select>
+    <input type="number" id="xed-q" class="sm" min="1" value="${esc(x.q || '')}" placeholder="Quantité" aria-label="Quantité" style="${none ? 'display:none' : ''}">
+    <select id="xed-to" class="sm" aria-label="Qui achète">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+    <div class="actions" style="margin-top:8px"><button class="main" data-act="xesave" data-doc="${esc(x.id)}" data-kind="${esc(kind)}">Enregistrer</button><button class="ghost" data-act="xecancel">Annuler</button></div></div>`;
+}
+async function saveExtraEdit(id){
+  const x = EXTRAS_DOCS[id];
+  if (!x || !writeOk()) return;
+  const name = ($('xed-name')?.value || '').trim();
+  const u = $('xed-u')?.value || '';
+  const to = $('xed-to')?.value || x.to || x.by;
+  if (!name) { DBNOTE = "Précise le nom de l'article."; render(); return; }
+  if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
+  const none = u === 'Sans quantité';
+  const q = parseInt($('xed-q')?.value, 10);
+  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
+  try {
+    await cols.extras.doc(id).set(Object.assign(clone(x), {name, q: none ? '' : String(q), u: none ? '' : u, to}));
+    XEDIT = ''; DBNOTE = ''; render();
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
+}
 async function delExtra(id){
   const x = EXTRAS_DOCS[id];
   if (!x || !writeOk()) return;
@@ -1584,7 +1611,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
     }).join('');
     return form + filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
@@ -1860,6 +1887,9 @@ document.addEventListener('click', e => {
   if (act === 'ingparse') { parseSuggest(d.slot); return; }
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
   if (act === 'xdel') { delExtra(d.doc); return; }
+  if (act === 'xedit') { XEDIT = d.doc; render(); return; }
+  if (act === 'xecancel') { XEDIT = ''; render(); return; }
+  if (act === 'xesave') { saveExtraEdit(d.doc); return; }
 });
 
 document.addEventListener('input', e => {
