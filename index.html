@@ -87,6 +87,7 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .free{color:var(--muted);font-size:.9rem}
 .pick{width:100%}
 .tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:2px 10px;border-radius:999px;color:var(--accent);margin-left:6px}
+.ro-name{margin:2px 0 6px}
 .plan-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:.9rem;color:var(--muted)}
 .plan-mode .iicon.on{background:var(--ok, #2f6b3a);color:#fff;border-color:transparent}
 .irow.noq{grid-template-columns:minmax(0,1fr) auto 34px}
@@ -1468,7 +1469,12 @@ function courseRows2(s, k){
   const open = k !== 'plat' || !ids.length;
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
   // Mode lecture : aucune proposition ni aucun placement, seulement ce qui est déjà planifié
-  if (!PLANEDIT) return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items || '<span class="free">Libre</span>'}${accs}</div></div>`;
+  if (!PLANEDIT) {
+    // Lecture : seulement le nom du plat (et son accompagnement) ; un apéro passe toujours en premier
+    const list = ids.map(id => SLOTS_DOCS[id]).sort((a, b) => (/apéro/i.test(b.name) ? 1 : 0) - (/apéro/i.test(a.name) ? 1 : 0));
+    const names = list.map(d => `<div class="ro-name"><b>${esc(d.name)}</b></div>`).join('');
+    return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${names || '<span class="free">Libre</span>'}${accs}</div></div>`;
+  }
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${accs}${open ? `<div class="pickrow">${select}</div><button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>` : ''}</div></div>`;
 }
 function viewPlanning(){
