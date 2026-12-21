@@ -287,6 +287,11 @@ button.main,button.ghost,.tabs button,.subtabs button{font-weight:600}
 .rayon.rz[data-rz="maison"]{background:#e4e9f2;color:#3d4a5c}
 .fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
 .fbar select{padding:6px 10px;font-size:.88rem}
+/* Deux filtres sur une seule ligne (personne + thème), même sur téléphone */
+.fbar.fbar2{flex-wrap:nowrap;gap:6px;align-items:center}
+.fbar.fbar2 .fgrp{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 0}
+.fbar.fbar2 .fgrp select{min-width:0;flex:1 1 auto;width:auto;max-width:100%;padding:6px 8px;font-size:.85rem}
+.fbar.fbar2 .flabel{white-space:nowrap;font-size:.85rem}
 /* Accueil : bienvenue à gauche, bloc votes à droite */
 .vote-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
 .vote-row>.hello{flex:1 1 220px;margin:0;min-width:0}
@@ -1544,13 +1549,13 @@ function viewDrinks(kind){
         <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
         <button class="main" data-act="xadd" data-kind="${kind}">Ajouter</button>
       </div></details>`;
-    const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || x.by === FBY[kind]));
+    const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY[kind] || x.by === FBY[kind]) && (!FCAT[kind] || x.cat === FCAT[kind]));
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
       return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('');
     }).join('');
-    return form + fbar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+    return form + filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
   return kind === 'logi'
     ? section('logi', 'Maison', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…')
@@ -1645,6 +1650,17 @@ function viewIngredients(){
 let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
 let FBY = {ideas: '', boisson: '', logi: ''};
+// Filtre par thème (catégorie) sur Boissons et Maison ; cumulable avec le filtre par personne
+let FCAT = {boisson: '', logi: ''};
+// Une seule ligne de filtres : par personne, puis par thème (cumulables)
+function filtersBar(k){
+  const person = `<span class="fgrp"><span class="when flabel">${ICO.filter}Personne</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tous</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></span>`;
+  const theme = `<span class="fgrp"><span class="when flabel">Thème</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Toutes</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></span>`;
+  return `<div class="fbar fbar2">${person}${theme}</div>`;
+}
+function fcatbar(k){
+  return `<div class="fbar"><span class="when flabel">${ICO.filter}Filtrer par thème :</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Toutes les catégories</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+}
 function fbar(k){
   return `<div class="fbar"><span class="when flabel">${ICO.filter}Filtrer par personne :</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tout le monde</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`;
 }
@@ -1786,6 +1802,7 @@ document.addEventListener('change', e => {
     W.people = n; render(); return;
   }
   if (d.fby !== undefined) { FBY[d.fby] = t.value; render(); return; }
+  if (d.fcat !== undefined) { FCAT[d.fcat] = t.value; render(); return; }
   if (d.item !== undefined) { PICK[d.item] = t.value; if (t.value.endsWith('__autre')) render(); else t.blur(); return; }
   if (d.pick !== undefined) { if (t.value) placeIdea(t.value, d.pick); return; }
   if (d.ball !== undefined) { if (t.value) setBuyerAll(d.ball, t.value); return; }
