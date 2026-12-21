@@ -1008,10 +1008,10 @@ async function delIdea(ideaId){
   } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
 }
 function ideasFor(course){
-  const placed = new Set(Object.values(SLOTS_DOCS).map(d => d.ideaId).filter(Boolean));
+  // Un même plat peut être placé sur plusieurs créneaux : il reste proposé tant qu'il a des votes
   return Object.keys(IDEAS_DOCS)
     .map(id => Object.assign({id}, IDEAS_DOCS[id], {votes: Object.values(VOTES_DOCS).filter(v => v.idea === id).reduce((s, v) => s + voteVal(v), 0)}))
-    .filter(i => i.t === course && !placed.has(i.id) && i.votes > 0)
+    .filter(i => i.t === course && i.votes > 0)
     .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, 'fr'));
 }
 
