@@ -937,10 +937,12 @@ async function saveSlot(){
   const owner = (W.ideaId && IDEAS_DOCS[W.ideaId]) ? IDEAS_DOCS[W.ideaId].by : me;
   const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: owner}));
   try {
+    // Le plat garde une seule liste : si elle existe déjà sur un autre créneau, on la reprend
+    const sib = W.ideaId ? Object.values(SLOTS_DOCS).find(x => x.ideaId === W.ideaId && (x.ing || []).length) : null;
     await cols.slots.doc(id).set({
       slot: W.slot, course: W.type, by: me, name: W.name,
       mode: W.free ? 'libre' : 'recette', lien: W.free ? '' : searchHref(W.name),
-      ideaId: W.ideaId || '', ing: rows, at: new Date().toISOString()
+      ideaId: W.ideaId || '', ing: sib ? clone(sib.ing) : rows, at: new Date().toISOString()
     });
     W.msg = ''; VIEW = 'planning'; render();
   } catch (e) { W.msg = 'Enregistrement impossible, réessaie dans un instant.'; render(); }
@@ -1106,12 +1108,12 @@ async function setQty(key, val){
 // Ingrédients de plats que la personne achète (même si elle ne les a pas proposés)
 function rowsOf(person){
   const rows = [];
-  Object.keys(SLOTS_DOCS).forEach(id => {
+  dishIds().forEach(id => {
     const d = SLOTS_DOCS[id];
     (d.ing || []).forEach(r => {
       const buyer = r.to || d.by;
       if (buyer !== person || !(r.n || '').trim()) return;
-      rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: slotLabel(id) + (d.by !== person ? ' · proposé par ' + d.by : '')});
+      rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: placesOf(id) + (d.by !== person ? ' · proposé par ' + d.by : '')});
     });
   });
   return rows;
@@ -1150,7 +1152,7 @@ function byRayon(items, rowFn){
 let LCAT = 'entree';
 function splitHTML(){
   if (LCAT === 'petitdej') return breakSplitHTML();
-  const ids = Object.keys(SLOTS_DOCS).filter(id => id.split('-')[1] === LCAT && (SLOTS_DOCS[id].ing || []).some(r => (r.n || '').trim())).sort();
+  const ids = dishIds().filter(id => id.split('-')[1] === LCAT && (SLOTS_DOCS[id].ing || []).some(r => (r.n || '').trim())).sort();
   if (!ids.length) return '';
   const blocks = ids.map(id => {
     const d = SLOTS_DOCS[id];
@@ -1667,6 +1669,19 @@ function webBlock(id, d){
   const rows = sug ? sug.map((r, j) => `<div class="srow${noQty(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('sug', id, j, r)}${qtyCell('sug', id, j, r)}</div>`).join('') : '';
   return `<div class="webbox"><p style="margin:0 0 8px"><a class="rlink" target="_blank" rel="noopener" href="${esc(link)}">Chercher une recette sur internet →</a></p><label class="lbl">Colle ici la liste des ingrédients trouvée</label><textarea id="paste-${esc(id)}" class="wide" rows="3" placeholder="Une ligne par ingrédient, par exemple : 200 g de farine"></textarea><div class="actions" style="margin:6px 0 10px"><button class="ghost" data-act="ingparse" data-slot="${esc(id)}">Proposer ces ingrédients</button></div>${sug ? `<p class="hint-h">Coche ceux à garder, corrige si besoin :</p>${rows}<div class="actions"><button class="main" data-act="ingaccept" data-slot="${esc(id)}">Ajouter les ingrédients cochés</button></div>` : ''}</div>`;
 }
+// Un même plat placé sur plusieurs jours : une seule liste d'ingrédients, partagée
+function dishKey(id){ const d = SLOTS_DOCS[id]; return d && d.ideaId ? 'idea:' + d.ideaId : 'slot:' + id; }
+function siblingIds(id){ const k = dishKey(id); return Object.keys(SLOTS_DOCS).filter(x => dishKey(x) === k).sort(); }
+function dishIds(){
+  const seen = new Set();
+  return Object.keys(SLOTS_DOCS).sort().filter(id => {
+    if (id.endsWith('-apero')) return false;
+    const k = dishKey(id);
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+}
+function placesOf(id){ return siblingIds(id).map(x => slotLabel(x)).join(' · '); }
 function ingDraft(id){
   if (!ING[id]) { const d = SLOTS_DOCS[id]; ING[id] = clone((d && d.ing) || []); }
   return ING[id];
@@ -1678,12 +1693,12 @@ async function saveIng(id){
   const proposer = idea ? idea.by : d.by;
   const rows = ingDraft(id).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: r.to || proposer}));
   try {
-    await cols.slots.doc(id).set(Object.assign(clone(d), {ing: rows}));
+    for (const x of siblingIds(id)) await cols.slots.doc(x).set(Object.assign(clone(SLOTS_DOCS[x]), {ing: rows}));
     delete ING[id]; INGOPEN[id] = false; DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 function ingBoxes(cat){
-  const ids = Object.keys(SLOTS_DOCS).sort().filter(id => !cat || (SLOTS_DOCS[id].course || id.split('-')[1]) === cat);
+  const ids = dishIds().filter(id => !cat || (SLOTS_DOCS[id].course || id.split('-')[1]) === cat);
   if (!ids.length) return `<p class="when">Aucun plat placé pour l'instant dans cette catégorie. Place d'abord les plats dans le planning.</p>`;
   return ids.map(id => {
     const d = SLOTS_DOCS[id];
@@ -1692,7 +1707,7 @@ function ingBoxes(cat){
     const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
     const open = !!INGOPEN[id];
     const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => itemText(r.n, noQty(r) ? '' : r.q, isCond(r.n) ? '' : r.u)).join(' · ');
-    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
+    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(placesOf(id))} · proposé par ${esc(proposer)}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
     if (!open) return `<div class="card ingcard">${head}<p class="when ing-sum">${summary ? esc(summary) : 'Aucun ingrédient pour l’instant.'}</p></div>`;
     return `<div class="card ingcard">${head}<div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button></div><p class="lbl" style="margin:14px 0 6px">Ajouter des ingrédients</p>${webBlock(id, d)}<div class="actions" style="margin-top:12px"><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div></div>`;
   }).join('');
@@ -1789,7 +1804,7 @@ document.addEventListener('click', e => {
     if (!was) { DFLIP[d.name] = true; b.querySelector('.fcin').classList.add('on'); }
     return;
   }
-  if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; setMe(n); GUIDE = null; VIEW = 'home'; render(); return; }
+  if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; DFLIP = {}; setMe(n); GUIDE = false; VIEW = 'home'; render(); return; }
   if (act === 'cfn') { CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
   if (act === 'nav') { VIEW = d.to; render(); return; }
