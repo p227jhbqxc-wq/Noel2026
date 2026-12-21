@@ -339,7 +339,7 @@ button.main,button.ghost,.tabs button,.subtabs button{font-weight:600}
 
 @media (max-width:600px){.votebtn{width:100%;flex:1 1 100%;padding:14px 16px;font-size:1rem}}
 /* Grand bouton « Planning des repas » dans la zone Repas */
-.planbig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:16px 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#1d5b3a,#2a7a4e);color:#fff;font-size:1.05rem;font-weight:600;text-align:left;box-shadow:0 10px 24px rgba(29,91,58,.28)}
+.planbig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:16px 18px;border:0;border-radius:18px;background:linear-gradient(135deg,#1d5b3a,#2a7a4e);color:#fff;font-size:1.05rem;font-weight:600;text-align:left;box-shadow:0 10px 24px rgba(29,91,58,.28)}
 .planbig:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(29,91,58,.34)}
 .planbig .ic{width:30px;height:30px;stroke:#fff;flex:none}
 .planbig span{flex:1;color:#fff}
@@ -356,15 +356,18 @@ body:not([data-zone="home"]) #snow,body:not([data-zone="home"]) .garland{display
 /* Boutons d'ajout repliables (Proposer un plat, Ajouter une boisson, Ajouter un article) : gras italique, couleur d'accent */
 details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:700;font-size:1.1rem;color:var(--accent)}
 /* Sous-menus Repas : trois boutons alignés sur une seule ligne */
-.subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.subtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .subtabs button{width:100%;min-width:0;padding:9px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:8px 2px}}
-/* Onglet Composer : le bouton alterne entre blanc et vert, texte toujours lisible */
-.subtabs button[data-to="ingr"]{border-color:#9cc3a6;font-weight:600;animation:flipTone 2.4s ease-in-out infinite}
-.subtabs button[data-to="ingr"].on{animation:none;background:var(--accent);border-color:var(--accent);color:#fff}
-@keyframes flipTone{0%,100%{background-color:#fffefb;color:#1d5b3a}50%{background-color:#1d5b3a;color:#fff}}
-@media (prefers-reduced-motion:reduce){.subtabs button[data-to="ingr"]{animation:none}}
+/* Bandeau Composer : alterne entre blanc et vert, texte toujours lisible */
+.compbig{background:#fffefb;background-image:none;color:#1d5b3a;animation:softTone 5s ease-in-out infinite}
+.compbig.on{animation:none;background:var(--accent);color:#fff}
+.compbig span{color:inherit}
+.compbig b{color:inherit;opacity:.85}
+.compbig svg,.compbig .ic{width:30px;height:30px;stroke:currentColor;flex:none}
+@keyframes softTone{0%,100%{background-color:#fffefb}50%{background-color:#d9eddf}}
+@media (prefers-reduced-motion:reduce){.compbig{animation:none}}
 #who b{color:var(--green);font-weight:600}
 #who button.link{font-size:.7rem}
 main{padding-top:44px}
@@ -478,11 +481,13 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 .iicon{width:32px;height:32px}
 .iicon svg{width:16px;height:16px}
 /* Onglets par catégorie sur la page Voter : contrôle segmenté, distinct des boutons du haut */
-.vcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:6px 0 12px;padding:4px;background:#ebe1cc;border-radius:14px}
+.vcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:4px 0 10px;padding:4px;background:#ebe1cc;border-radius:14px}
 .vcat{border:0;background:transparent;color:#6f6357;border-radius:10px;padding:9px 6px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .vcat.on{background:#fffefb;color:#1d5b3a;box-shadow:0 1px 4px rgba(42,36,32,.18)}
 .vcat:focus-visible{outline:2px solid #1d5b3a;outline-offset:2px}
 .vcats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.catico{display:inline-flex;align-items:center;justify-content:center;width:100%;color:inherit}
+.catico svg{width:26px;height:26px;stroke:currentColor}
 </style>
 </head>
 <body>
@@ -579,6 +584,10 @@ const ICO = {
   trash: svgI('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>'),
   vote: svgI('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.7-4.7"/>'),
   leaf: svgI('<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15z"/><path d="M5 19 13 11"/>'),
+  entree: svgI('<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M7.5 12c0-3.2 2-5.5 4.5-5.5 0 3-2 5.5-4.5 5.5z"/><path d="M12 12c0-2.6 1.6-4.4 4-4.4 0 2.5-1.6 4.4-4 4.4z"/>'),
+  plat: svgI('<path d="M3 17.5h18"/><path d="M5 17.5a7 7 0 0 1 14 0"/><path d="M12 7v1.5"/><circle cx="12" cy="5.5" r="1.5"/>'),
+  dessert: svgI('<path d="M8.5 12.5h7l-3.5 8.5z"/><path d="M7 12.5a5 5 0 0 1 10 0z"/><path d="M10 8.5a2 2 0 0 1 4 0"/>'),
+  petitdej: svgI('<path d="M4 9.5h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>'),
   lock: svgI('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
   heart: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
   heartOn: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>', true)
@@ -894,9 +903,12 @@ let PDAY = 0; // jour affiché dans l'onglet Planifier (0 = jeudi)
 let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
 // Onglets segmentés (même style que Voter et Planifier)
 function segTabs(cur, act, items){ return `<div class="vcats${items.length === 4 ? ' four' : ''}" role="tablist">${items.map(([k, l]) => `<button class="vcat${cur === k ? ' on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
-const CATTABS = () => COURSES.map(k => [k, LABEL[k] + 's']);
+const CATLBL = {entree:'Entrées', plat:'Plats', dessert:'Desserts', petitdej:'Petit-déjeuners'};
+// Onglet à icône : l'icône seule, le nom reste en infobulle et pour les lecteurs d'écran
+const catIco = k => `<span class="catico" title="${CATLBL[k]}" aria-label="${CATLBL[k]}" role="img">${ICO[k]}</span>`;
+const CATTABS = () => COURSES.map(k => [k, catIco(k)]);
 // Onglets de Composer : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
-const COMPTABS = () => [...CATTABS(), ['petitdej', 'Petit-déjeuners']];
+const COMPTABS = () => [['petitdej', catIco('petitdej')], ...CATTABS()];
 let doneCache = null;
 function doneMap(){
   if (doneCache && doneCache.__for === me) return doneCache;
@@ -1225,7 +1237,7 @@ function render(){
     return `<button class="nav-b${on ? ' on' : ''}${k === 'list' ? ' hot' : ''}" data-act="nav" data-to="${k === 'ideas' && repasDone() ? 'planning' : k}"><span class="ico" aria-hidden="true">${ico}</span><span>${esc(l)}</span>${badge}</button>`;
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
-  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Planning des repas', ''], place: ['Repas', ''], ingr: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
+  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], ingr: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
   const [pt, ps] = PAGE[VIEW] || PAGE.home;
   document.body.classList.toggle('inner', VIEW !== 'home' || !me);
   document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', ingr: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
@@ -1315,8 +1327,9 @@ function remainingCount(){
 }
 // Sous-onglets de la zone repas
 function subTabs(active){
-  const t = [['ideas', ICO.pen + ' Proposer'], ['votes', ICO.vote + ' Voter'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planifier'], ['ingr', ICO.leaf + ' Composer']];
-  return `${active === 'planning' ? '' : `<button class="planbig" data-act="nav" data-to="planning">${ICO.calendar}<span>Planning</span><b>${18 - filledCount()} créneau(x) libre(s)</b></button>`}<div class="subtabs">${t.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${stepLine()}`;
+  const t = [['ideas', ICO.pen + ' Proposer'], ['votes', ICO.vote + ' Voter'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planifier']];
+  const comp = `<button type="button" class="planbig compbig${active === 'ingr' ? ' on' : ''}" data-act="nav" data-to="ingr">${ICO.leaf}<span>Composer</span><b>Pense à indiquer la liste des ingrédients</b></button>`;
+  return `<div class="subtabs" style="grid-template-columns:repeat(3,minmax(0,1fr))">${t.map(([k, l]) => `<button class="${active === k ? 'on' : ''}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${comp}${stepLine()}`;
 }
 // Repas terminé : tous les votes faits et les 18 créneaux remplis, la zone Repas ouvre directement le planning
 function repasDone(){
@@ -1461,7 +1474,7 @@ function viewVotes(){
       return `<div class="vcard${mv ? ' mine' : ''}"><div class="vtop"><span class="vrank">${s > 0 ? rank : '–'}</span><div class="vname"><b>${esc(i.name)}</b><div class="when">${acc}proposé par ${esc(i.by)}${placed.has(i.id) ? ' · placé' : ''}</div></div><span class="vcount${s < 0 ? ' neg' : ''}">${s > 0 ? '+' + s : s}</span></div><div class="vbar"><span style="width:${Math.round(100 * Math.max(0, s) / max)}%"></span></div><div class="vfoot"><div class="vrow">${voters || '<span class="when">Pas encore de vote</span>'}</div><div class="vbtns"><button class="vbtn vdown ${mv === -1 ? 'on' : 'off'}" data-act="vdown" data-id="${esc(i.id)}" aria-pressed="${mv === -1}" title="Pouce en bas" aria-label="Pouce en bas">${ICO.thumbDown}</button><button class="vbtn vote ${mv === 1 ? 'on' : 'off'}" data-act="vote" data-id="${esc(i.id)}" aria-pressed="${mv === 1}" title="Pouce en haut" aria-label="Pouce en haut">${ICO.thumbUp}</button></div></div></div>`;
     }).join('');
   };
-  const vtabs = `<div class="vcats" role="tablist">${COURSES.map(k => `<button class="vcat${VCAT === k ? ' on' : ''}" role="tab" aria-selected="${VCAT === k}" data-act="vcat" data-k="${k}">${LABEL[k]}s</button>`).join('')}</div>`;
+  const vtabs = `<div class="vcats" role="tablist">${COURSES.map(k => `<button class="vcat${VCAT === k ? ' on' : ''}" role="tab" aria-selected="${VCAT === k}" data-act="vcat" data-k="${k}">${catIco(k)}</button>`).join('')}</div>`;
   return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p><div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="mini" data-act="nav" data-to="ideas">${ADDLBL[VCAT]}</button></div>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
@@ -1544,7 +1557,7 @@ function viewPlanning(){
     }).join('');
     return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${aperoRow()}${rows}</div>`;
   })(); });
-  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<div class="plan-mode"><span>${PLANEDIT ? 'Mode modification' : 'Mode lecture'}</span><button class="iicon${PLANEDIT ? ' on' : ''}" data-act="pedit" title="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}" aria-label="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}">${ICO.pen}</button></div><p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p>${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="vcats four" role="tablist">${DAYS.map((d, i) => `<button class="vcat${i === PDAY ? ' on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
+  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="vcats four" role="tablist">${DAYS.map((d, i) => `<button class="vcat${i === PDAY ? ' on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><div class="plan-mode"><span>${PLANEDIT ? 'Mode modification' : 'Mode lecture'}</span><button class="iicon${PLANEDIT ? ' on' : ''}" data-act="pedit" title="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}" aria-label="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}">${ICO.pen}</button></div><p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
 }
 
 // Assistant de placement : quantités et ingrédients, puis validation du créneau
