@@ -959,7 +959,6 @@ async function addIdea(){
     await cols.ideas.add({name: match ? match.n : name, t: match ? match.t : typ, recipeId: match ? match.id : '', acc: typ === 'plat' ? ($('iacc')?.value || '').trim() : '', by: $('iby')?.value || me, saisi: me, at: new Date().toISOString()});
     if ($('iname')) $('iname').value = '';
     if ($('iacc')) $('iacc').value = '';
-    document.querySelectorAll('details[data-key="add-idea"]').forEach(d => { d.open = false; });
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 // Vote : +1 (pouce en haut) ou -1 (pouce en bas). Un vote sans valeur compte comme +1.
@@ -1024,10 +1023,11 @@ async function addExtra(kind){
   try {
     await cols.extras.add({name, q: String(q), u, cat, to, by: me, at: new Date().toISOString()});
     PICK[kind] = '';
-    document.querySelectorAll('details[data-key="add-' + kind + '"]').forEach(d => { d.open = false; });
     if (sel) sel.selectedIndex = 0;
     if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
     if ($(kind + '-q')) $(kind + '-q').value = '';
+    if ($(kind + '-other')) $(kind + '-other').value = '';
+    if ($(kind + '-to')) $(kind + '-to').selectedIndex = 0;
     DBNOTE = '';
     render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
@@ -1419,7 +1419,9 @@ async function addBreak(){
   const to = $('pd-to')?.value || me;
   try {
     await cols.extras.add({name, q, u: none ? '' : u, cat: 'petitdej', to, by: me, at: new Date().toISOString()});
-    document.querySelectorAll('details[data-key="add-pd"]').forEach(d => { d.open = false; });
+    if ($('pd-name')) $('pd-name').value = '';
+    if ($('pd-q')) $('pd-q').value = '';
+    if ($('pd-u')) $('pd-u').selectedIndex = 0;
     DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
