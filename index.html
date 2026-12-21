@@ -1286,7 +1286,7 @@ function repasDone(){
 // Nombre de places (créneau + catégorie) déjà occupées, sur les 18 de base
 function filledCount(){
   const set = new Set();
-  Object.keys(SLOTS_DOCS).forEach(id => { const m = id.match(/^s(\d)-(\w+)/); if (m) set.add(m[1] + '-' + m[2]); });
+  Object.keys(SLOTS_DOCS).forEach(id => { const m = id.match(/^s(\d)-(\w+)/); if (m && m[2] !== 'apero') set.add(m[1] + '-' + m[2]); });
   return set.size;
 }
 function planningOpen(){
@@ -1351,7 +1351,7 @@ function viewHome(){
 function viewHomeOld(){
   const nIdeas = Object.keys(IDEAS_DOCS).length;
   const voted = Object.keys(IDEAS_DOCS).filter(id => Object.values(VOTES_DOCS).some(v => v.idea === id)).length;
-  const placed = Object.keys(SLOTS_DOCS).length;
+  const placed = Object.keys(SLOTS_DOCS).filter(id => !id.endsWith('-apero')).length;
   const steps = [
     {t: 'Qui es-tu ?', d: 'Connecté·e en tant que ' + me, ok: true, go: null},
     {t: 'Proposer des idées de repas', d: nIdeas + ' idée(s) proposée(s)', ok: nIdeas > 0, go: 'ideas'},
@@ -1470,12 +1470,16 @@ function courseRows2(s, k){
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
   // Mode lecture : aucune proposition ni aucun placement, seulement ce qui est déjà planifié
   if (!PLANEDIT) {
-    // Lecture : seulement le nom du plat (et son accompagnement) ; un apéro passe toujours en premier
-    const list = ids.map(id => SLOTS_DOCS[id]).sort((a, b) => (/apéro/i.test(b.name) ? 1 : 0) - (/apéro/i.test(a.name) ? 1 : 0));
+    // Lecture : seulement le nom du plat (et son accompagnement)
+    const list = ids.map(id => SLOTS_DOCS[id]);
     const names = list.map(d => `<div class="ro-name"><b>${esc(d.name)}</b></div>`).join('');
     return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${names || '<span class="free">Libre</span>'}${accs}</div></div>`;
   }
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${accs}${open ? `<div class="pickrow">${select}</div><button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>` : ''}</div></div>`;
+}
+// Encart apéro : commun à chaque repas, en dur (aucune saisie, aucune proposition)
+function aperoRow(){
+  return `<div class="crow apero"><span class="ck">Apéro</span><div><span class="free">Fortement recommandé</span></div></div>`;
 }
 function viewPlanning(){
   if (!planningOpen()) return subTabs('planning') + lockedCard();
@@ -1496,7 +1500,7 @@ function viewPlanning(){
       }
       return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${cell}${d || !PLANEDIT ? '' : `<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>`}</div></div>`;
     }).join('');
-    return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${rows}</div>`;
+    return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${aperoRow()}${rows}</div>`;
   })(); });
   return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<div class="plan-mode"><span>${PLANEDIT ? 'Mode modification' : 'Mode lecture'}</span><button class="iicon${PLANEDIT ? ' on' : ''}" data-act="pedit" title="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}" aria-label="${PLANEDIT ? 'Terminer la modification' : 'Modifier la planification'}">${ICO.pen}</button></div><p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p>${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="vcats four" role="tablist">${DAYS.map((d, i) => `<button class="vcat${i === PDAY ? ' on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
 }
