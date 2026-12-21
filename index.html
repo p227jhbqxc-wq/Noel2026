@@ -88,6 +88,11 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .pick{width:100%}
 .tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:2px 10px;border-radius:999px;color:var(--accent);margin-left:6px}
 .ro-name{margin:2px 0 6px}
+.apero-band{display:flex;align-items:center;gap:8px;position:relative;clear:both;width:100%;box-sizing:border-box;margin:12px 0 10px;padding:3px 14px;min-height:0;border-radius:999px;background:linear-gradient(90deg,#f7ecc8,#fbf5e2);border:1px solid #e3cf8a;color:#7a6320}
+.apero-band .bottle{width:14px;height:24px;flex:none;color:#b8922e}
+.apero-band .apero-txt{display:flex;align-items:baseline;gap:8px;line-height:1.2;min-width:0;white-space:nowrap}
+.apero-band b{font-size:.9rem;color:#5c4a14;font-weight:700}
+.apero-band span{font-size:.8rem;color:#8a7335}
 .plan-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:.9rem;color:var(--muted)}
 .plan-mode .iicon.on{background:var(--ok, #2f6b3a);color:#fff;border-color:transparent}
 .irow.noq{grid-template-columns:minmax(0,1fr) auto 34px}
@@ -1479,7 +1484,9 @@ function courseRows2(s, k){
 }
 // Encart apéro : commun à chaque repas, en dur (aucune saisie, aucune proposition)
 function aperoRow(){
-  return `<div class="crow apero"><span class="ck">Apéro</span><div><span class="free">Fortement recommandé</span></div></div>`;
+  // Bandeau pleine largeur, avec une petite bouteille de champagne
+  const bottle = `<svg class="bottle" viewBox="0 0 24 40" aria-hidden="true"><path d="M9.5 1h5v7.5c0 1 .6 1.8 1.4 2.6 1.4 1.4 2.1 3 2.1 5V36a3 3 0 0 1-3 3h-6.5a3 3 0 0 1-3-3V16.1c0-2 .7-3.6 2.1-5 .8-.8 1.4-1.6 1.4-2.6z" fill="currentColor" opacity=".18"/><path d="M9.5 1h5v7.5c0 1 .6 1.8 1.4 2.6 1.4 1.4 2.1 3 2.1 5V36a3 3 0 0 1-3 3h-6.5a3 3 0 0 1-3-3V16.1c0-2 .7-3.6 2.1-5 .8-.8 1.4-1.6 1.4-2.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 9h5M7 19h10" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M11 3.5h2" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
+  return `<div class="apero-band">${bottle}<div class="apero-txt"><b>Apéro</b><span>Fortement recommandé</span></div></div>`;
 }
 function viewPlanning(){
   if (!planningOpen()) return subTabs('planning') + lockedCard();
