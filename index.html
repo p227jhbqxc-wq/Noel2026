@@ -360,6 +360,11 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button{width:100%;min-width:0;padding:9px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:8px 2px}}
+/* Onglet Composer : le bouton alterne entre blanc et vert, texte toujours lisible */
+.subtabs button[data-to="ingr"]{border-color:#9cc3a6;font-weight:600;animation:flipTone 2.4s ease-in-out infinite}
+.subtabs button[data-to="ingr"].on{animation:none;background:var(--accent);border-color:var(--accent);color:#fff}
+@keyframes flipTone{0%,100%{background-color:#fffefb;color:#1d5b3a}50%{background-color:#1d5b3a;color:#fff}}
+@media (prefers-reduced-motion:reduce){.subtabs button[data-to="ingr"]{animation:none}}
 #who b{color:var(--green);font-weight:600}
 #who button.link{font-size:.7rem}
 main{padding-top:44px}
