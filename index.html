@@ -87,6 +87,9 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .free{color:var(--muted);font-size:.9rem}
 .pick{width:100%}
 .tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:2px 10px;border-radius:999px;color:var(--accent);margin-left:6px}
+.ing-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ing-sum{margin:6px 0 0;line-height:1.5}
+.ingcard{padding:14px 16px}
 .irow{display:grid;grid-template-columns:70px 110px 1fr 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
 .irow input{padding:6px 8px;font-size:.9rem}
 .irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
@@ -1564,6 +1567,8 @@ function viewDrinks(kind){
 
 // Ingrédients saisis plat par plat (brouillon local, enregistré d'un coup)
 let ING = {};
+// Carte d'ingrédients : repliée par défaut (résumé) ; le crayon l'ouvre pour modifier
+let INGOPEN = {};
 // Propositions issues d'une recette trouvée sur internet (à valider ou corriger)
 let SUGG = {};
 // Unités proposées dans la liste déroulante
@@ -1628,7 +1633,7 @@ async function saveIng(id){
   const rows = ingDraft(id).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: r.to || proposer}));
   try {
     await cols.slots.doc(id).set(Object.assign(clone(d), {ing: rows}));
-    delete ING[id]; DBNOTE = ''; render();
+    delete ING[id]; INGOPEN[id] = false; DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 function ingBoxes(cat){
@@ -1639,7 +1644,11 @@ function ingBoxes(cat){
     const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
     const proposer = idea ? idea.by : d.by;
     const lines = ingDraft(id).map((r, j) => `<div class="irow">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
-    return `<details class="card" data-key="ing-${esc(id)}"><summary>${esc(d.name)} <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div>${webBlock(id, d)}</details>`;
+    const open = !!INGOPEN[id];
+    const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => ((noQty(r) ? '' : (r.q || '') + ' ') + (isCond(r.n) ? '' : (r.u || '') + ' ') + r.n).trim()).join(' · ');
+    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
+    if (!open) return `<div class="card ingcard">${head}<p class="when ing-sum">${summary ? esc(summary) : 'Aucun ingrédient pour l’instant.'}</p></div>`;
+    return `<div class="card ingcard">${head}<div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button></div><p class="lbl" style="margin:14px 0 6px">Ajouter des ingrédients</p>${webBlock(id, d)}<div class="actions" style="margin-top:12px"><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div></div>`;
   }).join('');
 }
 // Ingrédients plat par plat, puis répartition entre les personnes : c'est ici qu'on alimente Ma liste
@@ -1777,6 +1786,7 @@ document.addEventListener('click', e => {
   if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
   if (act === 'seenpropose') { markSeen(); VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
   if (act === 'ingadd') { ingDraft(d.slot).push({q: '', u: '', n: ''}); render(); return; }
+  if (act === 'ingopen') { INGOPEN[d.slot] = !INGOPEN[d.slot]; render(); return; }
   if (act === 'ingrm') { ingDraft(d.slot).splice(+d.idx, 1); render(); return; }
   if (act === 'ingsave') { saveIng(d.slot); return; }
   if (act === 'ingparse') { parseSuggest(d.slot); return; }
