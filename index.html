@@ -1217,7 +1217,8 @@ function snapshotUI(){
   if (a && a.id) sel = '#' + a.id;
   else if (a && a.dataset && a.dataset.f) sel = '[data-f="' + a.dataset.f + '"]' + (a.dataset.idx !== undefined ? '[data-idx="' + a.dataset.idx + '"][data-w="' + a.dataset.w + '"]' : '');
   const inputs = {};
-  document.querySelectorAll('#view input[id], #view select[id], #view textarea[id]').forEach(el => { inputs[el.id] = el.value; });
+  // Lignes d'ingrédients : leur valeur vient du brouillon (ING), pas d'une restauration par position, sinon une suppression réaffiche la ligne supprimée
+  document.querySelectorAll('#view input[id], #view select[id], #view textarea[id]').forEach(el => { if (!el.id.startsWith('ing-')) inputs[el.id] = el.value; });
   const open = {};
   document.querySelectorAll('details[data-key]').forEach(d => { open[d.dataset.key] = d.open; });
   return {scroll: window.scrollY, sel, selStart: (a && a.selectionStart != null) ? a.selectionStart : null, inputs, open};
