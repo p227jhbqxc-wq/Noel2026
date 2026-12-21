@@ -459,6 +459,7 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 .vcat{border:0;background:transparent;color:#6f6357;border-radius:10px;padding:9px 6px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .vcat.on{background:#fffefb;color:#1d5b3a;box-shadow:0 1px 4px rgba(42,36,32,.18)}
 .vcat:focus-visible{outline:2px solid #1d5b3a;outline-offset:2px}
+.vcats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -866,6 +867,11 @@ function decorCard(p){
 let LASTSIG = '';
 let PICK = {};
 let VCAT = 'entree'; // catégorie affichée dans l'onglet Voter
+let PDAY = 0; // jour affiché dans l'onglet Planifier (0 = jeudi)
+let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
+// Onglets segmentés (même style que Voter et Planifier)
+function segTabs(cur, act, items){ return `<div class="vcats${items.length === 4 ? ' four' : ''}" role="tablist">${items.map(([k, l]) => `<button class="vcat${cur === k ? ' on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
+const CATTABS = () => COURSES.map(k => [k, LABEL[k] + 's']);
 let doneCache = null;
 function doneMap(){
   if (doneCache && doneCache.__for === me) return doneCache;
@@ -1345,13 +1351,13 @@ function viewHomeOld(){
 // Proposer : formulaire replié, liste des plats avec leur proposeur (le vote se fait dans l'onglet Voter)
 function viewIdeas(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
-  const form = `<details class="card" data-key="add-idea"><summary>Proposer un plat</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="pills">${COURSES.map(k => `<button type="button" class="${ITYP === k ? 'on' : ''}" data-act="ityp" data-k="${k}">${LABEL[k]}</button>`).join('')}</div><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">Proposer</button></div></details>`;
-  const groups = COURSES.map(k => {
+  const form = `<details class="card" data-key="add-idea"><summary>${ADDLBL[ITYP].replace('+ ', '')}</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">Proposer</button></div></details>`;
+  const groups = [ITYP].map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
     return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${(i.by === me || i.saisi === me) ? `<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>` : ''}</span></div>`).join('') + `</div>`;
   }).join('');
-  return `${subTabs('ideas')}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
+  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', CATTABS())}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
 function viewIdeasOld(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
@@ -1461,7 +1467,7 @@ function viewPlanning(){
     }).join('');
     return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${rows}</div>`;
   })(); });
-  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18. Les idées les plus votées apparaissent en premier dans chaque menu.</p>${[['Jeudi 24 décembre', [1]], ['Vendredi 25 décembre', [2, 3]], ['Samedi 26 décembre', [4, 5]], ['Dimanche 27 décembre', [6]]].map(([d, ss]) => `<h2 class="dayh">${d}</h2><div class="plan">${ss.map(s => cards[s]).join('')}</div>`).join('')}${breakHTML()}`;
+  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}<p class="hint-h">${18 - placed} créneau(x) libre(s) sur 18. Les idées les plus votées apparaissent en premier dans chaque menu.</p>${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="vcats four" role="tablist">${DAYS.map((d, i) => `<button class="vcat${i === PDAY ? ' on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}${breakHTML()}`;
 }
 
 // Assistant de placement : quantités et ingrédients, puis validation du créneau
@@ -1606,9 +1612,9 @@ async function saveIng(id){
     delete ING[id]; DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
-function ingBoxes(){
-  const ids = Object.keys(SLOTS_DOCS).sort();
-  if (!ids.length) return `<p class="when">Aucun plat placé pour l'instant. Place d'abord les plats dans le planning.</p>`;
+function ingBoxes(cat){
+  const ids = Object.keys(SLOTS_DOCS).sort().filter(id => !cat || (SLOTS_DOCS[id].course || id.split('-')[1]) === cat);
+  if (!ids.length) return `<p class="when">Aucun plat placé pour l'instant dans cette catégorie. Place d'abord les plats dans le planning.</p>`;
   return ids.map(id => {
     const d = SLOTS_DOCS[id];
     const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
@@ -1619,7 +1625,7 @@ function ingBoxes(){
 }
 // Ingrédients plat par plat, puis répartition entre les personnes : c'est ici qu'on alimente Ma liste
 function viewIngredients(){
-  return `${subTabs('ingr')}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes()}`;
+  return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', CATTABS())}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes(CCAT)}`;
 }
 let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
@@ -1704,6 +1710,8 @@ document.addEventListener('click', e => {
   if (act === 'vote') { toggleVote(d.id, 1); return; }
   if (act === 'vdown') { toggleVote(d.id, -1); return; }
   if (act === 'vcat') { VCAT = d.k; render(); return; }
+  if (act === 'pday') { PDAY = +d.i; render(); return; }
+  if (act === 'ccat') { CCAT = d.k; render(); return; }
   if (act === 'idel') { delIdea(d.id); return; }
   if (act === 'iedit') { IEDIT = d.id; render(); return; }
   if (act === 'iecancel') { IEDIT = ''; render(); return; }
