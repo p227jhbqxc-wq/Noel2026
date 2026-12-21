@@ -302,6 +302,9 @@ button.main,button.ghost,.tabs button,.subtabs button{font-weight:600}
 .fbar select{padding:6px 10px;font-size:.88rem}
 /* Deux filtres sur une seule ligne (personne + thème), même sur téléphone */
 .fbar.fbar2{flex-wrap:nowrap;gap:6px;align-items:center}
+.fpill{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%;padding:3px 3px 3px 12px;border-radius:999px;background:#1d5b3a;color:#fff;font-weight:600;font-size:.85rem}
+.fname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpill button{flex:none;width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:.75rem;cursor:pointer;line-height:1}
 .fbar.fbar2 .fgrp{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 0}
 .fbar.fbar2 .fgrp select{min-width:0;flex:1 1 auto;width:auto;max-width:100%;padding:6px 8px;font-size:.85rem}
 .fbar.fbar2 .flabel{white-space:nowrap;font-size:.85rem}
@@ -1339,11 +1342,11 @@ function guideCtx(){
       `<b>Composer</b> : détaille les ingrédients de chaque plat, pour les listes de courses.`]],
     drinks: ['Boissons', 'Ajoute les boissons à acheter pour le week-end.', [
       `Choisis la catégorie, l'article, la quantité et l'unité, puis la personne qui achète.`,
-      `Le filtre « Filtrer par personne » permet de voir ce que chacun a ajouté.`,
+      `Le filtre « Personne » permet de voir ce que chacun a ajouté.`,
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     logi: ['Maison', 'Ajoute les consommables et autres achats pour la maison : papier, vaisselle, bougies…', [
       `Choisis la catégorie, l'article, la quantité et l'unité, puis la personne qui achète.`,
-      `Le filtre « Filtrer par personne » permet de voir ce que chacun a ajouté.`,
+      `Le filtre « Personne » permet de voir ce que chacun a ajouté.`,
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
       `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
@@ -1432,7 +1435,7 @@ function viewHome(){
   const drinksN = extras.filter(x => CATS[x.cat] && CATS[x.cat].s === 'boisson').length;
   const logiN = extras.filter(x => CATS[x.cat] && CATS[x.cat].s === 'logi').length;
   const left = remainingCount();
-  const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="nav" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
+  const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="tilego" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
   return `
     <div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2><p class="hint-h">Ici, le résumé de l’ensemble des repas, des boissons et de la logistique de notre événement familial, du 24 au 27 décembre. Ta liste de courses est tout en bas à droite.</p></div></div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
     <div class="tiles">
@@ -1820,15 +1823,23 @@ let FBY = {ideas: '', boisson: '', logi: ''};
 let FCAT = {boisson: '', logi: ''};
 // Une seule ligne de filtres : par personne, puis par thème (cumulables)
 function filtersBar(k){
-  const person = `<span class="fgrp"><span class="when flabel">${ICO.filter}Personne</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tous</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></span>`;
-  const theme = `<span class="fgrp"><span class="when flabel">Thème</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Toutes</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></span>`;
+  const person = FBY[k]
+    ? `<span class="fgrp"><span class="when flabel">${ICO.filter}Personne</span><span class="fpill"><span class="fname">${esc(FBY[k])}</span><button type="button" data-act="fclear" data-k="${k}" aria-label="Retirer le filtre">✕</button></span></span>`
+    : `<span class="fgrp"><span class="when flabel">${ICO.filter}Personne</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tous</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></span>`;
+  const tlabel = (CAT_SEL[k].find(([c]) => c === FCAT[k]) || [])[1];
+  const theme = FCAT[k]
+    ? `<span class="fgrp"><span class="when flabel">${ICO.filter}Thème</span><span class="fpill"><span class="fname">${esc(tlabel || FCAT[k])}</span><button type="button" data-act="fcatclear" data-k="${k}" aria-label="Retirer le filtre thème">✕</button></span></span>`
+    : `<span class="fgrp"><span class="when flabel">${ICO.filter}Thème</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Tous</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></span>`;
   return `<div class="fbar fbar2">${person}${theme}</div>`;
 }
 function fcatbar(k){
-  return `<div class="fbar"><span class="when flabel">${ICO.filter}Filtrer par thème :</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Toutes les catégories</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+  return `<div class="fbar"><span class="when flabel">${ICO.filter}Thème</span><select data-fcat="${k}" aria-label="Filtrer par thème"><option value="">Tous</option>${CAT_SEL[k].map(([c, l]) => `<option value="${c}"${FCAT[k] === c ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
 }
 function fbar(k){
-  return `<div class="fbar"><span class="when flabel">${ICO.filter}Filtrer par personne :</span><select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tout le monde</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`;
+  const who = FBY[k]
+    ? `<span class="fpill"><span class="fname">${esc(FBY[k])}</span><button type="button" data-act="fclear" data-k="${k}" aria-label="Retirer le filtre">✕</button></span>`
+    : `<select data-fby="${k}" aria-label="Filtrer par personne"><option value="">Tous</option>${PEOPLE.map(p => `<option${FBY[k] === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>`;
+  return `<div class="fbar"><span class="when flabel">${ICO.filter}Personne</span>${who}</div>`;
 }
 // Invitation de première connexion : affichée une seule fois sur cet appareil pour chaque personne
 function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' + me); } catch (e) { return false; } }
@@ -1904,6 +1915,13 @@ document.addEventListener('click', e => {
   if (act === 'cfn') { CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
   if (act === 'nav') { VIEW = d.to; render(); return; }
+  if (act === 'tilego') {
+    const fk = {ideas: 'ideas', drinks: 'boisson', logi: 'logi'}[d.to];
+    if (fk) FBY[fk] = me;
+    VIEW = d.to; render(); return;
+  }
+  if (act === 'fclear') { FBY[d.k] = ''; render(); return; }
+  if (act === 'fcatclear') { FCAT[d.k] = ''; render(); return; }
   if (act === 'vote') { toggleVote(d.id, 1); return; }
   if (act === 'vdown') { toggleVote(d.id, -1); return; }
   if (act === 'vcat') { VCAT = d.k; render(); return; }
