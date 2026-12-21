@@ -87,10 +87,12 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .free{color:var(--muted);font-size:.9rem}
 .pick{width:100%}
 .tag{display:inline-block;font-size:.75rem;background:var(--soft);padding:2px 10px;border-radius:999px;color:var(--accent);margin-left:6px}
+.irow.noq{grid-template-columns:minmax(0,1fr) auto 34px}
+.srow.noq{grid-template-columns:24px minmax(0,1fr) auto}
 .ing-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .ing-sum{margin:6px 0 0;line-height:1.5}
 .ingcard{padding:14px 16px}
-.irow{display:grid;grid-template-columns:70px 110px 1fr 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
 .irow input{padding:6px 8px;font-size:.9rem}
 .irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
 @media(max-width:520px){.irow{grid-template-columns:60px 80px 1fr 30px}}
@@ -225,7 +227,7 @@ body.inner main{padding-top:40px}
 /* Recherche de recette et propositions d'ingrédients */
 textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);resize:vertical}
 .webbox{border-top:1px dashed #e8dcc8;margin-top:12px;padding-top:12px}
-.srow{display:grid;grid-template-columns:24px minmax(0,70px) minmax(0,100px) minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto minmax(0,70px);gap:6px;align-items:center;margin-bottom:6px}
 .srow input[type=text]{padding:6px 8px;font-size:.9rem}
 select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
 .people-pick button.fc{display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;perspective:900px;min-height:0}
@@ -368,7 +370,7 @@ main{max-width:100%;overflow-x:hidden}
 .plan,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .addfree input.wide,select.wide{min-width:0;flex:1 1 150px;max-width:100%}
 .addfree input.sm,.addfree select.sm{max-width:100%}
-.irow{grid-template-columns:minmax(0,60px) minmax(0,90px) minmax(0,1fr) 34px}
+.irow{grid-template-columns:minmax(0,1fr) auto minmax(0,70px) 34px}
 .xhead h1{font-size:clamp(1.3rem,6vw,2rem);overflow-wrap:anywhere}
 ul.plain,.hint-h,.when,p{overflow-wrap:anywhere}
 .people-pick button{min-width:0}
@@ -595,8 +597,8 @@ const ITEMS = {
 };
 // Conditionnements habituels : l'unité choisie est suivie d'une quantité
 const UNITS = {
-  boisson:['Bouteille(s) 75 cl','Magnum 1,5 l','Bouteille(s) 1 l','Bouteille(s) 50 cl','Canette(s) 33 cl','Pack de 6 bouteilles','Pack de 6 canettes','Carton de 12 bouteilles','Pack de 6 bouteilles 1,5 l','Litre(s)'],
-  logi:['Rouleau(x)','Pack de 4 rouleaux','Pack de 12 rouleaux','Flacon(s)','Paquet(s)','Boîte(s)','Sac(s)','Pièce(s)']
+  boisson:['Bouteille(s) 75 cl','Magnum 1,5 l','Bouteille(s) 1 l','Bouteille(s) 50 cl','Canette(s) 33 cl','Pack de 6 bouteilles','Pack de 6 canettes','Carton de 12 bouteilles','Pack de 6 bouteilles 1,5 l','Litre(s)','Sans quantité'],
+  logi:['Rouleau(x)','Pack de 4 rouleaux','Pack de 12 rouleaux','Flacon(s)','Paquet(s)','Boîte(s)','Sac(s)','Pièce(s)','Sans quantité']
 };
 
 // Pictogrammes simples selon le genre (pas de ressemblance avec les personnes)
@@ -1029,9 +1031,10 @@ async function addExtra(kind){
   if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
   const to = $(kind + '-to')?.value || me;
   if (!name) { DBNOTE = 'Précise le nom de l\'article.'; render(); return; }
-  if (!(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
+  const none = u === 'Sans quantité';
+  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
   try {
-    await cols.extras.add({name, q: String(q), u, cat, to, by: me, at: new Date().toISOString()});
+    await cols.extras.add({name, q: none ? '' : String(q), u: none ? '' : u, cat, to, by: me, at: new Date().toISOString()});
     PICK[kind] = '';
     if (sel) sel.selectedIndex = 0;
     if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
@@ -1152,7 +1155,7 @@ function splitHTML(){
     const proposer = idea ? idea.by : d.by;
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim() && (!FBY.split || (x.r.to || proposer) === FBY.split));
     if (!ing.length) return '';
-    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(((r.q || '') + ' ' + (r.u || '') + ' ' + r.n).trim())}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
+    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
   }).join('');
   return blocks;
 }
@@ -1160,7 +1163,7 @@ function splitHTML(){
 function breakSplitHTML(){
   const xs = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.split || (x.to || x.by) === FBY.split));
   if (!xs.length) return '<p class="when">Aucun petit-déjeuner pour l’instant.</p>';
-  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
 }
 function splitHTMLOld(){
   const ids = Object.keys(SLOTS_DOCS).sort();
@@ -1169,7 +1172,7 @@ function splitHTMLOld(){
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
     if (!ing.length) return '';
     return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)} (proposé par ${esc(d.by)})</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
-      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(((r.q || '') + ' ' + (r.u || '') + ' ' + r.n).trim())}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || d.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('');
+      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || d.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('');
   }).join('');
   return blocks ? `<details class="card" data-key="split"><summary><b>Répartir les ingrédients des plats</b> <span class="when">choisis qui achète chaque ingrédient</span></summary><p class="hint-h" style="margin-top:8px">Par défaut, c'est la personne qui a placé le plat qui achète. Tu peux confier un ingrédient à quelqu'un d'autre.</p>${blocks}</details>` : '';
 }
@@ -1200,6 +1203,7 @@ function render(){
   $('view').innerHTML = f() + helpBand();
   restoreUI(keep);
   if (VIEW !== LASTSIG) { LASTSIG = VIEW; window.scrollTo(0, 0); playEnter(); }
+  fitUnits();
 }
 // Garde l'état affiché (sections ouvertes, champs saisis, défilement, focus) à chaque mise à jour
 function snapshotUI(){
@@ -1425,8 +1429,8 @@ function viewVotes(){
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakHTML(){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
-  const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité"><select id="pd-u" class="sm">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
-  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
+  const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
+  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
   return `${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
@@ -1518,7 +1522,7 @@ function viewPlaceOld(){
       <div class="actions"><button class="main" data-act="nav" data-to="planning">Retour au planning</button><button class="ghost" data-act="nav" data-to="list">Ma liste de courses</button></div>`;
   }
   const rows = W.ing.map((r, j) =>
-    `<div class="irow"><input type="text" data-f="wrow" data-w="q" data-idx="${j}" value="${esc(r.q)}" placeholder="Qté"><input type="text" list="units" data-f="wrow" data-w="u" data-idx="${j}" value="${esc(r.u)}" placeholder="Unité"><input type="text" data-f="wrow" data-w="n" data-idx="${j}" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="wrm" data-idx="${j}" aria-label="Supprimer">×</button></div>`
+    `<div class="irow"><input type="text" data-f="wrow" data-w="n" data-idx="${j}" value="${esc(r.n)}" placeholder="Ingrédient"><input type="text" list="units" data-f="wrow" data-w="u" data-idx="${j}" value="${esc(r.u)}" placeholder="Unité"><input type="text" data-f="wrow" data-w="q" data-idx="${j}" value="${esc(r.q)}" placeholder="Qté"><button type="button" data-act="wrm" data-idx="${j}" aria-label="Supprimer">×</button></div>`
   ).join('');
   const link = (W.free || !W.recipeId) ? '<span class="when">ingrédients saisis à la main</span>' : `<a class="rlink" target="_blank" rel="noopener" href="${esc(searchHref(W.name))}">Voir la recette →</a>`;
   return `${searchCard()}<h2>Quantités et ingrédients</h2>
@@ -1556,7 +1560,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('');
     }).join('');
     return form + filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
@@ -1580,8 +1584,32 @@ const COND = /(^| |')(sel|poivre|huile d.olive|huile neutre|vinaigre|moutarde|pi
 const isCond = n => COND.test(' ' + String(n || '').toLowerCase());
 // Ligne sans quantité : condiment, ou unité « Sans quantité » choisie (huîtres, crevettes…)
 const noQty = r => isCond(r.n) || canonU(r.u) === canonU('Sans quantité');
+// Affichage d'un article : nom, puis quantité et unité (rien si « Sans quantité »)
+const qtyText = (q, u) => { const un = u && canonU(u) !== canonU('Sans quantité') ? u : ''; return [q, un].filter(Boolean).join(' '); };
+const itemText = (name, q, u) => { const t = qtyText(q, u); return t ? name + ' · ' + t : name; };
+// Largeur des listes d'unités : elles se réduisent à la valeur choisie
+function fitUnit(el){
+  if (!el || !el.options || !el.options.length) return;
+  const o = el.options[el.selectedIndex];
+  const t = document.createElement('span');
+  t.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:' + getComputedStyle(el).font;
+  t.textContent = o ? o.textContent : '';
+  document.body.appendChild(t);
+  el.style.width = Math.ceil(t.getBoundingClientRect().width + 40) + 'px';
+  el.style.maxWidth = '100%';
+  t.remove();
+}
+function fitUnits(){ document.querySelectorAll('select.unit').forEach(fitUnit); }
+// Masque la quantité quand l'unité est « Sans quantité »
+function syncQty(t){
+  if (!t || !t.id || !/-u$/.test(t.id)) return;
+  const q = document.getElementById(t.id.replace(/-u$/, '-q'));
+  if (q) q.style.display = t.value === 'Sans quantité' ? 'none' : '';
+  const row = t.closest('.irow, .srow');
+  if (row) row.classList.toggle('noq', t.value === 'Sans quantité');
+}
 function qtyCell(kind, id, j, r){
-  if (noQty(r)) return '<span class="when">à prévoir</span>';
+  if (noQty(r)) return '';
   return `<input type="text" id="${kind}-${esc(id)}-${j}-q" data-${kind}="${esc(id)}" data-idx="${j}" data-w="q" value="${esc(r.q)}" placeholder="Quantité">`;
 }
 function unitCell(kind, id, j, r){
@@ -1618,7 +1646,7 @@ async function acceptSugg(id){
 function webBlock(id, d){
   const sug = SUGG[id];
   const link = 'https://www.google.com/search?q=' + encodeURIComponent('recette ' + d.name);
-  const rows = sug ? sug.map((r, j) => `<div class="srow"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder">${qtyCell('sug', id, j, r)}${unitCell('sug', id, j, r)}<input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient"></div>`).join('') : '';
+  const rows = sug ? sug.map((r, j) => `<div class="srow${noQty(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('sug', id, j, r)}${qtyCell('sug', id, j, r)}</div>`).join('') : '';
   return `<div class="webbox"><p style="margin:0 0 8px"><a class="rlink" target="_blank" rel="noopener" href="${esc(link)}">Chercher une recette sur internet →</a></p><label class="lbl">Colle ici la liste des ingrédients trouvée</label><textarea id="paste-${esc(id)}" class="wide" rows="3" placeholder="Une ligne par ingrédient, par exemple : 200 g de farine"></textarea><div class="actions" style="margin:6px 0 10px"><button class="ghost" data-act="ingparse" data-slot="${esc(id)}">Proposer ces ingrédients</button></div>${sug ? `<p class="hint-h">Coche ceux à garder, corrige si besoin :</p>${rows}<div class="actions"><button class="main" data-act="ingaccept" data-slot="${esc(id)}">Ajouter les ingrédients cochés</button></div>` : ''}</div>`;
 }
 function ingDraft(id){
@@ -1643,9 +1671,9 @@ function ingBoxes(cat){
     const d = SLOTS_DOCS[id];
     const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
     const proposer = idea ? idea.by : d.by;
-    const lines = ingDraft(id).map((r, j) => `<div class="irow">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient"><button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
+    const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
     const open = !!INGOPEN[id];
-    const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => ((noQty(r) ? '' : (r.q || '') + ' ') + (isCond(r.n) ? '' : (r.u || '') + ' ') + r.n).trim()).join(' · ');
+    const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => itemText(r.n, noQty(r) ? '' : r.q, isCond(r.n) ? '' : r.u)).join(' · ');
     const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
     if (!open) return `<div class="card ingcard">${head}<p class="when ing-sum">${summary ? esc(summary) : 'Aucun ingrédient pour l’instant.'}</p></div>`;
     return `<div class="card ingcard">${head}<div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button></div><p class="lbl" style="margin:14px 0 6px">Ajouter des ingrédients</p>${webBlock(id, d)}<div class="actions" style="margin-top:12px"><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div></div>`;
@@ -1699,7 +1727,7 @@ function viewListMine(){
   const exRow = x => {
     const done = !!dm['x|' + x.id];
     const missing = !(x.q || '').trim() && !!x.u;
-    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span>${x.by !== me ? `<span class="src">proposé par ${esc(x.by)}</span>` : ''}</span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
+    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(itemText(x.name, x.q, x.u))}</span>${x.by !== me ? `<span class="src">proposé par ${esc(x.by)}</span>` : ''}</span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
   };
   const exHTML = Object.keys(CATS).map(k => {
     const list = ex.filter(x => x.cat === k);
@@ -1709,7 +1737,7 @@ function viewListMine(){
     const its = aggregate(rowsOf(p));
     const xs = extrasOf(p);
     const n = its.length + xs.length;
-    return `<div class="card"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span> <span class="when">${n} article(s)</span></h3>${n ? `<ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</li>`).join('')}</ul>` : '<p class="when">Rien pour l\'instant.</p>'}</div>`;
+    return `<div class="card"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span> <span class="when">${n} article(s)</span></h3>${n ? `<ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul>` : '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   }).join('');
   return `<div class="card">
       
@@ -1813,6 +1841,7 @@ document.addEventListener('change', e => {
   }
   if (d.fby !== undefined) { FBY[d.fby] = t.value; render(); return; }
   if (d.fcat !== undefined) { FCAT[d.fcat] = t.value; render(); return; }
+  if (t.classList && t.classList.contains('unit')) { syncQty(t); fitUnit(t); }
   if (d.item !== undefined) { PICK[d.item] = t.value; if (t.value.endsWith('__autre')) render(); else t.blur(); return; }
   if (d.pick !== undefined) { if (t.value) placeIdea(t.value, d.pick); return; }
   if (d.ball !== undefined) { if (t.value) setBuyerAll(d.ball, t.value); return; }
