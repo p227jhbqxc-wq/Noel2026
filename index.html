@@ -1132,17 +1132,27 @@ function byRayon(items, rowFn){
 }
 // Répartition : pour chaque plat, qui achète chaque ingrédient
 // Répartition : qui achète quoi, plat par plat (par défaut, la personne qui a proposé le plat)
+// Onglet courant de « Qui achète quoi » : entrée, plat, dessert ou petit-déjeuner
+let LCAT = 'entree';
 function splitHTML(){
-  const ids = Object.keys(SLOTS_DOCS).filter(id => (SLOTS_DOCS[id].ing || []).some(r => (r.n || '').trim())).sort();
+  if (LCAT === 'petitdej') return breakSplitHTML();
+  const ids = Object.keys(SLOTS_DOCS).filter(id => id.split('-')[1] === LCAT && (SLOTS_DOCS[id].ing || []).some(r => (r.n || '').trim())).sort();
   if (!ids.length) return '';
   const blocks = ids.map(id => {
     const d = SLOTS_DOCS[id];
     const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
     const proposer = idea ? idea.by : d.by;
-    const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
+    const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim() && (!FBY.split || (x.r.to || proposer) === FBY.split));
+    if (!ing.length) return '';
     return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(((r.q || '') + ' ' + (r.u || '') + ' ' + r.n).trim())}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
   }).join('');
   return blocks;
+}
+// Petits-déjeuners : chaque article se répartit ici, comme les ingrédients
+function breakSplitHTML(){
+  const xs = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.split || (x.to || x.by) === FBY.split));
+  if (!xs.length) return '<p class="when">Aucun petit-déjeuner pour l’instant.</p>';
+  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
 }
 function splitHTMLOld(){
   const ids = Object.keys(SLOTS_DOCS).sort();
@@ -1643,10 +1653,10 @@ function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' +
 function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
 function lsubTabs(){
   const b = (k, ico, l) => `<button class="${LSUB === k ? 'on' : ''}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
-  return `<div class="subtabs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}${b('split', ICO.pen, 'Qui achète quoi')}</div>`;
+  return `<div class="subtabs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}</div>`;
 }
 function viewList(){
-  if (LSUB === 'split') return lsubTabs() + (splitHTML() || '<p class="when">Aucun plat placé pour l’instant.</p>');
+  if (LSUB === 'split') return lsubTabs() + segTabs(LCAT, 'lcat', COMPTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien de placé dans cette catégorie pour l’instant.</p>');
   return lsubTabs() + viewListMine();
 }
 function viewListMine(){
@@ -1745,6 +1755,7 @@ document.addEventListener('click', e => {
   if (act === 'pdadd') { addBreak(); return; }
   if (act === 'propose') { ITYP = d.k; OPEN_D['add-idea'] = true; VIEW = 'ideas'; render(); return; }
   if (act === 'lsub') { LSUB = d.k; render(); return; }
+  if (act === 'lcat') { LCAT = d.k; render(); return; }
   if (act === 'seen') { markSeen(); render(); return; }
   if (act === 'guide') { GUIDE = true; render(); return; }
   if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
