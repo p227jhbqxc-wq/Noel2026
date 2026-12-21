@@ -872,6 +872,8 @@ let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
 // Onglets segmentés (même style que Voter et Planifier)
 function segTabs(cur, act, items){ return `<div class="vcats${items.length === 4 ? ' four' : ''}" role="tablist">${items.map(([k, l]) => `<button class="vcat${cur === k ? ' on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
 const CATTABS = () => COURSES.map(k => [k, LABEL[k] + 's']);
+// Onglets de Composer : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
+const COMPTABS = () => [...CATTABS(), ['petitdej', 'Petit-déjeuners']];
 let doneCache = null;
 function doneMap(){
   if (doneCache && doneCache.__for === me) return doneCache;
@@ -1407,7 +1409,7 @@ function breakHTML(){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
   const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité"><select id="pd-u" class="sm">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
   const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(((x.q || '') + ' ' + (x.u || '') + ' ' + x.name).trim())}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
-  return `<h2 class="dayh">Petit-déjeuners · tous les jours</h2>${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
+  return `${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
   const name = ($('pd-name')?.value || '').trim();
@@ -1627,7 +1629,8 @@ function ingBoxes(cat){
 }
 // Ingrédients plat par plat, puis répartition entre les personnes : c'est ici qu'on alimente Ma liste
 function viewIngredients(){
-  return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', CATTABS())}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes(CCAT)}`;
+  if (CCAT === 'petitdej') return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', COMPTABS())}${breakHTML()}`;
+  return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', COMPTABS())}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes(CCAT)}`;
 }
 let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
