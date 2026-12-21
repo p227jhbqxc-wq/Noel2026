@@ -361,11 +361,11 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
 /* Bandeau Composer : alterne entre blanc et vert, texte toujours lisible */
-.compbig{background:#fffefb;background-image:none;color:#1d5b3a;animation:softTone 5s ease-in-out infinite}
+.compbig{padding:10px 14px;gap:10px;background:#fffefb;background-image:none;color:#1d5b3a;animation:softTone 5s ease-in-out infinite}
 .compbig.on{animation:none;background:var(--accent);color:#fff}
 .compbig span{color:inherit}
 .compbig b{color:inherit;opacity:.85}
-.compbig svg,.compbig .ic{width:30px;height:30px;stroke:currentColor;flex:none}
+.compbig svg,.compbig .ic{width:24px;height:24px;stroke:currentColor;flex:none}
 @keyframes softTone{0%,100%{background-color:#fffefb}50%{background-color:#d9eddf}}
 @media (prefers-reduced-motion:reduce){.compbig{animation:none}}
 #who b{color:var(--green);font-weight:600}
@@ -494,6 +494,7 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 .vcat.on{background:#fffefb;color:#1d5b3a;box-shadow:0 1px 4px rgba(42,36,32,.18)}
 .vcat:focus-visible{outline:2px solid #1d5b3a;outline-offset:2px}
 .vcats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vcats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .catico{display:inline-flex;align-items:center;justify-content:center;width:100%;color:inherit}
 .catico svg{width:22px;height:22px;stroke:currentColor}
 .fab-add{position:fixed;right:10px;bottom:calc(var(--navh,74px) + 10px);z-index:45;border:0;border-radius:999px;padding:11px 20px;font-size:.96rem;font-weight:500;background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(181,35,44,.35)}
@@ -1370,8 +1371,8 @@ function remainingCount(){
 }
 // Sous-onglets de la zone repas
 function subTabs(active){
-  const t = [['ideas', ICO.pen + ' Proposer'], ['votes', ICO.vote + ' Voter'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planifier']];
-  const comp = `<button type="button" class="planbig compbig${active === 'ingr' ? ' on' : ''}" data-act="nav" data-to="ingr">${ICO.leaf}<span>Composer</span><b>Pense à indiquer la liste des ingrédients</b></button>`;
+  const t = [['ideas', ICO.pen + ' Idées'], ['votes', ICO.vote + ' Votes'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planning']];
+  const comp = `<button type="button" class="planbig compbig${active === 'ingr' ? ' on' : ''}" data-act="nav" data-to="ingr">${ICO.leaf}<span>Composer</span><b>Indiquer les ingrédients</b></button>`;
   return `<div class="vcats" role="tablist">${t.map(([k, l]) => `<button class="vcat${active === k ? ' on' : ''}" role="tab" aria-selected="${active === k}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${comp}${stepLine()}`;
 }
 // Repas terminé : tous les votes faits et les 18 créneaux remplis, la zone Repas ouvre directement le planning
@@ -1833,8 +1834,8 @@ function fbar(k){
 function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' + me); } catch (e) { return false; } }
 function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
 function lsubTabs(){
-  const b = (k, ico, l) => `<button class="${LSUB === k ? 'on' : ''}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
-  return `<div class="subtabs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}</div>`;
+  const b = (k, ico, l) => `<button class="vcat${LSUB === k ? ' on' : ''}" role="tab" aria-selected="${LSUB === k}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
+  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}</div>`;
 }
 function viewList(){
   if (LSUB === 'split') return lsubTabs() + segTabs(LCAT, 'lcat', COMPTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien de placé dans cette catégorie pour l’instant.</p>');
