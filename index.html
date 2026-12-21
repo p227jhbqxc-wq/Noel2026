@@ -929,11 +929,6 @@ async function saveSlot(){
   const owner = (W.ideaId && IDEAS_DOCS[W.ideaId]) ? IDEAS_DOCS[W.ideaId].by : me;
   const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: owner}));
   try {
-    const cur = await cols.slots.doc(id).get();
-    if (cur.exists && cur.data().by !== me) {
-      W.msg = 'Ce créneau vient d\'être pris par ' + cur.data().by + '. Choisis-en un autre.';
-      VIEW = 'planning'; render(); return;
-    }
     await cols.slots.doc(id).set({
       slot: W.slot, course: W.type, by: me, name: W.name,
       mode: W.free ? 'libre' : 'recette', lien: W.free ? '' : searchHref(W.name),
@@ -945,7 +940,7 @@ async function saveSlot(){
 async function unslot(id){
   const d = SLOTS_DOCS[id];
   const idea = d && d.ideaId && IDEAS_DOCS[d.ideaId];
-  if (!d || (d.by !== me && !(idea && idea.by === me)) || !writeOk()) return;
+  if (!d || !writeOk()) return;
   try { await cols.slots.doc(id).delete(); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
 }
 // Ouvre l'assistant de placement d'une idée sur un créneau
@@ -991,7 +986,7 @@ function ideaEditRow(i){
 }
 async function ideaSave(ideaId){
   const i = IDEAS_DOCS[ideaId];
-  if (!i || (i.by !== me && i.saisi !== me) || !writeOk()) return;
+  if (!i || !writeOk()) return;
   const name = ($('ied-name')?.value || '').trim();
   if (!name) { DBNOTE = 'Le nom du plat ne peut pas être vide.'; render(); return; }
   const acc = i.t === 'plat' ? ($('ied-acc')?.value || '').trim() : '';
@@ -1004,7 +999,7 @@ async function ideaSave(ideaId){
 }
 async function delIdea(ideaId){
   const i = IDEAS_DOCS[ideaId];
-  if (!i || (i.by !== me && i.saisi !== me) || !writeOk()) return;
+  if (!i || !writeOk()) return;
   try {
     for (const k of Object.keys(VOTES_DOCS)) if (VOTES_DOCS[k].idea === ideaId) await cols.votes.doc(k).delete();
     // Le plat supprimé entraîne son créneau et sa liste d'ingrédients
@@ -1047,7 +1042,7 @@ async function addExtra(kind){
 }
 async function delExtra(id){
   const x = EXTRAS_DOCS[id];
-  if (!x || x.by !== me || !writeOk()) return;
+  if (!x || !writeOk()) return;
   try { await cols.extras.doc(id).delete(); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
 }
 async function setExtraBuyer(id, to){
@@ -1086,14 +1081,14 @@ async function setQty(key, val){
   try {
     if (key.startsWith('x|')) {
       const id = key.slice(2), x = EXTRAS_DOCS[id];
-      if (x && (x.to || x.by) === me) await cols.extras.doc(id).set(Object.assign(clone(x), {q: val}));
+      if (x) await cols.extras.doc(id).set(Object.assign(clone(x), {q: val}));
       return;
     }
     for (const id of Object.keys(SLOTS_DOCS)) {
       const d = SLOTS_DOCS[id];
-      if (!(d.ing || []).some(r => keyOf(r) === key && (r.to || d.by) === me)) continue;
+      if (!(d.ing || []).some(r => keyOf(r) === key)) continue;
       const cur = clone(d);
-      cur.ing.forEach(r => { if (keyOf(r) === key && (r.to || d.by) === me) r.q = val; });
+      cur.ing.forEach(r => { if (keyOf(r) === key) r.q = val; });
       await cols.slots.doc(id).set(cur);
     }
   } catch (e) { DBNOTE = 'Enregistrement de la quantité impossible, réessaie.'; render(); }
@@ -1379,7 +1374,7 @@ function viewIdeas(){
   const groups = [ITYP].map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
-    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${(i.by === me || i.saisi === me) ? `<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>` : ''}</span></div>`).join('') + `</div>`;
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${`<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</span></div>`).join('') + `</div>`;
   }).join('');
   return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', CATTABS())}${form}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
@@ -1394,7 +1389,7 @@ function viewIdeasOld(){
     return `<h3 style="margin:18px 0 8px">${LABEL[k]}s</h3>` + items.map(i => {
       const vs = votesOf(i.id);
       const mine = !!VOTES_DOCS[i.id + '__' + me];
-      return `<div class="card idea"><div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${i.recipeId ? '' : ' · ingrédients libres'}</div></div><span class="votes">${vs.length}</span></div><div class="actions"><button class="${mine ? 'main' : 'ghost'}" data-act="vote" data-id="${esc(i.id)}">${mine ? 'Retirer mon vote' : 'Voter'}</button>${i.by === me ? `<button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>` : ''}</div><div class="when" style="margin-top:8px">${vs.map(v => esc(v.by)).join(', ') || 'Aucun vote pour l\'instant'}</div></div>`;
+      return `<div class="card idea"><div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">proposé par ${esc(i.by)}${i.recipeId ? '' : ' · ingrédients libres'}</div></div><span class="votes">${vs.length}</span></div><div class="actions"><button class="${mine ? 'main' : 'ghost'}" data-act="vote" data-id="${esc(i.id)}">${mine ? 'Retirer mon vote' : 'Voter'}</button>${`<button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</div><div class="when" style="margin-top:8px">${vs.map(v => esc(v.by)).join(', ') || 'Aucun vote pour l\'instant'}</div></div>`;
     }).join('');
   }).join('');
   return `${subTabs('ideas')}${form}${groups || '<p class="when">Aucune idée pour l\'instant. Propose la première !</p>'}`;
@@ -1430,7 +1425,7 @@ function viewVotes(){
 function breakHTML(){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
   const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
-  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
+  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
   return `${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
@@ -1458,7 +1453,7 @@ function courseRows(s, k){
   const pick = opts.length
     ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
     : `<span class="free">Libre · aucune idée disponible</span>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${pick}<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button></div></div>`;
 }
 // Une catégorie d'un créneau : liste des propositions visible en permanence, et bouton « Proposer » pour une nouvelle idée
@@ -1467,7 +1462,7 @@ function courseRows2(s, k){
   const ids = Object.keys(SLOTS_DOCS).filter(x => x === base || x.startsWith(base + '-')).sort();
   const opts = ideasFor(k);
   const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter parmi les propositions…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`; }).join('');
   const open = k !== 'plat' || !ids.length;
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${accs}${open ? `<div class="pickrow">${select}</div><button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>` : ''}</div></div>`;
@@ -1482,7 +1477,7 @@ function viewPlanning(){
       const d = SLOTS_DOCS[id];
       let cell;
       if (d) {
-        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${(d.by === me || (IDEAS_DOCS[d.ideaId] && IDEAS_DOCS[d.ideaId].by === me)) ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`;
+        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`;
       } else {
         const opts = ideasFor(k);
         cell = opts.length
@@ -1560,7 +1555,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${x.by === me ? `<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
     }).join('');
     return form + filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
