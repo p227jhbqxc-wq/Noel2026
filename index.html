@@ -597,6 +597,9 @@ const ICO = {
   utensils: svgI('<path d="M5 3v6a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21V3c-2.2 1.3-3 3.6-3 7.2 0 2.2 1.3 3.2 3 3.2"/>'),
   wine: svgI('<path d="M8 3h8l-.8 7.2a3.2 3.2 0 0 1-6.4 0z"/><path d="M12 13.4V21M8.5 21h7"/>'),
   package: svgI('<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+  maison: svgI('<path d="M4 10.5 12 4l8 6.5V20H4z"/>'),
+  boisson: svgI('<path d="M8 3h8l-.8 7.2a3.2 3.2 0 0 1-6.4 0z"/><path d="M12 13.4V21M8.5 21h7"/>'),
+  logi: svgI('<path d="M4 10.5 12 4l8 6.5V20H4z"/>'),
   cart: svgI('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.5 11.5h10.4l2.3-7.8H6.3"/>'),
   calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
   pen: svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
@@ -614,7 +617,7 @@ const ICO = {
   heart: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
   heartOn: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>', true)
 };
-const NAV = [['home','Accueil',ICO.home],['ideas','Repas',ICO.utensils],['drinks','Boissons',ICO.wine],['logi','Maison',ICO.package],['list','Liste',ICO.cart]];
+const NAV = [['home','Accueil',ICO.home],['ideas','Repas',ICO.utensils],['drinks','Boissons',ICO.wine],['logi','Maison',ICO.maison],['list','Liste',ICO.cart]];
 // Catégories des boissons (s = boisson) et de la logistique (s = logi)
 const CATS = {
   vin:{l:'Vins',s:'boisson'}, champagne:{l:'Champagne & crémant',s:'boisson'}, alcool:{l:'Alcools & digestifs',s:'boisson'},
@@ -925,12 +928,13 @@ let PDAY = 0; // jour affiché dans l'onglet Planifier (0 = jeudi)
 let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
 // Onglets segmentés (même style que Voter et Planifier)
 function segTabs(cur, act, items){ return `<div class="subtabs" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" role="tablist">${items.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
-const CATLBL = {entree:'Entrées', plat:'Plats', dessert:'Desserts', petitdej:'Petit-déjeuners'};
+const CATLBL = {entree:'Entrées', plat:'Plats', dessert:'Desserts', petitdej:'Petit-déjeuners', boisson:'Boissons', logi:'Maison'};
 // Onglet à icône : l'icône seule, le nom reste en infobulle et pour les lecteurs d'écran
 const catIco = k => `<span class="catico" title="${CATLBL[k]}" aria-label="${CATLBL[k]}" role="img">${ICO[k]}</span>`;
 const CATTABS = () => COURSES.map(k => [k, catIco(k)]);
 // Onglets de Composer : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
 const COMPTABS = () => [['petitdej', catIco('petitdej')], ...CATTABS()];
+const SPLITTABS = () => [...COMPTABS(), ['boisson', catIco('boisson')], ['logi', catIco('logi')]];
 let doneCache = null;
 function doneMap(){
   if (doneCache && doneCache.__for === me) return doneCache;
@@ -1096,7 +1100,7 @@ async function addExtra(kind){
   const q = parseInt($(kind + '-q')?.value, 10);
   const u = $(kind + '-u')?.value || '';
   if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
-  const to = $(kind + '-to')?.value || me;
+  const to = me;
   if (!name) { DBNOTE = 'Précise le nom de l\'article.'; render(); return; }
   const none = u === 'Sans quantité';
   if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
@@ -1107,7 +1111,7 @@ async function addExtra(kind){
     if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
     if ($(kind + '-q')) $(kind + '-q').value = '';
     if ($(kind + '-other')) $(kind + '-other').value = '';
-    if ($(kind + '-to')) $(kind + '-to').selectedIndex = 0;
+
     DBNOTE = '';
     render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
@@ -1120,7 +1124,7 @@ function xEditRow(x, kind){
   return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="xed-name" class="wide" value="${esc(x.name)}" placeholder="Nom de l'article">
     <div class="addfree" style="margin-top:6px"><select id="xed-u" class="wide unit" aria-label="Unité">${units}</select>
     <input type="number" id="xed-q" class="sm" min="1" value="${esc(x.q || '')}" placeholder="Quantité" aria-label="Quantité" style="${none ? 'display:none' : ''}">
-    <select id="xed-to" class="sm" aria-label="Qui achète">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+    </div>
     <div class="actions" style="margin-top:8px"><button class="main" data-act="xesave" data-doc="${esc(x.id)}" data-kind="${esc(kind)}">Enregistrer</button><button class="ghost" data-act="xecancel">Annuler</button></div></div>`;
 }
 async function saveExtraEdit(id){
@@ -1128,7 +1132,7 @@ async function saveExtraEdit(id){
   if (!x || !writeOk()) return;
   const name = ($('xed-name')?.value || '').trim();
   const u = $('xed-u')?.value || '';
-  const to = $('xed-to')?.value || x.to || x.by;
+  const to = x.to || x.by;
   if (!name) { DBNOTE = "Précise le nom de l'article."; render(); return; }
   if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
   const none = u === 'Sans quantité';
@@ -1202,7 +1206,7 @@ function rowsOf(person){
     (d.ing || []).forEach(r => {
       const buyer = r.to || d.by;
       if (buyer !== person || !(r.n || '').trim()) return;
-      rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: placesOf(id) + (d.by !== person ? ' · proposé par ' + d.by : '')});
+      rows.push({key: keyOf(r), q: r.q || '', u: r.u || '', n: r.n.trim(), src: placesOf(id)});
     });
   });
   return rows;
@@ -1249,7 +1253,7 @@ function splitHTML(){
     const proposer = idea ? idea.by : d.by;
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim() && (!FBY.split || (x.r.to || proposer) === FBY.split));
     if (!ing.length) return '';
-    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))} · proposé par ${esc(proposer)}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
+    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
   }).join('');
   return blocks;
 }
@@ -1265,7 +1269,7 @@ function splitHTMLOld(){
     const d = SLOTS_DOCS[id];
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
     if (!ing.length) return '';
-    return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)} (proposé par ${esc(d.by)})</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
+    return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)}</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
       ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || d.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('');
   }).join('');
   return blocks ? `<details class="card" data-key="split"><summary><b>Répartir les ingrédients des plats</b> <span class="when">choisis qui achète chaque ingrédient</span></summary><p class="hint-h" style="margin-top:8px">Par défaut, c'est la personne qui a placé le plat qui achète. Tu peux confier un ingrédient à quelqu'un d'autre.</p>${blocks}</details>` : '';
@@ -1443,7 +1447,7 @@ function viewHome(){
       ${tile(repasDone() ? 'planning' : 'ideas', ICO.utensils, 'Mes propositions', myIdeas.length, 'repas que j’ai proposés')}
       ${tile('planning', ICO.calendar, 'Planning', placed + ' / 18', 'créneaux remplis')}
       ${tile('drinks', ICO.wine, 'Boissons', drinksN, `article(s) que j'achète`)}
-      ${tile('logi', ICO.package, 'Maison', logiN, `article(s) que j'achète`)}
+      ${tile('logi', ICO.maison, 'Maison', logiN, `article(s) que j'achète`)}
     </div>
     <details class="card" data-key="home-mine"><summary>Mes repas placés</summary>${mySlots.length ? `<ul class="plain">${mySlots.map(id => `<li>${esc(slotLabel(id))} : <b>${esc(SLOTS_DOCS[id].name)}</b></li>`).join('')}</ul>` : `<p class="when">Aucun repas placé par toi pour l'instant.</p>`}</details>
     <details class="card" data-key="home-group"><summary>Le groupe en un coup d'œil</summary>${(() => { const s = groupStats(); const gt = (big, title, sub) => `<div class="tile" style="cursor:default"><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></div>`; return `<div class="tiles group">${gt(s.all, 'Articles à acheter', `dont ${remainingCount()} pour moi`)}${gt(s.ideas, 'Repas proposés', `dont ${s.mine} par moi`)}${gt(s.votes, 'Votes', `${s.missing} manquant(s) · ${s.myVotes} par moi`)}</div>`; })()}</details>`;
@@ -1557,7 +1561,7 @@ function courseRows(s, k){
   const pick = opts.length
     ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
     : `<span class="free">Libre · aucune idée disponible</span>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${pick}<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button></div></div>`;
 }
 // Une catégorie d'un créneau : liste des propositions visible en permanence, et bouton « Proposer » pour une nouvelle idée
@@ -1566,7 +1570,7 @@ function courseRows2(s, k){
   const ids = Object.keys(SLOTS_DOCS).filter(x => x === base || x.startsWith(base + '-')).sort();
   const opts = ideasFor(k);
   const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter parmi les propositions…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
-  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${PLANEDIT ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
+  const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">${(d.ing || []).length} ingrédient(s)</div>${PLANEDIT ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
   const open = k !== 'plat' || !ids.length;
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
   // Mode lecture : aucune proposition ni aucun placement, seulement ce qui est déjà planifié
@@ -1594,7 +1598,7 @@ function viewPlanning(){
       const d = SLOTS_DOCS[id];
       let cell;
       if (d) {
-        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">placé par ${esc(d.by)} · ${(d.ing || []).length} ingrédient(s)</div>${PLANEDIT ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`;
+        cell = `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">${(d.ing || []).length} ingrédient(s)</div>${PLANEDIT ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`;
       } else {
         const opts = PLANEDIT ? ideasFor(k) : [];
         cell = !PLANEDIT ? `<span class="free">Libre</span>` : opts.length
@@ -1664,10 +1668,16 @@ function drinkForm(kind, hint){
       ${cur.endsWith('__autre') ? `<input type="text" id="${kind}-other" class="wide" placeholder="Nom de l'article">` : ''}
       <select id="${kind}-u" class="wide unit" required>${units}</select>
       <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité">
-      <select id="${kind}-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>
+
       <button class="main" data-act="xadd" data-kind="${kind}">+ Ajouter</button>
     </div></details>`;
   return form;
+}
+// Qui achète quoi : boissons et maison (la seule place où l'on change l'acheteur)
+function buyersHTML(kind){
+  const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY.split || (x.to || x.by) === FBY.split));
+  if (!items.length) return '';
+  return `<div class="card"><h3>${kind === 'logi' ? 'Maison' : 'Boissons'} · ${items.length} article(s)</h3>` + items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
 }
 function viewDrinks(kind){
   const section = (kind, title, hint) => {
@@ -1677,7 +1687,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
     }).join('');
     return filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
@@ -1806,7 +1816,7 @@ function ingBoxes(cat){
     const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
     const open = !!INGOPEN[id];
     const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => itemText(r.n, noQty(r) ? '' : r.q, isCond(r.n) ? '' : r.u)).join(' · ');
-    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(placesOf(id))} · proposé par ${esc(proposer)}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
+    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(placesOf(id))}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
     if (!open) return `<div class="card ingcard">${head}<p class="when ing-sum">${summary ? esc(summary) : 'Aucun ingrédient pour l’instant.'}</p></div>`;
     return `<div class="card ingcard">${head}<div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button></div><p class="lbl" style="margin:14px 0 6px">Ajouter des ingrédients</p>${webBlock(id, d)}<div class="actions" style="margin-top:12px"><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div></div>`;
   }).join('');
@@ -1849,7 +1859,10 @@ function lsubTabs(){
   return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}</div>`;
 }
 function viewList(){
-  if (LSUB === 'split') return lsubTabs() + segTabs(LCAT, 'lcat', COMPTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien de placé dans cette catégorie pour l’instant.</p>');
+  if (LSUB === 'split') {
+    if (LCAT === 'boisson' || LCAT === 'logi') return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + buyersHTML(LCAT);
+    return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien de placé dans cette catégorie pour l’instant.</p>');
+  }
   return lsubTabs() + viewListMine();
 }
 function viewListMine(){
@@ -1867,7 +1880,7 @@ function viewListMine(){
   const exRow = x => {
     const done = !!dm['x|' + x.id];
     const missing = !(x.q || '').trim() && !!x.u;
-    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(itemText(x.name, x.q, x.u))}</span>${x.by !== me ? `<span class="src">proposé par ${esc(x.by)}</span>` : ''}</span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
+    return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(itemText(x.name, x.q, x.u))}</span></span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
   };
   const exHTML = Object.keys(CATS).map(k => {
     const list = ex.filter(x => x.cat === k);
