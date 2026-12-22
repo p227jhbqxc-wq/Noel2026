@@ -464,6 +464,9 @@ h3.who-h + .when{margin-left:54px}
 .mrow:has(> select){margin:0;padding:10px 0;border-bottom:1px dashed #e8dcc8;border-radius:0}
 .mrow:has(> select):hover{background:none}
 .mrow:has(> select) > .nm{line-height:1.4}
+/* Qui achète quoi : liste d'affectation alignée à droite, même colonne sur toutes les lignes */
+.mrow:has(> select[data-xbuy]),.mrow:has(> select[data-bslot]){grid-template-columns:minmax(0,1fr) 150px}
+.mrow:has(> select[data-xbuy]) > select,.mrow:has(> select[data-bslot]) > select{justify-self:end;width:150px;max-width:100%}
 details.card > .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 details.card > .addfree > select.wide,details.card > .addfree > input.wide{grid-column:1 / -1;min-width:0;flex:none}
 details.card > .addfree > .main{grid-column:1 / -1;width:auto;justify-self:end}
