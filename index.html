@@ -25,7 +25,7 @@ h3{font-size:1rem}
 .card:hover{box-shadow:var(--shadow-hover)}
 .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:.95rem}
 .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:rgba(247,241,230,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:0 -18px 18px;padding:10px 18px;border-bottom:1px solid rgba(228,211,180,.7)}
-input[type=text],input[type=number],select{font:inherit;padding:10px 14px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);min-width:0;transition:border-color .2s,box-shadow .2s}
+input[type=text],input[type=password],input[type=number],select{font:inherit;padding:10px 14px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);min-width:0;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(181,35,44,.12)}
 input.sm,select.sm{width:110px}
 input.wide{width:100%}
@@ -361,6 +361,15 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
 button.main.danger{background:var(--accent);box-shadow:0 6px 16px rgba(181,35,44,.25)}
+/* Comptes */
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:12px 0}
+.avpick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:2px solid #eadcc5;border-radius:14px;background:#fffefb;font-size:.8rem;font-weight:600}
+.avpick .av{width:60px;height:60px}
+.avpick.on{border-color:var(--green);background:var(--soft)}
+.accrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e8dcc8}
+.accrow:last-child{border-bottom:0}
+.pwrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #e8dcc8}
+.accfield{margin:0 0 10px}
 /* Bouton Composer sur chaque plat proposé */
 .compbtn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--green);background:#fffefb;color:var(--green);font-size:.82rem;font-weight:600;white-space:nowrap}
 .compbtn:hover{background:var(--green);color:#fff}
@@ -545,6 +554,7 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 <datalist id="sugg-logi"><option value="Papier toilette"></option><option value="Essuie-tout"></option><option value="Liquide vaisselle"></option><option value="Éponges"></option><option value="Sacs poubelle"></option><option value="Produit WC"></option><option value="Lessive"></option><option value="Sel"></option><option value="Poivre"></option><option value="Allumettes"></option><option value="Bougies"></option><option value="Film alimentaire"></option><option value="Papier cuisson"></option><option value="Serviettes"></option><option value="Gobelets"></option></datalist>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
 // Base de données partagée : Firebase Realtime Database (remplace l'ancien stockage de l'artefact)
@@ -580,6 +590,41 @@ const FIREBASE_CONFIG = {
   });
   window.claude = window.claude || {};
   window.claude.use = async () => ({collection: n => col(n)});
+  // Comptes : connexion par mot de passe (Firebase Authentication) et liste des membres (members/<uid>)
+  if (!firebase.auth) return;
+  const auth = firebase.auth(app);
+  let side = null; // seconde connexion, pour créer un compte sans déconnecter l'administrateur
+  const sideAuth = async () => {
+    if (!side) { side = firebase.initializeApp(FIREBASE_CONFIG, 'comptes').auth(); await side.setPersistence(firebase.auth.Auth.Persistence.NONE); }
+    return side;
+  };
+  window.noelAuth = {
+    watch(cb){
+      let m = null, uid = '', mOk = false, uOk = false;
+      const go = () => { if (mOk && uOk) cb(m, uid); };
+      rtdb.ref('members').on('value', x => { m = x.val(); mOk = true; go(); }, () => { m = null; mOk = true; go(); });
+      auth.onAuthStateChanged(u => { uid = u ? u.uid : ''; uOk = true; go(); });
+    },
+    signIn: (login, pw) => auth.signInWithEmailAndPassword(login, pw),
+    signOut: () => auth.signOut(),
+    async create(slug, pw){
+      const a = await sideAuth();
+      const login = slug + '-' + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('') + '@' + FIREBASE_CONFIG.authDomain;
+      const c = await a.createUserWithEmailAndPassword(login, pw);
+      const uid = c.user.uid;
+      await a.signOut();
+      return {uid, login};
+    },
+    setAll: m => rtdb.ref('members').set(clean(m)),
+    patch: m => rtdb.ref().update(m),
+    // Réserve un avatar : l'avatar et le compte sont écrits ensemble, les règles refusent un avatar déjà pris
+    claim: k => { const u = auth.currentUser.uid; return rtdb.ref().update({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}); },
+    async changePassword(old, pw){
+      const u = auth.currentUser;
+      await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, old));
+      await u.updatePassword(pw);
+    }
+  };
 })();
 </script>
 <script>
@@ -590,11 +635,12 @@ const num = s => parseFloat(String(s).replace(',', '.'));
 const fmt = x => String(Math.round(x * 100) / 100).replace('.', ',');
 const clone = o => JSON.parse(JSON.stringify(o));
 
-const PEOPLE = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime'];
+let PEOPLE = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime'];
 // Pour la blague : avatars décoratifs, non utilisables dans l'application
 // Mots affichés dans « Les listes des autres » de Ma liste
 const DECOR_LIST = {Martin: 'J’ai pas un copec pour l’instant.', Scoop: 'Je peux payer en croquettes si vous voulez.', Joker: '(silence complet)'};
 const DECOR = ['Martin','Scoop','Joker'];
+const decorOn = () => DECOR.filter(p => !PEOPLE.includes(p));
 const DECOR_TXT = {Martin: 'Ouin, ouin, ouin, ouin, ouin !', Scoop: 'Couiiic… couin… couiiic…', Joker: '(silence complet)'};
 const GENRE = {'Gilles':'h','Béatrice':'f','Nolwenn':'f','Maxime':'h','Dina':'f','Margaux':'f','Benjamin':'h'};
 const SLOTS = [1,2,3,4,5,6];
@@ -680,6 +726,14 @@ const AV = {
   Martin: {bg:'#fff3c4', body:'#9ccfe0', back:'', brow:'#c9a06b', top:'<path d="M38 33 Q44 27 50 29 Q56 27 62 33 Q58 30 50 31 Q42 30 38 33 Z" fill="#d8b07a"/><path d="M47 27 Q50 22 53 27" stroke="#d8b07a" stroke-width="1.6" fill="none"/>', ex: EYES},
   Benjamin: {bg:'#dfeaf5', body:'#3d6f9e', back:'', top:'<path d="M37 36 Q39 28 50 28 Q61 28 63 36 Q56 31 50 31 Q44 31 37 36 Z" fill="#5a4030"/>', ex: EYES + '<path d="M42 57 Q50 53 58 57 L57 59.5 Q50 56 43 59.5 Z" fill="#5a4030"/>'}
 };
+// Avatars en plus, pour les nouvelles personnes
+AV.AvatarA = Object.assign({}, AV.Nolwenn, {bg:'#eadff3', body:'#6b4a8a', back: AV.Nolwenn.back.replace('#c4935f', '#a3452c'), top: AV.Nolwenn.top.replace('#c4935f', '#a3452c')});
+AV.AvatarB = Object.assign({}, AV.Benjamin, {bg:'#dff0e0', body:'#1d5b3a', top: AV.Gilles.top.replace('#eeeeee', '#3b2a1e'), ex: EYES + GLASSES});
+AV.AvatarC = Object.assign({}, AV.Dina, {bg:'#f7ecc9', body:'#c98a1b', back: LONG('#d8b45f'), top: AV.Dina.top.replace('#1a1a1a', '#d8b45f'), ex: EYES + GLASSES});
+AV.AvatarD = Object.assign({}, AV.Gilles, {bg:'#fbe3cf', body:'#8a4a1c', top: AV.Gilles.top.replace('#eeeeee', '#b5622d')});
+AV.AvatarE = Object.assign({}, AV.Béatrice, {bg:'#dceef3', body:'#1f5d70', back: AV.Béatrice.back.replace('#6b4a2e', '#c9c4bd'), top: '<path d="M34 40 Q35 27 50 26 Q65 27 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#c9c4bd"/>', ex: EYES});
+AV.AvatarF = Object.assign({}, AV.Maxime, {bg:'#f6dcd9', body:'#8e1b22', top: AV.Gilles.top.replace('#eeeeee', '#1a1a1a'), ex: EYES});
+const AVATARS = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime','AvatarA','AvatarB','AvatarC','AvatarD','AvatarE','AvatarF'];
 // Chiens : Scoop (cocker) et Joker (Yorkshire)
 const DOGS = {
   Scoop: {bg:'#f4ead8', fur:'#1e1a18', light:'#8a5a33', ear:'#141210', collar:'#c2423a'},
@@ -706,7 +760,13 @@ function dogHTML(p){
   return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${d.bg}"/><g transform="${cocker ? '' : 'translate(50 58) scale(0.68) translate(-50 -50)'}">${body}${ears}${head}${eyes}${nose}${mouth}${collar}</g></svg></span>`;
 }
 const DOG_NAMES = ['Scoop','Joker'];
+// Avatar d'une personne : avec les comptes, celui qu'elle a choisi (son initiale en attendant)
 function avatarHTML(p){
+  if (!ACC.on || (DECOR.includes(p) && !PEOPLE.includes(p))) return drawAvatar(p);
+  const u = Object.values(ACC.m).find(x => x.name === p);
+  return u && u.avatar ? drawAvatar(u.avatar) : `<span class="av av-init">${esc(String(p).charAt(0))}</span>`;
+}
+function drawAvatar(p){
   if (DOG_NAMES.includes(p)) return dogHTML(p);
   const a = AV[p];
   if (!a) return `<span class="av av-init">${esc(p.charAt(0))}</span>`;
@@ -955,12 +1015,199 @@ let DFLIP = {};
 const PERSON_TXT = {Béatrice: '« Tant que je suis avec mes enfants, tout va bien. »', Dina: '« Je suis Daloua »', Nolwenn: '« Qu’est-ce qu’on fait cet après-midi ? On va faire une balade ? »', Margaux: '« Je pense que je vais prendre une salade César. »', Gilles: '« Non, mais je vais m’asseoir là, je vous attends ici. »', Benjamin: '« Margaux, tu peux changer sa couche, c’est ton tour, je crois ! »', Maxime: '« Vous avez vu mon nouveau tatouage ? »'};
 function flipCard(p){
   const on = FLIP === p;
-  const back = PERSON_TXT[p] || 'Phrase à venir.';
+  const back = PERSON_TXT[p] || (ACC.on ? 'Bienvenue !' : 'Phrase à venir.');
   return `<button type="button" class="fc" data-act="who" data-name="${esc(p)}" aria-label="${esc(p)}"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(back)}</span><span class="fc-hint">${on ? 'Clique encore pour confirmer que c’est bien toi.' : 'Clique sur la carte pour la retourner'}</span></span></span></button>`;
 }
 function decorCard(p){
   const on = !!DFLIP[p];
   return `<button type="button" class="fc" data-act="flipd" data-name="${esc(p)}" aria-label="${esc(p)}, pour la blague"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(DECOR_TXT[p])}</span><span class="fc-hint">Pour la blague, pas de connexion</span></span></span></button>`;
+}
+// ---------- Comptes (sur le site seulement, quand Firebase Authentication est disponible) ----------
+// Tant que personne n'a activé les comptes, l'application garde le simple choix du prénom.
+const BASE_PEOPLE = PEOPLE.slice();
+let ACC = {wait: !!window.noelAuth, on: false, uid: '', m: {}};
+let ACCMSG = '', ACCBUSY = false, PWS = {};
+const isAdmin = () => !!window.noelAuth && (ACC.on ? !!(ACC.m[ACC.uid] && ACC.m[ACC.uid].admin) : me === 'Maxime');
+// Personne qui achète par défaut : l'auteur du plat, ou moi si son compte n'existe plus
+const payer = p => PEOPLE.includes(p) ? p : me;
+function onAccounts(m, uid){
+  ACC = {wait: false, on: !!m, uid, m: m || {}};
+  if (ACC.on) {
+    PEOPLE = Object.values(ACC.m).sort((a, b) => (a.o || 0) - (b.o || 0)).map(x => x.name);
+    Object.keys(FBY).forEach(k => { if (FBY[k] && !PEOPLE.includes(FBY[k])) FBY[k] = ''; });
+    const mine = ACC.m[uid];
+    if (uid && !mine) { ACCMSG = 'Ce compte n’est plus actif. Demande un nouvel accès à l’administrateur.'; window.noelAuth.signOut(); }
+    const name = mine ? mine.name : '';
+    if (name !== me) { me = name; VIEW = 'home'; CONFIRM = ''; FLIP = ''; DFLIP = {}; IEDIT = ''; ADDPANEL = ''; }
+    DBNOTE = '';
+    if (me) subscribe(); else unsubscribe();
+  } else { PEOPLE = BASE_PEOPLE.slice(); subscribe(); }
+  render();
+}
+function accError(e){
+  const c = String((e && (e.code || e.message)) || '').toLowerCase();
+  if (/wrong-password|invalid-credential|invalid-login/.test(c)) return 'Mot de passe incorrect.';
+  if (/user-not-found|user-disabled/.test(c)) return 'Ce compte n’est plus actif.';
+  if (/too-many/.test(c)) return 'Trop d’essais. Patiente quelques minutes avant de réessayer.';
+  if (/network/.test(c)) return 'Pas de connexion internet. Réessaie.';
+  if (/weak-password/.test(c)) return 'Choisis un mot de passe d’au moins 6 caractères.';
+  if (/operation-not-allowed|configuration-not-found|admin-restricted/.test(c)) return 'La connexion par mot de passe n’est pas encore activée dans Firebase.';
+  if (/permission/.test(c)) return 'Firebase refuse l’enregistrement : vérifie les règles de la base.';
+  return 'Opération impossible, réessaie.';
+}
+async function accRun(fn){
+  if (ACCBUSY) return;
+  ACCBUSY = true; ACCMSG = ''; render();
+  try { await fn(); } catch (e) { ACCMSG = accError(e); }
+  ACCBUSY = false; render();
+}
+const slugOf = n => norm(n).replace(/[^a-z]/g, '') || 'compte';
+function newPassword(){
+  const w = ['sapin','renne','houx','bougie','flocon','traineau','etoile','biscuit','guirlande','chalet','cannelle','marron','luge','bonnet','cadeau','lutin'];
+  const r = crypto.getRandomValues(new Uint32Array(2));
+  return w[r[0] % w.length] + '-' + String(1000 + r[1] % 9000);
+}
+function login(){
+  const pw = $('acc-login')?.value || '';
+  const u = Object.values(ACC.m).find(x => x.name === CONFIRM);
+  if (!u) return;
+  if (!pw) { ACCMSG = 'Écris ton mot de passe.'; render(); return; }
+  accRun(async () => { await window.noelAuth.signIn(u.login, pw); GUIDE = false; });
+}
+// Activation : tous les comptes sont créés d'abord, puis la liste est enregistrée en une seule fois
+function activateAccounts(){
+  const pw = $('acc-first')?.value || '';
+  if (pw.length < 6) { ACCMSG = 'Choisis un mot de passe d’au moins 6 caractères.'; render(); return; }
+  accRun(async () => {
+    const all = {}, codes = {};
+    let mine = null, o = 0;
+    for (const name of PEOPLE) {
+      const code = name === me ? pw : newPassword();
+      const a = await window.noelAuth.create(slugOf(name), code);
+      all[a.uid] = {name, login: a.login, o: o++, admin: name === me};
+      if (name === me) mine = a; else codes[name] = code;
+    }
+    await window.noelAuth.signIn(mine.login, pw);
+    await window.noelAuth.setAll(all);
+    PWS = codes; VIEW = 'accounts';
+  });
+}
+function addUser(){
+  const name = ($('acc-name')?.value || '').trim().replace(/\s+/g, ' ');
+  if (!/^\p{L}[\p{L} '’-]{1,19}$/u.test(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return; }
+  if (PEOPLE.some(p => norm(p) === norm(name))) { ACCMSG = name + ' a déjà un compte.'; render(); return; }
+  accRun(async () => {
+    const code = newPassword();
+    const a = await window.noelAuth.create(slugOf(name), code);
+    const o = Math.max(0, ...Object.values(ACC.m).map(x => x.o || 0)) + 1;
+    await window.noelAuth.patch({['members/' + a.uid]: {name, login: a.login, o, admin: false}});
+    PWS[name] = code;
+    if ($('acc-name')) $('acc-name').value = '';
+  });
+}
+// Nouveau mot de passe : un nouvel identifiant remplace l'ancien, qui ne donne plus accès à rien
+function resetUser(uid){
+  const u = ACC.m[uid];
+  if (!u) return;
+  accRun(async () => {
+    const code = newPassword();
+    const a = await window.noelAuth.create(slugOf(u.name), code);
+    const m = {['members/' + uid]: null, ['members/' + a.uid]: Object.assign(clone(u), {login: a.login})};
+    if (u.avatar) m['avatars/' + u.avatar] = a.uid;
+    await window.noelAuth.patch(m);
+    PWS[u.name] = code;
+  });
+}
+// Suppression : les propositions et les votes restent, les achats reviennent à l'administrateur
+function removeUser(uid){
+  const u = ACC.m[uid];
+  if (!u || uid === ACC.uid) return;
+  accRun(async () => {
+    for (const id of Object.keys(EXTRAS_DOCS)) if ((EXTRAS_DOCS[id].to || EXTRAS_DOCS[id].by) === u.name) await cols.extras.doc(id).set(Object.assign(clone(EXTRAS_DOCS[id]), {to: me}));
+    for (const [docs, col] of [[SLOTS_DOCS, cols.slots], [IDEAS_DOCS, cols.ideas]]) {
+      for (const id of Object.keys(docs)) {
+        const d = clone(docs[id]);
+        const hit = (d.ing || []).filter(r => (r.to || d.by) === u.name);
+        if (!hit.length) continue;
+        hit.forEach(r => { r.to = me; });
+        await col.doc(id).set(d);
+      }
+    }
+    const m = {['members/' + uid]: null};
+    if (u.avatar) m['avatars/' + u.avatar] = null;
+    await window.noelAuth.patch(m);
+    delete PWS[u.name];
+  });
+}
+function changePassword(){
+  const old = $('acc-old')?.value || '', pw = $('acc-new')?.value || '';
+  if (!old) { ACCMSG = 'Écris d’abord ton mot de passe actuel.'; render(); return; }
+  if (pw.length < 6) { ACCMSG = 'Choisis un mot de passe d’au moins 6 caractères.'; render(); return; }
+  accRun(async () => {
+    await window.noelAuth.changePassword(old, pw);
+    $('acc-old').value = ''; $('acc-new').value = '';
+    ACCMSG = 'Ton mot de passe est changé.';
+  });
+}
+// ---------- Avatars : un par compte, choisi à la première connexion, modifiable par l'administrateur ----------
+let AVSEL = '', AVFOR = '';
+const freeAvatars = () => { const taken = new Set(Object.values(ACC.m).map(x => x.avatar).filter(Boolean)); return AVATARS.filter(a => !taken.has(a)); };
+function avatarGrid(){
+  const free = freeAvatars();
+  if (!free.length) return '<p class="when">Plus aucun avatar libre.</p>';
+  return `<div class="avgrid">${free.map((a, i) => { const n = BASE_PEOPLE.includes(a) ? a : ''; return `<button type="button" class="avpick${AVSEL === a ? ' on' : ''}" data-act="avsel" data-k="${esc(a)}" aria-pressed="${AVSEL === a}" aria-label="Avatar ${esc(n || String(i + 1))}">${drawAvatar(a)}${n ? `<span>${esc(n)}</span>` : ''}</button>`; }).join('')}</div>`;
+}
+function viewAvatar(){
+  const ok = freeAvatars().includes(AVSEL);
+  return `${ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : ''}<div class="card"><h2>Bienvenue ${esc(me)}, choisis ton avatar</h2><p class="hint-h">Il restera lié à ton compte et personne d’autre ne pourra le prendre. Seul l’administrateur pourra le changer.</p>${avatarGrid()}<div class="actions"><button class="main" data-act="avok"${ok && !ACCBUSY ? '' : ' disabled'}>Choisir cet avatar</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+}
+function claimAvatar(){
+  const a = AVSEL;
+  if (!freeAvatars().includes(a)) return;
+  accRun(async () => {
+    try { await window.noelAuth.claim(a); AVSEL = ''; }
+    catch (e) { AVSEL = ''; if (/permission/i.test(String((e && (e.code || e.message)) || ''))) { ACCMSG = 'Cet avatar vient d’être pris, ou les règles de la base ne sont pas à jour. Choisis-en un autre.'; return; } throw e; }
+  });
+}
+// Fenêtre de l'administrateur : donner un autre avatar, ou laisser la personne choisir à nouveau
+function avatarModal(){
+  const u = ACC.m[AVFOR];
+  if (!u) return '';
+  const ok = freeAvatars().includes(AVSEL);
+  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="card modal" style="max-width:460px;max-height:86vh;overflow:auto"><h2 id="av-t">Avatar de ${esc(u.name)}</h2><p class="hint-h" style="margin:6px 0 0">Seuls les avatars encore libres sont proposés.</p>${avatarGrid()}<div class="actions" style="justify-content:center"><button class="ghost" data-act="avclose">Annuler</button><button class="main" data-act="avset"${ok ? '' : ' disabled'}>Enregistrer</button></div>${u.avatar && AVFOR !== ACC.uid ? `<p style="margin:14px 0 0"><button class="link" data-act="avfree">Laisser ${esc(u.name)} choisir à nouveau</button></p>` : ''}</div></div>`;
+}
+function setAvatar(uid, a){
+  const u = ACC.m[uid];
+  AVFOR = ''; AVSEL = '';
+  if (!u) return;
+  const m = {['members/' + uid + '/avatar']: a};
+  if (u.avatar) m['avatars/' + u.avatar] = null;
+  if (a) m['avatars/' + a] = uid;
+  accRun(() => window.noelAuth.patch(m));
+}
+async function copyCodes(){
+  const txt = Object.entries(PWS).map(([n, c]) => n + ' : ' + c).join('\n');
+  try { await navigator.clipboard.writeText(txt); ACCMSG = 'Mots de passe copiés.'; } catch (e) { ACCMSG = 'Copie impossible ici : note-les à la main.'; }
+  render();
+}
+function viewAccounts(){
+  const dis = ACCBUSY ? ' disabled' : '';
+  const msg = ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : '';
+  if (!ACC.on) {
+    if (!isAdmin()) return '<p class="when">Les comptes ne sont pas activés.</p>';
+    return `${msg}<div class="card"><h2>Activer les mots de passe</h2><p class="hint-h">Chaque personne aura son mot de passe pour se connecter. Tu seras l’administrateur : tu pourras ajouter ou supprimer des utilisateurs. Les plats, votes et listes ne changent pas.</p>
+      <label class="lbl" for="acc-first">Choisis ton mot de passe (6 caractères minimum)</label><input type="password" id="acc-first" class="wide accfield" autocomplete="new-password">
+      <p class="when">Les mots de passe des autres s’afficheront ensuite, pour que tu les leur donnes. Tout le monde devra se reconnecter.</p>
+      <div class="actions"><button class="main" data-act="accon"${dis}>${ACCBUSY ? 'Création des comptes…' : 'Activer les comptes'}</button></div></div>`;
+  }
+  const codes = Object.keys(PWS).length ? `<div class="card" style="border:1.5px solid var(--gold);background:#fff4d9"><h2>Mots de passe à transmettre</h2><p class="hint-h">Copie-les maintenant : ils ne seront plus affichés une fois la page fermée.</p>${Object.entries(PWS).map(([n, c]) => `<div class="pwrow"><span>${esc(n)}</span><b>${esc(c)}</b></div>`).join('')}<div class="actions"><button class="main" data-act="acccopy">Tout copier</button></div></div>` : '';
+  const users = isAdmin() ? `<div class="card"><h2>Utilisateurs</h2>${Object.keys(ACC.m).sort((a, b) => (ACC.m[a].o || 0) - (ACC.m[b].o || 0)).map(uid => { const u = ACC.m[uid]; return `<div class="accrow">${avatarHTML(u.name)}<div><b>${esc(u.name)}</b>${u.admin ? '<div class="when">Administrateur</div>' : ''}</div><span class="iacts"><button class="iicon" data-act="avedit" data-id="${esc(uid)}" title="Changer l’avatar" aria-label="Changer l’avatar de ${esc(u.name)}"${dis}>${ICO.pen}</button>${uid === ACC.uid ? '' : `<button class="iicon" data-act="accreset" data-id="${esc(uid)}" title="Nouveau mot de passe" aria-label="Nouveau mot de passe pour ${esc(u.name)}"${dis}>${ICO.lock}</button><button class="iicon iicon-del" data-act="accdel" data-id="${esc(uid)}" title="Supprimer" aria-label="Supprimer ${esc(u.name)}"${dis}>${ICO.trash}</button>`}</span></div>`; }).join('')}
+      <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
+      <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
+  return `${msg}${codes}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+}
+function passwordModal(){
+  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pw-t"><div class="card modal"><h2 id="pw-t">Bonjour ${esc(CONFIRM)}</h2><label class="lbl" for="acc-login" style="margin-top:10px">Ton mot de passe</label><input type="password" id="acc-login" class="wide" autocomplete="current-password">${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}<div class="actions" style="justify-content:center"><button class="ghost" data-act="cfn">Retour</button><button class="main" data-act="cfy"${ACCBUSY ? ' disabled' : ''}>Se connecter</button></div><p class="when" style="margin:12px 0 0">Mot de passe oublié ? Demande-en un nouveau à l’administrateur.</p></div></div>`;
 }
 let LASTSIG = '';
 let PICK = {};
@@ -998,11 +1245,27 @@ async function initDB(){
   }
   DBX = db;
   cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes')};
-  const sub = (name, setter, label) => cols[name].onSnapshot(snap => {
+  if (window.noelAuth) window.noelAuth.watch(onAccounts); else subscribe();
+}
+let UNSUB = null;
+function unsubscribe(){
+  if (UNSUB) UNSUB.forEach(f => { if (typeof f === 'function') f(); });
+  UNSUB = null; LOADED = false;
+  SLOTS_DOCS = {}; EXTRAS_DOCS = {}; IDEAS_DOCS = {}; VOTES_DOCS = {};
+}
+function subscribe(){
+  if (UNSUB) return;
+  const list = UNSUB = [];
+  const sub = (name, setter, label, tries = 0) => list.push(cols[name].onSnapshot(snap => {
+    if (UNSUB !== list) return;
     const o = {};
     snap.docs.forEach(d => { if (d.exists) o[d.id] = clone(d.data()); });
     setter(o); LOADED = true; DBNOTE = ''; refresh();
-  }, err => { DBNOTE = 'Connexion interrompue (' + label + ', ' + (err?.code || 'erreur') + ').'; render(); });
+  }, err => {
+    if (UNSUB !== list) return;
+    // Juste après la connexion, l'accès peut mettre un instant à s'ouvrir
+    if (ACC.on && tries < 4) { setTimeout(() => { if (UNSUB === list) sub(name, setter, label, tries + 1); }, 400 * (tries + 1)); return; }
+    DBNOTE = 'Connexion interrompue (' + label + ', ' + (err?.code || 'erreur') + ').'; render(); }));
   sub('slots', o => SLOTS_DOCS = o, 'planning');
   sub('extras', o => EXTRAS_DOCS = o, 'listes');
   sub('ideas', o => IDEAS_DOCS = o, 'idées');
@@ -1018,7 +1281,7 @@ async function saveSlot(){
   const id = 's' + W.slot + '-' + W.type + (W.type === 'plat' ? '' : '-' + W.ideaId);
   // Les courses d'un plat reviennent par défaut à la personne qui l'a proposé
   const owner = (W.ideaId && IDEAS_DOCS[W.ideaId]) ? IDEAS_DOCS[W.ideaId].by : me;
-  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: r.to || owner}));
+  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: r.to || payer(owner)}));
   try {
     // Le plat garde une seule liste : si elle existe déjà sur un autre créneau, on la reprend
     const sib = W.ideaId ? Object.values(SLOTS_DOCS).find(x => x.ideaId === W.ideaId && (x.ing || []).length) : null;
@@ -1132,7 +1395,7 @@ async function saveCompose(ideaId){
   const acc = i.t === 'plat' ? ($('ied-acc-' + ideaId)?.value || '').trim() : '';
   // L'acheteur choisi dans « Qui achète quoi » est conservé ; par défaut, c'est la personne qui propose le plat
   const buyers = Object.fromEntries(composition(ideaId).map(r => [keyOf(r), r.to]));
-  const ing = ingDraft(ideaId).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: buyers[keyOf(r)] || r.to || i.by}));
+  const ing = ingDraft(ideaId).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: buyers[keyOf(r)] || r.to || payer(i.by)}));
   try {
     await cols.ideas.doc(ideaId).set(Object.assign(clone(i), {name, acc, ing}));
     // Même nom et mêmes ingrédients sur tous les créneaux où ce plat est placé
@@ -1345,7 +1608,7 @@ function splitHTMLOld(){
 // ---------- Vues ----------
 function render(){
   $('who').innerHTML = me
-    ? `<span>Connecté·e : <b>${esc(me)}</b></span> <button class="link" data-act="chg-who">changer</button>`
+    ? `<span>Connecté·e : <b>${esc(me)}</b></span> ${ACC.on ? '<button class="link" data-act="nav" data-to="accounts">compte</button>' : '<button class="link" data-act="chg-who">changer</button>'}`
     : '';
   $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
     const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place'].includes(VIEW) : VIEW === k;
@@ -1353,7 +1616,7 @@ function render(){
     return `<button class="nav-b${on ? ' on' : ''}${k === 'list' ? ' hot' : ''}" data-act="nav" data-to="${k === 'ideas' && repasDone() ? 'planning' : k}"><span class="ico" aria-hidden="true">${ico}</span><span>${esc(l)}</span>${badge}</button>`;
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
-  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
+  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', ''], accounts: ['Comptes', '']};
   const [pt, ps] = PAGE[VIEW] || PAGE.home;
   document.body.classList.toggle('inner', VIEW !== 'home' || !me);
   document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
@@ -1361,9 +1624,18 @@ function render(){
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
-  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '');
+  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (AVFOR && isAdmin() ? avatarModal() : '');
+  if (ACC.wait) { $('who').innerHTML = ''; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="when">Chargement…</p>'; return; }
+  if (!me && ACC.on) {
+    const pw = $('acc-login')?.value || '', had = !!$('acc-login');
+    $('view').innerHTML = (ACCMSG && !CONFIRM ? `<div class="banner">${esc(ACCMSG)}</div>` : '') + viewWho() + helpBand();
+    const el = $('acc-login');
+    if (el) { if (had) el.value = pw; el.focus(); }
+    return;
+  }
+  if (ACC.on && !(ACC.m[ACC.uid] && ACC.m[ACC.uid].avatar)) { $('nav').innerHTML = ''; $('ptitle').textContent = 'Noël 2026'; $('view').innerHTML = viewAvatar(); return; }
   if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
-  const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
+  const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList, accounts: viewAccounts}[VIEW] || viewHome;
   const keep = snapshotUI();
   if (ADDPANEL && ADDPANEL !== VIEW) ADDPANEL = '';
   $('view').innerHTML = f() + helpBand() + fabAddHTML() + addPanelHTML();
@@ -1401,7 +1673,7 @@ function restoreUI(s){
 document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.key; if (k) OPEN_D[k] = e.target.open; }, true);
 function guideCtx(){
   const G = {
-    home: ['Comment ça marche ?', 'Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour 7 personnes.', [
+    home: ['Comment ça marche ?', 'Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour ' + PEOPLE.length + ' personnes.', [
       `<b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).`,
       `<b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.`,
       `<b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.`,
@@ -1479,8 +1751,8 @@ function lockedCard(){
   return `<div class="card"><h2>Le planning ouvrira après les votes</h2><p class="hint-h">Il faut d'abord proposer des plats, puis voter. Le planning s'ouvrira dès qu'il y aura au moins un vote.</p><div class="actions"><button class="main" data-act="nav" data-to="${hasIdeas ? 'votes' : 'ideas'}">${hasIdeas ? 'Aller voter' : 'Proposer un plat'}</button></div></div>`;
 }
 function viewWho(){
-  return `<div class="card"><h2>Qui es-tu ?</h2><p class="hint-h">Choisis ton prénom : il sert à savoir qui propose, vote, place et achète quoi.</p>
-    <div class="people-pick">${PEOPLE.map(p => flipCard(p)).join('')}${DECOR.map(p => decorCard(p)).join('')}</div><div class="actions" style="justify-content:center"><button class="ghost" data-act="guide">Comment ça marche ?</button></div>${CONFIRM ? confirmModal() : ''}</div>`;
+  return `<div class="card"><h2>Qui es-tu ?</h2><p class="hint-h">${ACC.on ? 'Touche ton prénom deux fois, puis entre ton mot de passe.' : 'Choisis ton prénom : il sert à savoir qui propose, vote, place et achète quoi.'}</p>
+    <div class="people-pick">${PEOPLE.map(p => flipCard(p)).join('')}${decorOn().map(p => decorCard(p)).join('')}</div><div class="actions" style="justify-content:center"><button class="ghost" data-act="guide">Comment ça marche ?</button></div>${CONFIRM ? (ACC.on ? passwordModal() : confirmModal()) : ''}</div>`;
 }
 
 // Parcours en étapes : chacune s'ouvre quand la précédente est terminée
@@ -1491,7 +1763,7 @@ function groupStats(){
   const ideas = Object.keys(IDEAS_DOCS);
   const mine = ideas.filter(id => IDEAS_DOCS[id].by === me).length;
   const votes = Object.keys(VOTES_DOCS).length;
-  const missing = Math.max(0, ideas.length * PEOPLE.length - votes);
+  const missing = Math.max(0, ideas.length * PEOPLE.length - Object.values(VOTES_DOCS).filter(v => PEOPLE.includes(v.by)).length);
   const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
   return {all, mine, ideas: ideas.length, votes, missing, myVotes};
 }
@@ -1515,6 +1787,7 @@ function viewHome(){
       ${tile('drinks', ICO.wine, 'Boissons', drinksN, `article(s) que j'achète`)}
       ${tile('logi', ICO.maison, 'Maison', logiN, `article(s) que j'achète`)}
     </div>
+    ${isAdmin() ? `<div style="text-align:center"><button class="link" data-act="nav" data-to="accounts">${ACC.on ? 'Gérer les comptes' : 'Mettre des mots de passe'}</button></div>` : ''}
     <details class="card" data-key="home-mine"><summary>Mes repas placés</summary>${mySlots.length ? `<ul class="plain">${mySlots.map(id => `<li>${esc(slotLabel(id))} : <b>${esc(SLOTS_DOCS[id].name)}</b></li>`).join('')}</ul>` : `<p class="when">Aucun repas placé par toi pour l'instant.</p>`}</details>
     <details class="card" data-key="home-group"><summary>Le groupe en un coup d'œil</summary>${(() => { const s = groupStats(); const gt = (big, title, sub) => `<div class="tile" style="cursor:default"><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></div>`; return `<div class="tiles group">${gt(s.all, 'Articles à acheter', `dont ${remainingCount()} pour moi`)}${gt(s.ideas, 'Repas proposés', `dont ${s.mine} par moi`)}${gt(s.votes, 'Votes', `${s.missing} manquant(s) · ${s.myVotes} par moi`)}</div>`; })()}</details>`;
 }
@@ -1934,7 +2207,7 @@ function viewListMine(){
       ${total ? byRayon(items, rowFn) + exHTML : '<p class="when">Rien à acheter pour l\'instant. Répartis d\'abord les plats et les articles.</p>'}
     </div>
     <h2 style="margin-top:22px">Les listes des autres</h2>
-    <div class="two">${others}${DECOR.map(p => `<div class="card" aria-disabled="true"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span></h3><p class="when">${DECOR_LIST[p]}</p></div>`).join('')}</div>`;
+    <div class="two">${others}${decorOn().map(p => `<div class="card" aria-disabled="true"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span></h3><p class="when">${DECOR_LIST[p]}</p></div>`).join('')}</div>`;
 }
 
 // ---------- Événements ----------
@@ -1943,7 +2216,7 @@ document.addEventListener('click', e => {
   if (!b) return;
   const d = b.dataset, act = d.act;
   if (act === 'who') {
-    if (FLIP === d.name) { CONFIRM = d.name; render(); }
+    if (FLIP === d.name) { ACCMSG = ''; CONFIRM = d.name; render(); }
     else {
       FLIP = d.name;
       DFLIP = {};
@@ -1959,10 +2232,24 @@ document.addEventListener('click', e => {
     if (!was) { DFLIP[d.name] = true; b.querySelector('.fcin').classList.add('on'); }
     return;
   }
+  if (act === 'cfy' && ACC.on) { login(); return; }
+  if (act === 'accon') { activateAccounts(); return; }
+  if (act === 'accadd') { addUser(); return; }
+  if (act === 'accpw') { changePassword(); return; }
+  if (act === 'acccopy') { copyCodes(); return; }
+  if (act === 'avsel') { AVSEL = d.k; const y = document.querySelector('.modal')?.scrollTop || 0; render(); const mo = document.querySelector('.modal'); if (mo) mo.scrollTop = y; return; }
+  if (act === 'avok') { claimAvatar(); return; }
+  if (act === 'avedit') { AVFOR = d.id; AVSEL = ''; render(); return; }
+  if (act === 'avclose') { AVFOR = ''; AVSEL = ''; render(); return; }
+  if (act === 'avset') { if (freeAvatars().includes(AVSEL)) setAvatar(AVFOR, AVSEL); return; }
+  if (act === 'avfree') { setAvatar(AVFOR, null); return; }
+  if (act === 'accout') { AVSEL = ''; PWS = {}; ACCMSG = ''; window.noelAuth.signOut(); return; }
+  if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => resetUser(d.id)); return; }
+  if (act === 'accdel') { const u = ACC.m[d.id]; if (u) askDelete(`Supprimer le compte de ${u.name} ?`, 'Cette personne ne pourra plus se connecter. Ses plats et ses votes restent, ses achats te seront confiés et son avatar redevient libre.', () => removeUser(d.id)); return; }
   if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; DFLIP = {}; setMe(n); GUIDE = false; VIEW = 'home'; render(); return; }
-  if (act === 'cfn') { CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
+  if (act === 'cfn') { ACCMSG = ''; CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
-  if (act === 'nav') { VIEW = d.to; render(); return; }
+  if (act === 'nav') { ACCMSG = ''; VIEW = d.to; render(); return; }
   if (act === 'tilego') {
     const fk = {ideas: 'ideas', drinks: 'boisson', logi: 'logi'}[d.to];
     if (fk) FBY[fk] = me;
@@ -2063,6 +2350,8 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id || '';
   if (id === 'iname') addIdea();
+  else if (id === 'acc-login') login();
+  else if (id === 'acc-name') addUser();
   else if (/^(boisson|logi)-(other|q)$/.test(id)) addExtra(id.split('-')[0]);
 });
 
