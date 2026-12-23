@@ -381,6 +381,17 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .hello .who-h>.iicon{flex:none;margin-left:auto;width:40px;height:40px}
 .hello .who-h>.iicon svg{width:19px;height:19px}
 .vote-row>.card.hello{display:flex;flex-direction:column;justify-content:center}
+/* Acheteur : avatar et prénom, la liste native est posée dessus en transparence */
+.buyer{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:3px 10px 3px 4px;border:1px solid #e2d5bf;border-radius:999px;background:#fffefb;font-size:.9rem;font-weight:600}
+.buyer .av{flex:none;width:36px;height:36px}
+.buyer .bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buyer .ic{flex:none;width:14px;height:14px;color:var(--accent)}
+.buyer select{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;font-size:16px;cursor:pointer}
+.buyer:hover{border-color:var(--green)}
+.buyer:focus-within{outline:3px solid rgba(181,35,44,.25);outline-offset:2px}
+.mrow:has(> .buyer){display:grid;grid-template-columns:minmax(0,1fr) 158px;align-items:center;gap:8px;margin:0;padding:8px 0;border-radius:0;cursor:default}
+.mrow:has(> .buyer):hover{background:none}
+.mrow:has(> .buyer):has(> .iicon){grid-template-columns:minmax(0,1fr) 158px 32px}
 /* Recadrage de la photo */
 .crop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,24,20,.82);overflow:auto;overscroll-behavior:contain}
 .crop .card{width:100%;max-width:400px;margin:auto;text-align:center}
@@ -393,6 +404,13 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .croprow input{flex:1;min-width:0;height:32px;padding:0;accent-color:var(--green)}
 .avrecrop{grid-column:1/-1;justify-self:center}
 .myav{flex-wrap:wrap}
+/* Crayon en transparence, posé sur la photo du profil : toute la photo se touche */
+.phedit{position:relative;flex:none;width:96px;height:96px;padding:0;border:0;border-radius:50%;overflow:hidden;background:none}
+.myav .phedit .av{display:block;width:100%;height:100%}
+.phpen{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(30,24,20,.5);color:#fff}
+.phpen svg{width:18px;height:18px}
+.phedit:hover .phpen{background:rgba(30,24,20,.68)}
+.phedit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* Comptes */
 .vishide{position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
 .myav{display:flex;align-items:center;gap:14px;margin-top:10px}
@@ -874,6 +892,10 @@ function dogHTML(p){
 const DOG_NAMES = ['Scoop','Joker'];
 // Avatar d'une personne : avec les comptes, celui qu'elle a choisi (son initiale en attendant)
 function avatarHTML(p){ return faceOf(p).replace('<span class="av', `<span data-p="${esc(p)}" class="av`); }
+// Acheteur d'un article : toucher l'avatar ouvre la liste des prénoms
+function buyerHTML(attrs, cur, item){
+  return `<span class="buyer">${avatarHTML(cur)}<span class="bn">${esc(cur)}</span>${ICO.pen}<select ${attrs} aria-label="Qui achète ${esc(item)}">${PEOPLE.includes(cur) ? '' : `<option selected disabled>${esc(cur)}</option>`}${PEOPLE.map(p => `<option${cur === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></span>`;
+}
 function faceOf(p){
   if (!ACC.on || (DECOR.includes(p) && !PEOPLE.includes(p))) return drawAvatar(p);
   const u = Object.values(ACC.m).find(x => x.name === p);
@@ -1463,7 +1485,7 @@ function viewAccounts(){
       <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
       <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
   const self = ACC.m[ACC.uid] || {};
-  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button>${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button class="ghost" data-act="mycrop"${dis}>Recadrer ma photo</button>` : ''}</div>
+  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button type="button" class="phedit" data-act="mycrop" title="Recadrer ma photo" aria-label="Recadrer ma photo"${dis}>${avatarHTML(me)}<span class="phpen">${ICO.pen}</span></button>` : avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
     <label class="lbl" for="acc-me" style="margin-top:14px">Mon prénom</label><input type="text" id="acc-me" class="wide accfield" maxlength="20" value="${esc(me)}" autocomplete="off">
     <label class="lbl" for="acc-nick">Nom de mon avatar (facultatif)</label><input type="text" id="acc-nick" class="wide accfield" maxlength="20" value="${esc(self.nick || '')}" placeholder="Ex. Super Tata" autocomplete="off">
     <div class="actions" style="margin-top:4px"><button class="main" data-act="accme"${dis}>Enregistrer</button></div></div>`;
@@ -1847,7 +1869,7 @@ function splitHTML(){
     const proposer = idea ? idea.by : d.by;
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim() && (!FBY.split || (x.r.to || proposer) === FBY.split));
     if (!ing.length) return '';
-    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || proposer) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('')}</details>`;
+    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || proposer || '?', r.n)}</div>`).join('')}</details>`;
   }).join('');
   return blocks;
 }
@@ -1855,7 +1877,7 @@ function splitHTML(){
 function breakSplitHTML(){
   const xs = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.split || (x.to || x.by) === FBY.split));
   if (!xs.length) return '<p class="when">Aucun petit-déjeuner pour l’instant.</p>';
-  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
 }
 function splitHTMLOld(){
   const ids = Object.keys(SLOTS_DOCS).sort();
@@ -1864,7 +1886,7 @@ function splitHTMLOld(){
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
     if (!ing.length) return '';
     return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)}</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
-      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span><select data-bslot="${esc(id)}" data-bidx="${j}">${PEOPLE.map(p => `<option${(r.to || d.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('');
+      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || d.by || '?', r.n)}</div>`).join('');
   }).join('');
   return blocks ? `<details class="card" data-key="split"><summary><b>Répartir les ingrédients des plats</b> <span class="when">choisis qui achète chaque ingrédient</span></summary><p class="hint-h" style="margin-top:8px">Par défaut, c'est la personne qui a placé le plat qui achète. Tu peux confier un ingrédient à quelqu'un d'autre.</p>${blocks}</details>` : '';
 }
@@ -1959,7 +1981,7 @@ function guideCtx(){
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
       `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
-      `<b>Qui achète quoi</b> : pour chaque plat, choisis qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]]
+      `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]]
   };
   const k = ['ideas','votes','planning','place'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
   const [t, intro, items] = G[k];
@@ -2098,7 +2120,7 @@ function viewHomeOld(){
 function ideaForm(){ return `<details class="card" data-key="add-idea"><summary>${ADDLBL[ITYP].replace('+ ', '')}</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">+ Proposer</button></div></details>`; }
 function viewIdeas(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
-  if (ITYP === 'petitdej') return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${breakHTML()}`;
+  if (ITYP === 'petitdej') return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${fbar('ideas')}${breakHTML()}`;
   const groups = [ITYP].map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
@@ -2154,8 +2176,9 @@ function breakForm(){
   return `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
 }
 function breakHTML(){
-  const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
-  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
+  // Même filtre « Personne » que les plats ; ici il porte sur la personne affichée, celle qui achète
+  const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.ideas || (x.to || x.by) === FBY.ideas));
+  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : `<p class="when">${FBY.ideas ? 'Aucun article pour ' + esc(FBY.ideas) + '.' : 'Rien pour l’instant.'}</p>`;
   return `<div class="card"><h3>Petit-déjeuner · ${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
@@ -2299,7 +2322,7 @@ function drinkForm(kind, hint){
 function buyersHTML(kind){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY.split || (x.to || x.by) === FBY.split));
   if (!items.length) return '';
-  return `<div class="card"><h3>${kind === 'logi' ? 'Maison' : 'Boissons'} · ${items.length} article(s)</h3>` + items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  return `<div class="card"><h3>${kind === 'logi' ? 'Maison' : 'Boissons'} · ${items.length} article(s)</h3>` + items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
 }
 function viewDrinks(kind){
   const section = (kind, title, hint) => {
