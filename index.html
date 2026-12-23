@@ -97,9 +97,6 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .plan-mode .iicon.on{background:var(--ok, #2f6b3a);color:#fff;border-color:transparent}
 .irow.noq{grid-template-columns:minmax(0,1fr) auto 34px}
 .srow.noq{grid-template-columns:24px minmax(0,1fr) auto}
-.ing-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.ing-sum{margin:6px 0 0;line-height:1.5}
-.ingcard{padding:14px 16px}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
 .irow input{padding:6px 8px;font-size:.9rem}
 .irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
@@ -363,14 +360,10 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button{width:100%;min-width:0;padding:5px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
-/* Bandeau Composer : alterne entre blanc et vert, texte toujours lisible */
-.compbig{padding:10px 14px;gap:10px;background:#fffefb;background-image:none;color:#1d5b3a;animation:softTone 5s ease-in-out infinite}
-.compbig.on{animation:none;background:var(--accent);color:#fff}
-.compbig span{color:inherit}
-.compbig b{color:inherit;opacity:.85}
-.compbig svg,.compbig .ic{width:24px;height:24px;stroke:currentColor;flex:none}
-@keyframes softTone{0%,100%{background-color:#fffefb}50%{background-color:#d9eddf}}
-@media (prefers-reduced-motion:reduce){.compbig{animation:none}}
+/* Bouton Composer sur chaque plat proposé */
+.compbtn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--green);background:#fffefb;color:var(--green);font-size:.82rem;font-weight:600;white-space:nowrap}
+.compbtn:hover{background:var(--green);color:#fff}
+.compbtn .ic{width:15px;height:15px}
 #who b{color:var(--green);font-weight:600}
 #who button.link{font-size:.7rem}
 main{padding-top:44px}
@@ -944,14 +937,13 @@ let LASTSIG = '';
 let PICK = {};
 let VCAT = 'entree'; // catégorie affichée dans l'onglet Voter
 let PDAY = 0; // jour affiché dans l'onglet Planifier (0 = jeudi)
-let CCAT = 'entree'; // catégorie affichée dans l'onglet Composer
 // Onglets segmentés (même style que Voter et Planifier)
 function segTabs(cur, act, items){ return `<div class="subtabs" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))" role="tablist">${items.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" role="tab" aria-selected="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join('')}</div>`; }
 const CATLBL = {entree:'Entrées', plat:'Plats', dessert:'Desserts', petitdej:'Petit-déjeuners', boisson:'Boissons', logi:'Maison'};
 // Onglet à icône : l'icône seule, le nom reste en infobulle et pour les lecteurs d'écran
 const catIco = k => `<span class="catico" title="${CATLBL[k]}" aria-label="${CATLBL[k]}" role="img">${ICO[k]}</span>`;
 const CATTABS = () => COURSES.map(k => [k, catIco(k)]);
-// Onglets de Composer : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
+// Onglets des idées : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
 const COMPTABS = () => [['petitdej', catIco('petitdej')], ...CATTABS()];
 const SPLITTABS = () => [...COMPTABS(), ['boisson', catIco('boisson')], ['logi', catIco('logi')]];
 let doneCache = null;
@@ -997,7 +989,7 @@ async function saveSlot(){
   const id = 's' + W.slot + '-' + W.type + (W.type === 'plat' ? '' : '-' + W.ideaId);
   // Les courses d'un plat reviennent par défaut à la personne qui l'a proposé
   const owner = (W.ideaId && IDEAS_DOCS[W.ideaId]) ? IDEAS_DOCS[W.ideaId].by : me;
-  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: owner}));
+  const rows = W.ing.filter(r => (r.n || '').trim()).map(r => ({q: r.q || '', u: r.u || '', n: r.n.trim(), to: r.to || owner}));
   try {
     // Le plat garde une seule liste : si elle existe déjà sur un autre créneau, on la reprend
     const sib = W.ideaId ? Object.values(SLOTS_DOCS).find(x => x.ideaId === W.ideaId && (x.ing || []).length) : null;
@@ -1013,7 +1005,11 @@ async function unslot(id){
   const d = SLOTS_DOCS[id];
   const idea = d && d.ideaId && IDEAS_DOCS[d.ideaId];
   if (!d || !writeOk()) return;
-  try { await cols.slots.doc(id).delete(); } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
+  try {
+    // La composition reste attachée au plat, même retiré du planning
+    if (idea && (d.ing || []).length) await cols.ideas.doc(d.ideaId).set(Object.assign(clone(idea), {ing: clone(d.ing)}));
+    await cols.slots.doc(id).delete();
+  } catch (e) { DBNOTE = 'Suppression impossible, réessaie.'; render(); }
 }
 // Ouvre l'assistant de placement d'une idée sur un créneau
 function placeIdea(ideaId, slotId){
@@ -1024,7 +1020,7 @@ function placeIdea(ideaId, slotId){
   W.slot = +m[1]; W.type = i.t; W.name = i.name; W.ideaId = ideaId;
   // Recette liée à l'idée, ou recette de la base de même nom : ses ingrédients sont pré-remplis
   const rec = (i.recipeId && BY[i.recipeId]) ? BY[i.recipeId] : DB.find(r => norm(r.n) === norm(i.name));
-  W.free = true; W.ing = [];
+  W.free = true; W.ing = composition(ideaId);
   saveSlot();
 }
 
@@ -1059,38 +1055,61 @@ let ADDPANEL = '';
 function addPanelHTML(){
   if (!ADDPANEL) return '';
   let f = '';
-  if (ADDPANEL === 'ideas' || ADDPANEL === 'votes') f = ideaForm();
+  if (ADDPANEL === 'ideas' && ITYP === 'petitdej') f = breakForm();
+  else if (ADDPANEL === 'ideas' || ADDPANEL === 'votes') f = ideaForm();
   else if (ADDPANEL === 'drinks') f = drinkForm('boisson', 'Vins, champagne, alcools, softs, eau… Choisis qui achète chaque article.');
   else if (ADDPANEL === 'logi') f = drinkForm('logi', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…');
   return `<div class="addpanel-bg"><div class="addpanel">${f.replace('<details class="card"', '<details class="card" open')}<div style="text-align:right;margin-top:8px"><button class="ghost" data-act="addclose">Fermer</button></div></div></div>`;
 }
 function fabAddHTML(){
+  if (VIEW === 'ideas' && IEDIT && IDEAS_DOCS[IEDIT]?.t === ITYP) return '';
   const ico = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   if (VIEW === 'planning') {
     const lbl = PLANEDIT ? 'Terminer la modification' : 'Modifier la planification';
     const g = PLANEDIT ? ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ico('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
     return `<button type="button" class="fab-add fab-icon${PLANEDIT ? ' on' : ''}" data-act="pedit" aria-pressed="${PLANEDIT}" title="${lbl}" aria-label="${lbl}">${g}</button>`;
   }
-  const cfgs = {ideas: 'Proposer', votes: ADDLBL[VCAT], drinks: 'Ajouter', logi: 'Ajouter'};
+  const cfgs = {ideas: ITYP === 'petitdej' ? 'Ajouter au petit-déjeuner' : 'Proposer', votes: ADDLBL[VCAT], drinks: 'Ajouter', logi: 'Ajouter'};
   if (!cfgs[VIEW]) return '';
   const lbl = cfgs[VIEW];
   return `<button type="button" class="fab-add fab-icon" data-act="addopen" data-k="${VIEW}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${ico('<path d="M12 5v14M5 12h14"/>')}</button>`;
 }
-function ideaEditRow(i){
-  return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="ied-name" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" style="margin-top:6px">` : ''}<div class="actions" style="margin-top:8px"><button class="main" data-act="iesave" data-id="${esc(i.id)}">Enregistrer</button><button class="ghost" data-act="iecancel">Annuler</button></div></div>`;
+// Composition d'un plat : celle du planning si le plat est placé, sinon celle notée sur la proposition
+const slotsOf = ideaId => Object.keys(SLOTS_DOCS).filter(s => SLOTS_DOCS[s].ideaId === ideaId).sort();
+function composition(ideaId){
+  const s = slotsOf(ideaId).find(x => (SLOTS_DOCS[x].ing || []).length);
+  return clone((s ? SLOTS_DOCS[s].ing : (IDEAS_DOCS[ideaId] || {}).ing) || []);
 }
-async function ideaSave(ideaId){
+function ingCount(ideaId){
+  const n = composition(ideaId).filter(r => (r.n || '').trim()).length;
+  return n ? ` · ${n} ingrédient${n > 1 ? 's' : ''}` : '';
+}
+function composeCard(i){
+  const id = i.id;
+  const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${esc(id)}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient" aria-label="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
+  const placed = slotsOf(id).length;
+  return `<div class="card" style="margin:8px 0;padding:12px"><label class="lbl" for="ied-name-${esc(id)}">Nom du plat</label><input type="text" id="ied-name-${esc(id)}" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc-${esc(id)}" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" aria-label="Accompagnement" style="margin-top:6px">` : ''}
+    <p class="lbl" style="margin:14px 0 6px">Ingrédients</p>${lines || `<p class="when" style="margin:0 0 6px">Aucun ingrédient pour l’instant.</p>`}<button class="ghost" style="margin-top:6px" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button>
+    ${webBlock(id, i)}
+    <p class="when" style="margin:12px 0 0">${placed ? 'Les ingrédients apparaissent dans la Liste.' : 'Les ingrédients apparaîtront dans la Liste dès que ce plat sera placé au planning.'}</p>
+    <div class="actions" style="margin-top:8px"><button class="main" data-act="iesave" data-id="${esc(id)}">Enregistrer</button><button class="ghost" data-act="iecancel">Annuler</button></div></div>`;
+}
+function closeCompose(){ delete ING[IEDIT]; delete SUGG[IEDIT]; IEDIT = ''; }
+async function saveCompose(ideaId){
   const i = IDEAS_DOCS[ideaId];
   if (!i || !writeOk()) return;
-  const name = ($('ied-name')?.value || '').trim();
+  const name = ($('ied-name-' + ideaId)?.value || '').trim();
   if (!name) { DBNOTE = 'Le nom du plat ne peut pas être vide.'; render(); return; }
-  const acc = i.t === 'plat' ? ($('ied-acc')?.value || '').trim() : '';
+  const acc = i.t === 'plat' ? ($('ied-acc-' + ideaId)?.value || '').trim() : '';
+  // L'acheteur choisi dans « Qui achète quoi » est conservé ; par défaut, c'est la personne qui propose le plat
+  const buyers = Object.fromEntries(composition(ideaId).map(r => [keyOf(r), r.to]));
+  const ing = ingDraft(ideaId).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: buyers[keyOf(r)] || r.to || i.by}));
   try {
-    await cols.ideas.doc(ideaId).set(Object.assign(clone(i), {name, acc}));
-    // Le nom reste le même dans les créneaux où ce plat est déjà placé
-    for (const s of Object.keys(SLOTS_DOCS)) if (SLOTS_DOCS[s].ideaId === ideaId) await cols.slots.doc(s).set(Object.assign(clone(SLOTS_DOCS[s]), {name}));
-    IEDIT = ''; DBNOTE = ''; render();
-  } catch (e) { DBNOTE = 'Modification impossible, réessaie.'; render(); }
+    await cols.ideas.doc(ideaId).set(Object.assign(clone(i), {name, acc, ing}));
+    // Même nom et mêmes ingrédients sur tous les créneaux où ce plat est placé
+    for (const s of slotsOf(ideaId)) await cols.slots.doc(s).set(Object.assign(clone(SLOTS_DOCS[s]), {name, ing: clone(ing)}));
+    closeCompose(); DBNOTE = ''; render();
+  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 async function delIdea(ideaId){
   const i = IDEAS_DOCS[ideaId];
@@ -1300,22 +1319,22 @@ function render(){
     ? `<span>Connecté·e : <b>${esc(me)}</b></span> <button class="link" data-act="chg-who">changer</button>`
     : '';
   $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
-    const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place', 'ingr'].includes(VIEW) : VIEW === k;
+    const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place'].includes(VIEW) : VIEW === k;
     const badge = k === 'list' ? `<span class="badge">${remainingCount()}</span>` : '';
     return `<button class="nav-b${on ? ' on' : ''}${k === 'list' ? ' hot' : ''}" data-act="nav" data-to="${k === 'ideas' && repasDone() ? 'planning' : k}"><span class="ico" aria-hidden="true">${ico}</span><span>${esc(l)}</span>${badge}</button>`;
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
-  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], ingr: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
+  const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', '']};
   const [pt, ps] = PAGE[VIEW] || PAGE.home;
   document.body.classList.toggle('inner', VIEW !== 'home' || !me);
-  document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', ingr: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
+  document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
   $('ptitle').textContent = pt;
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
   $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') ;
   if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
-  const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, ingr: viewIngredients, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
+  const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
   const keep = snapshotUI();
   if (ADDPANEL && ADDPANEL !== VIEW) ADDPANEL = '';
   $('view').innerHTML = f() + helpBand() + fabAddHTML() + addPanelHTML();
@@ -1358,11 +1377,11 @@ function guideCtx(){
       `<b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.`,
       `<b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.`,
       `<b>Liste</b> : ta liste de courses, et « Qui achète quoi » pour répartir les ingrédients.`]],
-    ideas: ['Repas', 'Ici on organise les repas du week-end, en quatre étapes.', [
+    ideas: ['Repas', 'Ici on organise les repas du week-end, en trois étapes.', [
       `<b>Proposer</b> : ajoute un plat (entrée, plat ou dessert), ou choisis une recette de la base.`,
       `<b>Voter</b> : vote pour les plats qui te plaisent, plusieurs choix possibles.`,
       `<b>Planifier</b> : place les plats sur les créneaux. Cette étape s'ouvre dès qu'il y a au moins un vote.`,
-      `<b>Composer</b> : détaille les ingrédients de chaque plat, pour les listes de courses.`]],
+      `Le bouton <b>Composer</b>, sur chaque plat, sert à modifier son nom et à noter ses ingrédients. Ils rejoignent les listes de courses dès que le plat est placé au planning.`]],
     drinks: ['Boissons', 'Ajoute les boissons à acheter pour le week-end.', [
       `Choisis la catégorie, l'article, la quantité et l'unité, puis la personne qui achète.`,
       `Le filtre « Personne » permet de voir ce que chacun a ajouté.`,
@@ -1375,7 +1394,7 @@ function guideCtx(){
       `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
       `<b>Qui achète quoi</b> : pour chaque plat, choisis qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]]
   };
-  const k = ['ideas','votes','planning','place','ingr'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
+  const k = ['ideas','votes','planning','place'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
   const [t, intro, items] = G[k];
   const foot = k === 'home' ? '<p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bandeau « Besoin d’aide » en bas de chaque page ouvre ce guide.</p>' : '';
   return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>${t}</h2><p class="hint-h" style="font-size:.95rem">${intro}</p><ol class="plain" style="font-size:.95rem;padding-left:20px">${items.map(x => `<li>${x}</li>`).join('')}</ol>${foot}<div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`;
@@ -1398,8 +1417,7 @@ function remainingCount(){
 // Sous-onglets de la zone repas
 function subTabs(active){
   const t = [['ideas', ICO.pen + ' Idées'], ['votes', ICO.vote + ' Votes'], ['planning', (planningOpen() ? ICO.calendar : ICO.lock) + ' Planning']];
-  const comp = `<button type="button" class="planbig compbig${active === 'ingr' ? ' on' : ''}" data-act="nav" data-to="ingr">${ICO.leaf}<span>Composer</span><b>Indiquer les ingrédients</b></button>`;
-  return `<div class="vcats" role="tablist">${t.map(([k, l]) => `<button class="vcat${active === k ? ' on' : ''}" role="tab" aria-selected="${active === k}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${comp}${stepLine()}`;
+  return `<div class="vcats" role="tablist">${t.map(([k, l]) => `<button class="vcat${active === k ? ' on' : ''}" role="tab" aria-selected="${active === k}" data-act="nav" data-to="${k}">${l}</button>`).join('')}</div>${stepLine()}`;
 }
 // Repas terminé : tous les votes faits et les 18 créneaux remplis, la zone Repas ouvre directement le planning
 function repasDone(){
@@ -1497,13 +1515,13 @@ function viewHomeOld(){
 function ideaForm(){ return `<details class="card" data-key="add-idea"><summary>${ADDLBL[ITYP].replace('+ ', '')}</summary><p class="hint-h" style="margin-top:8px">Écris le plat et indique qui le propose : par défaut, c'est toi. Les autres voteront ensuite dans l'onglet Voter.</p><div class="addfree"><input type="text" id="iname" class="wide" placeholder="Nom du plat proposé">${ITYP === 'plat' ? '<input type="text" id="iacc" class="wide" placeholder="Accompagnement (facultatif)">' : ''}<select id="iby" class="sm" aria-label="Proposé par">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="iadd">+ Proposer</button></div></details>`; }
 function viewIdeas(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
-  const form = ideaForm();
+  if (ITYP === 'petitdej') return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${breakHTML()}`;
   const groups = [ITYP].map(k => {
     const items = list.filter(i => i.t === k && (!FBY.ideas || i.by === FBY.ideas)).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     if (!items.length) return '';
-    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? ideaEditRow(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}</div></div><span class="iacts">${`<button class="iicon" data-act="iedit" data-id="${esc(i.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</span></div>`).join('') + `</div>`;
+    return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? composeCard(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}${ingCount(i.id)}</div></div><span class="iacts">${`<button class="compbtn" data-act="iedit" data-id="${esc(i.id)}" aria-label="Composer ${esc(i.name)}">${ICO.leaf}Composer</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</span></div>`).join('') + `</div>`;
   }).join('');
-  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', CATTABS())}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
+  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
 }
 function viewIdeasOld(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
@@ -1549,11 +1567,13 @@ function viewVotes(){
   return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
+function breakForm(){
+  return `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
+}
 function breakHTML(){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej');
-  const form = `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
   const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span><select data-xbuy="${esc(x.id)}">${PEOPLE.map(p => `<option${(x.to || x.by) === p ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : '<p class="when">Rien pour l’instant.</p>';
-  return `${form}<div class="card"><h3>${items.length} article(s)</h3>${list}</div>`;
+  return `<div class="card"><h3>Petit-déjeuner · ${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
   const name = ($('pd-name')?.value || '').trim();
@@ -1568,7 +1588,7 @@ async function addBreak(){
     if ($('pd-name')) $('pd-name').value = '';
     if ($('pd-q')) $('pd-q').value = '';
     if ($('pd-u')) $('pd-u').selectedIndex = 0;
-    DBNOTE = ''; render();
+    ADDPANEL = ''; DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 // Une catégorie d'un créneau : plusieurs entrées ou desserts possibles, chacun avec son bouton Retirer
@@ -1717,8 +1737,6 @@ function viewDrinks(kind){
 
 // Ingrédients saisis plat par plat (brouillon local, enregistré d'un coup)
 let ING = {};
-// Carte d'ingrédients : repliée par défaut (résumé) ; le crayon l'ouvre pour modifier
-let INGOPEN = {};
 // Planification : lecture seule par défaut ; le crayon ouvre le mode modification
 let PLANEDIT = false;
 // Propositions issues d'une recette trouvée sur internet (à valider ou corriger)
@@ -1788,7 +1806,7 @@ async function acceptSugg(id){
   const draft = ingDraft(id);
   rows.forEach(r => { if (!draft.some(x => norm(x.n) === norm(r.n.trim()))) draft.push({q: noQty(r) ? '' : r.q, u: isCond(r.n) ? '' : r.u, n: r.n.trim()}); });
   delete SUGG[id];
-  await saveIng(id);
+  await saveCompose(id);
 }
 // Bloc de recherche sur internet pour un plat : lien, liste collée, propositions à valider
 function webBlock(id, d){
@@ -1811,39 +1829,8 @@ function dishIds(){
 }
 function placesOf(id){ return siblingIds(id).map(x => slotLabel(x)).join(' · '); }
 function ingDraft(id){
-  if (!ING[id]) { const d = SLOTS_DOCS[id]; ING[id] = clone((d && d.ing) || []); }
+  if (!ING[id]) ING[id] = composition(id);
   return ING[id];
-}
-async function saveIng(id){
-  const d = SLOTS_DOCS[id];
-  if (!d || !writeOk()) return;
-  const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
-  const proposer = idea ? idea.by : d.by;
-  const rows = ingDraft(id).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: r.to || proposer}));
-  try {
-    for (const x of siblingIds(id)) await cols.slots.doc(x).set(Object.assign(clone(SLOTS_DOCS[x]), {ing: rows}));
-    delete ING[id]; INGOPEN[id] = false; DBNOTE = ''; render();
-  } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
-}
-function ingBoxes(cat){
-  const ids = dishIds().filter(id => !cat || (SLOTS_DOCS[id].course || id.split('-')[1]) === cat);
-  if (!ids.length) return `<p class="when">Aucun plat placé pour l'instant dans cette catégorie. Place d'abord les plats dans le planning.</p>`;
-  return ids.map(id => {
-    const d = SLOTS_DOCS[id];
-    const idea = d.ideaId && IDEAS_DOCS[d.ideaId];
-    const proposer = idea ? idea.by : d.by;
-    const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${id}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
-    const open = !!INGOPEN[id];
-    const summary = (d.ing || []).filter(r => (r.n || '').trim()).map(r => itemText(r.n, noQty(r) ? '' : r.q, isCond(r.n) ? '' : r.u)).join(' · ');
-    const head = `<div class="ing-head"><div><b>${esc(d.name)}</b><div class="when">${esc(placesOf(id))}</div></div><button class="iicon" data-act="ingopen" data-slot="${esc(id)}" title="${open ? 'Replier' : 'Modifier'}" aria-label="${open ? 'Replier' : 'Modifier'}">${ICO.pen}</button></div>`;
-    if (!open) return `<div class="card ingcard">${head}<p class="when ing-sum">${summary ? esc(summary) : 'Aucun ingrédient pour l’instant.'}</p></div>`;
-    return `<div class="card ingcard">${head}<div style="margin-top:10px">${lines || `<p class="when">Aucun ingrédient pour l'instant.</p>`}</div><div class="actions"><button class="ghost" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button></div><p class="lbl" style="margin:14px 0 6px">Ajouter des ingrédients</p>${webBlock(id, d)}<div class="actions" style="margin-top:12px"><button class="main" data-act="ingsave" data-slot="${esc(id)}">Enregistrer</button></div></div>`;
-  }).join('');
-}
-// Ingrédients plat par plat, puis répartition entre les personnes : c'est ici qu'on alimente Ma liste
-function viewIngredients(){
-  if (CCAT === 'petitdej') return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', COMPTABS())}${breakHTML()}`;
-  return `${subTabs('ingr')}${segTabs(CCAT, 'ccat', COMPTABS())}<p class="hint-h">Pour chaque plat placé : saisis ses ingrédients, puis répartis-les entre les personnes. Ma liste reprend ensuite ce que tu dois acheter.</p>${ingBoxes(CCAT)}`;
 }
 let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
@@ -1880,7 +1867,7 @@ function lsubTabs(){
 function viewList(){
   if (LSUB === 'split') {
     if (LCAT === 'boisson' || LCAT === 'logi') return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + buyersHTML(LCAT);
-    return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien de placé dans cette catégorie pour l’instant.</p>');
+    return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien à répartir ici pour l’instant. Note les ingrédients d’un plat avec son bouton Composer, dans Repas.</p>');
   }
   return lsubTabs() + viewListMine();
 }
@@ -1958,11 +1945,10 @@ document.addEventListener('click', e => {
   if (act === 'vdown') { toggleVote(d.id, -1); return; }
   if (act === 'vcat') { VCAT = d.k; render(); return; }
   if (act === 'pday') { PDAY = +d.i; render(); return; }
-  if (act === 'ccat') { CCAT = d.k; render(); return; }
   if (act === 'idel') { delIdea(d.id); return; }
-  if (act === 'iedit') { IEDIT = d.id; render(); return; }
-  if (act === 'iecancel') { IEDIT = ''; render(); return; }
-  if (act === 'iesave') { ideaSave(d.id); return; }
+  if (act === 'iedit') { closeCompose(); IEDIT = d.id; render(); return; }
+  if (act === 'iecancel') { closeCompose(); render(); return; }
+  if (act === 'iesave') { saveCompose(d.id); return; }
   if (act === 'iadd') { addIdea(); return; }
   if (act === 'ityp') { ITYP = d.k; render(); return; }
   if (act === 'unslot') { unslot(d.doc); return; }
@@ -1992,17 +1978,15 @@ document.addEventListener('click', e => {
   if (act === 'seen') { markSeen(); render(); return; }
   if (act === 'guide') { GUIDE = true; render(); return; }
   if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
-  if (act === 'seenpropose') { markSeen(); VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
+  if (act === 'seenpropose') { markSeen(); ITYP = 'plat'; VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
   if (act === 'ingadd') { ingDraft(d.slot).push({q: '', u: '', n: ''}); render(); return; }
-  if (act === 'ingopen') { INGOPEN[d.slot] = !INGOPEN[d.slot]; render(); return; }
   if (act === 'ingrm') { ingDraft(d.slot).splice(+d.idx, 1); render(); return; }
-  if (act === 'ingsave') { saveIng(d.slot); return; }
   if (act === 'ingparse') { parseSuggest(d.slot); return; }
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
   if (act === 'xdel') { delExtra(d.doc); return; }
   if (act === 'xedit') { XEDIT = d.doc; render(); return; }
-  if (act === 'addopen') { if (d.k === 'votes') ITYP = VCAT; ADDPANEL = d.k; OPEN_D[{ideas: 'add-idea', votes: 'add-idea', drinks: 'add-boisson', logi: 'add-logi'}[d.k]] = true; render(); return; }
-  if (act === 'addclose') { OPEN_D = {...OPEN_D, 'add-idea': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); return; }
+  if (act === 'addopen') { if (d.k === 'votes') ITYP = VCAT; ADDPANEL = d.k; OPEN_D[{ideas: ITYP === 'petitdej' ? 'add-pd' : 'add-idea', votes: 'add-idea', drinks: 'add-boisson', logi: 'add-logi'}[d.k]] = true; render(); return; }
+  if (act === 'addclose') { OPEN_D = {...OPEN_D, 'add-idea': false, 'add-pd': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); return; }
   if (act === 'xecancel') { XEDIT = ''; render(); return; }
   if (act === 'xesave') { saveExtraEdit(d.doc); return; }
 });
