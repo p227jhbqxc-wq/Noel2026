@@ -61,16 +61,9 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .homecard{display:flex;flex-direction:column;gap:8px}
 .homecard:hover{transform:translateY(-2px)}
 .homecard p{margin:0;color:var(--muted);font-size:.92rem}
-.people-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:600px){.people-pick{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
-.people-pick>*{min-width:0;width:100%}
-@media (max-width:380px){.fcin{height:180px}.fc-txt{font-size:.8rem}}
-.people-pick button{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fffefb;border:1px solid #eadcc5;border-radius:16px;padding:18px;font-weight:600;font-size:1rem;color:var(--ink);box-shadow:var(--shadow)}
-.people-pick button:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--green)}
 .av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:#fffefb;box-shadow:0 2px 8px rgba(42,36,32,.16);vertical-align:middle}
 .av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
 .av-init{background:var(--soft);color:var(--green);font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.1rem}
-.people-pick .av{width:72px;height:72px}
 .who-h{display:flex;align-items:center;gap:10px}
 .phases{list-style:none;margin:0;padding:0}
 .phases li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:#fffefb}
@@ -153,15 +146,9 @@ details.card[open]>summary{margin-bottom:8px}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 #view.enter{animation:fadeIn .35s ease backwards}
-#view.enter .card,#view.enter .people-pick button,#view.enter .grid-cards>*{animation:rise .55s var(--ease) backwards}
+#view.enter .card,#view.enter .grid-cards>*{animation:rise .55s var(--ease) backwards}
 #view.enter .card:nth-child(2),#view.enter .grid-cards>*:nth-child(2){animation-delay:.08s}
 #view.enter .card:nth-child(3),#view.enter .grid-cards>*:nth-child(3){animation-delay:.16s}
-#view.enter .people-pick button:nth-child(2){animation-delay:.05s}
-#view.enter .people-pick button:nth-child(3){animation-delay:.1s}
-#view.enter .people-pick button:nth-child(4){animation-delay:.15s}
-#view.enter .people-pick button:nth-child(5){animation-delay:.2s}
-#view.enter .people-pick button:nth-child(6){animation-delay:.25s}
-#view.enter .people-pick button:nth-child(7){animation-delay:.3s}
 .results button.res{animation:rise .3s var(--ease) backwards}
 main{position:relative}
 /* Navigation mobile : barre du bas, une zone par onglet */
@@ -235,16 +222,6 @@ textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #e2d5bf;bord
 .srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto minmax(0,70px);gap:6px;align-items:center;margin-bottom:6px}
 .srow input[type=text]{padding:6px 8px;font-size:.9rem}
 select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
-.people-pick button.fc{display:block;width:100%;padding:0;border:0;background:none;box-shadow:none;perspective:900px;min-height:0}
-.people-pick button.fc:hover{transform:none;box-shadow:none}
-.fcin{position:relative;display:grid;width:100%;min-height:180px;transform-style:preserve-3d}
-.fcin{transition:transform .6s var(--ease)}
-.fcin.on{transform:rotateY(180deg)}
-@keyframes flipTo{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
-.fc-face{grid-area:1/1;position:relative;min-width:0;min-height:180px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;border:1px solid #eadcc5;background:#fffefb;box-shadow:var(--shadow);font-weight:600;color:var(--ink);text-align:center}
-.fc-back{transform:rotateY(180deg);background:var(--soft);font-weight:400}
-.fc-txt{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:.86rem;line-height:1.35;color:var(--green)}
-.fc-hint{font-size:.78rem;color:var(--muted)}
 .modal-bg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(42,36,32,.45)}
 .modal{background:#fffdf8;width:100%;max-width:360px;margin:0;text-align:center}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -269,7 +246,7 @@ select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 h1{font-weight:800}
-.tbig,.vcount,.vrank,.votes,.fc-txt,details.card>summary,.av-init{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.tbig,.vcount,.vrank,.votes,details.card>summary,.av-init{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 /* Harmonisation : pas d'italique, graisses identiques partout */
 *,*::before,*::after{font-style:normal !important}
 *,*::before,*::after,button,input,select,textarea,option,summary,b,strong{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif !important}
@@ -392,6 +369,33 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .mrow:has(> .buyer){display:grid;grid-template-columns:minmax(0,1fr) 158px;align-items:center;gap:8px;margin:0;padding:8px 0;border-radius:0;cursor:default}
 .mrow:has(> .buyer):hover{background:none}
 .mrow:has(> .buyer):has(> .iicon){grid-template-columns:minmax(0,1fr) 158px 32px}
+.buyer.ro{border-color:transparent;background:none}
+.glist>summary,.gl-h{display:flex;align-items:center;gap:12px}
+.glist>summary{font-family:inherit;font-style:normal;color:var(--ink);font-size:1rem}
+.glist .av{flex:none;width:44px;height:44px}
+.gl-n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.gl-n .when{font-weight:400;font-size:.8rem}
+.gl-c{flex:none;min-width:30px;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--green);font-size:.88rem;font-weight:700;text-align:center}
+.glist ul{margin-top:10px}
+.nav:empty{display:none}
+.login-hi{max-width:420px;margin:22px auto 0;text-align:center}
+.login-hi h2{font-size:1.6rem;color:var(--accent)}
+.login-hi p{margin:6px 0 0;font-size:1.02rem}
+.login{max-width:420px;margin:18px auto;text-align:center}
+.login form{margin-top:12px;text-align:left}
+.login input{margin-bottom:12px;font-size:16px}
+.login button.main,.login button.ghost{width:100%;padding:12px 18px}
+.login .when{margin:8px 0 0}
+.login-err{margin:10px 0 0;color:var(--accent);font-weight:600}
+.login-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:.85rem}
+.login-or::before,.login-or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.pfield{margin-top:14px;padding-bottom:10px;border-bottom:1px dashed #e8dcc8}
+.pfield:last-child{border-bottom:0;padding-bottom:0}
+.pf-row{display:flex;align-items:center;gap:10px;min-height:44px}
+.pf-row .iicon{flex:none;margin-left:auto}
+.pf-row input{flex:1;min-width:0;font-size:16px}
+.pf-v{flex:1;min-width:0;overflow-wrap:anywhere;font-size:1.05rem;font-weight:600}
+.pf-v.none{color:var(--muted);font-weight:400}
 /* Recadrage de la photo */
 .crop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,24,20,.82);overflow:auto;overscroll-behavior:contain}
 .crop .card{width:100%;max-width:400px;margin:auto;text-align:center}
@@ -452,7 +456,6 @@ main{max-width:100%;overflow-x:hidden}
 .irow{grid-template-columns:minmax(0,1fr) auto minmax(0,70px) 34px}
 .xhead h1{font-size:clamp(1.3rem,6vw,2rem);overflow-wrap:anywhere}
 ul.plain,.hint-h,.when,p{overflow-wrap:anywhere}
-.people-pick button{min-width:0}
 @media (max-width:600px){.plan,.two{grid-template-columns:minmax(0,1fr)}.addfree{gap:6px}.addfree>*{flex:1 1 100%}.addfree>button.main{flex:1 1 100%}}
 .nav{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(255,253,248,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,36,32,.08);z-index:20}
 .nav button.nav-b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 2px;border-radius:14px;font-size:.72rem;font-weight:600;color:var(--muted);background:transparent;width:100%}
@@ -478,13 +481,7 @@ ul.plain,.hint-h,.when,p{overflow-wrap:anywhere}
 .xhead #who:empty{display:none}
 .help-bub{margin:0;flex:none;padding:5px 12px;font-size:.78rem;font-weight:600;white-space:nowrap;line-height:1.4}
 @media (max-width:600px){.xhead #who{font-size:.7rem;padding:4px 9px}.help-bub{font-size:.7rem;padding:4px 9px}.topr{gap:6px}.xhead h1{font-size:clamp(1.1rem,5.5vw,1.5rem)}}
-.help-band{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;background:var(--soft);color:var(--green);text-align:left;font-size:.72rem;line-height:1.3;box-shadow:none}
-.help-band{cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s !important}
-.help-band:hover{border-style:solid;background:#e3efdc;box-shadow:var(--shadow-hover)}
-.help-band:active{transform:none}
 
-.hb-ic{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:.66rem}
-.help-band b{font-weight:700}
 .card.idea,.vcard{border:1.5px solid var(--accent);background:linear-gradient(135deg,#fdf1ee,#fffdf8 70%)}
 .vcard.mine{border-color:var(--accent);background:linear-gradient(135deg,#f9e1dc,#fffdf8 70%)}
 details.card[data-key^="add-"]{border:1.5px dashed var(--accent);background:linear-gradient(135deg,#fdf1ee,#fffdf8 70%);box-shadow:0 4px 14px rgba(181,35,44,.12)}
@@ -496,7 +493,6 @@ details.card[data-key^="add-"]:not([open]){border:0;background:none;box-shadow:n
 details.card[data-key^="add-"]:not([open])>summary{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:.84rem;font-weight:500;box-shadow:0 4px 10px rgba(181,35,44,.22);margin-bottom:0}
 details.card[data-key^="add-"]:not([open])>summary::after{content:none;display:none}
 details.card[data-key^="add-"]:not([open])>summary::before{content:"+ "}
-.help-band{position:static;width:100%;margin:14px 0 0;padding:7px 12px;border:1px dashed var(--green);border-radius:10px;box-shadow:none;background:var(--soft);font-size:.72rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
 /* Alignements cohérents web et mobile */
 h3.who-h{margin-bottom:8px}
@@ -568,6 +564,27 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 @keyframes fabPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.fab-icon{animation:none}}
 .fab-add.on{background:#fffefb;color:var(--accent);border:2px solid var(--accent)}
+/* Aide : pastille en bas à gauche, mêmes marges que le bouton plus, et bulle ancrée au-dessus */
+main{padding-bottom:calc(var(--navh,74px) + 78px) !important}
+.fab-help{position:fixed;left:10px;bottom:calc(var(--navh,74px) + 10px);z-index:45;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--green);border-radius:50%;background:rgba(255,254,251,.75);color:var(--green);font-size:1.05rem;font-weight:700;line-height:1;opacity:.75;box-shadow:0 4px 12px rgba(42,36,32,.16)}
+/* Zone à toucher plus large que la pastille */
+.fab-help::before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.fab-help:hover,.fab-help:focus-visible{background:var(--soft);opacity:1}
+.fab-help[aria-expanded="true"]{opacity:1;background:var(--green);color:#fff;z-index:62}
+.fab-help.alone{bottom:calc(10px + env(safe-area-inset-bottom))}
+.help-bg{position:fixed;inset:0;z-index:60;background:rgba(42,36,32,.28)}
+.help-pop{position:fixed;left:10px;bottom:calc(var(--navh,74px) + 58px);z-index:61;width:min(380px,calc(100vw - 20px));max-height:calc(100vh - var(--navh,74px) - 78px);max-height:calc(100dvh - var(--navh,74px) - 78px);display:flex;flex-direction:column;border-radius:16px;background:#fffefb;border:1px solid var(--line);box-shadow:0 14px 40px rgba(42,36,32,.3);transform-origin:18px 100%;text-align:left}
+.help-pop.alone{bottom:calc(58px + env(safe-area-inset-bottom))}
+.help-pop.new{animation:helpIn .18s var(--ease)}
+.help-pop::after{content:"";position:absolute;left:12px;bottom:-7px;width:12px;height:12px;background:#fffefb;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.help-in{overflow:auto;padding:14px 16px 6px;overscroll-behavior:contain}
+.help-in h2{padding-right:36px}
+.help-in p{margin:6px 0 8px;font-size:.9rem}
+.help-in ul{margin:0;padding-left:18px;font-size:.9rem}
+.help-in li{margin-bottom:7px}
+.help-x{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1rem}
+@keyframes helpIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.help-pop.new{animation:none}}
 .addpanel-bg{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(42,36,32,.4);padding:0}
 .addpanel details.card{border:0;box-shadow:none;background:none;padding:0}
 .addpanel details>summary{pointer-events:none;cursor:default}
@@ -699,7 +716,7 @@ let PEOPLE = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime
 const DECOR_LIST = {Martin: 'J’ai pas un copec pour l’instant.', Scoop: 'Je peux payer en croquettes si vous voulez.', Joker: '(silence complet)'};
 const DECOR = ['Martin','Scoop','Joker'];
 const decorOn = () => DECOR.filter(p => !PEOPLE.includes(p));
-const DECOR_TXT = {Martin: 'Ouin, ouin, ouin, ouin, ouin !', Scoop: 'Couiiic… couin… couiiic…', Joker: '(silence complet)'};
+
 const GENRE = {'Gilles':'h','Béatrice':'f','Nolwenn':'f','Maxime':'h','Dina':'f','Margaux':'f','Benjamin':'h'};
 const SLOTS = [1,2,3,4,5,6];
 const COURSES = ['entree','plat','dessert'];
@@ -1111,16 +1128,44 @@ let me = '';
 try { me = localStorage.getItem('noel-me') || ''; } catch (e) {}
 const setMe = p => { me = p; try { localStorage.setItem('noel-me', p); } catch (e) {} };
 let VIEW = 'home';
+// ---------- Mode invité : tout se regarde, rien ne se modifie ----------
+// Le nom contient un point médian, qu'aucun prénom de compte n'accepte
+const GUEST_NAME = 'Invité·e';
+let GUEST = false;
+try { GUEST = localStorage.getItem('noel-guest') === '1'; } catch (e) {}
+if (GUEST) me = GUEST_NAME;
+const saveGuest = v => { GUEST = v; try { if (v) localStorage.setItem('noel-guest', '1'); else localStorage.removeItem('noel-guest'); } catch (e) {} };
+function enterGuest(){
+  saveGuest(true); me = GUEST_NAME; doneCache = null;
+  VIEW = 'home'; LSUB = 'mine'; ACCMSG = ''; DBNOTE = ''; IEDIT = ''; XEDIT = ''; ADDPANEL = ''; PLANEDIT = false; GUIDE = false;
+  Object.keys(FBY).forEach(k => { FBY[k] = ''; });
+  unsubscribe(); subscribe(); render();
+}
+function leaveGuest(){
+  saveGuest(false); me = ''; doneCache = null; VIEW = 'home'; ZOOM = ''; GUIDE = false; DBNOTE = '';
+  try { localStorage.removeItem('noel-me'); } catch (e) {}
+  unsubscribe(); if (!ACC.on) subscribe();
+  render();
+}
+// Seules ces actions restent possibles en invité ; tout autre bouton ou champ est retiré de la page
+const GUEST_ACTS = ['nav', 'tilego', 'zoom', 'zoomout', 'fclear', 'fcatclear', 'vcat', 'pday', 'ityp', 'lcat', 'lsub', 'guide', 'guideclose', 'gleave'];
+const guestAct = d => GUEST_ACTS.includes(d.act) && !['accounts', 'place'].includes(d.to);
+function lockView(){
+  const v = $('view');
+  v.querySelectorAll('[data-act]').forEach(el => { if (!guestAct(el.dataset)) el.remove(); });
+  v.querySelectorAll('input,select,textarea').forEach(el => {
+    if (el.dataset.fby !== undefined || el.dataset.fcat !== undefined) return;
+    const b = el.closest('.buyer');
+    if (b) { b.classList.add('ro'); b.querySelector('.ic')?.remove(); el.remove(); }
+    else (el.closest('.split-head') || el).remove();
+  });
+}
 let W = newW();
 function newW(){ return {slot: 0, type: 'plat', name: '', free: false, recipeId: '', ideaId: '', ing: [], people: 7, step: 3, msg: ''}; }
 let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {}, PHOTOS_DOCS = {};
 let LOADED = false, DBNOTE = '', DBX = null, cols = {};
 let OPEN_D = {};
-// Cartes retournables sur l'écran d'identification : un clic retourne, un second clic confirme
 let ITYP = 'plat';
-let FLIP = '';
-// Personne dont la connexion attend une confirmation dans la fenêtre
-let CONFIRM = '';
 let GUIDE = null;
 function guideHTML(){ return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>Comment ça marche ?</h2><p class="hint-h" style="font-size:.95rem">Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour 7 personnes : choisir les repas, voter, placer les plats et savoir qui achète quoi.</p><ol class="plain" style="font-size:.95rem;padding-left:20px"><li><b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).</li><li><b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.</li><li><b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.</li><li><b>Liste</b> : ta liste de courses, et « Qui achète quoi » pour répartir les ingrédients.</li></ol><p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bouton « aide » en haut te permet de revoir ce guide.</p><div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`; }
 // Suppression en attente de confirmation : {title, text, run}
@@ -1151,21 +1196,6 @@ function confirmDelete(act, d){
     else if (row) askDelete(`Supprimer « ${(row.n || '').trim() || 'cet ingrédient'} » ?`, 'L’ingrédient sera retiré de ce plat une fois la composition enregistrée.', run);
   }
 }
-function confirmModal(){
-  return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal"><h2>Confirmes-tu être vraiment la personne indiquée ?</h2><p style="font-size:1.1rem;color:var(--ink);margin:8px 0 14px"><b>${esc(CONFIRM)}</b></p><div class="actions" style="justify-content:center"><button class="main" data-act="cfy">Oui, c’est bien moi</button><button class="ghost" data-act="cfn">Non, revenir aux cartes</button></div></div></div>`;
-}
-let DFLIP = {};
-// Phrases de chacun, affichées au verso de sa carte (à compléter)
-const PERSON_TXT = {Béatrice: '« Tant que je suis avec mes enfants, tout va bien. »', Dina: '« Je suis Daloua »', Nolwenn: '« Qu’est-ce qu’on fait cet après-midi ? On va faire une balade ? »', Margaux: '« Je pense que je vais prendre une salade César. »', Gilles: '« Non, mais je vais m’asseoir là, je vous attends ici. »', Benjamin: '« Margaux, tu peux changer sa couche, c’est ton tour, je crois ! »', Maxime: '« Vous avez vu mon nouveau tatouage ? »'};
-function flipCard(p){
-  const on = FLIP === p;
-  const back = PERSON_TXT[p] || (ACC.on ? 'Bienvenue !' : 'Phrase à venir.');
-  return `<button type="button" class="fc" data-act="who" data-name="${esc(p)}" aria-label="${esc(p)}"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}${nickOf(p) ? `<br><span class="when">${esc(nickOf(p))}</span>` : ''}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(back)}</span><span class="fc-hint">${on ? 'Clique encore pour confirmer que c’est bien toi.' : 'Clique sur la carte pour la retourner'}</span></span></span></button>`;
-}
-function decorCard(p){
-  const on = !!DFLIP[p];
-  return `<button type="button" class="fc" data-act="flipd" data-name="${esc(p)}" aria-label="${esc(p)}, pour la blague"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(DECOR_TXT[p])}</span><span class="fc-hint">Pour la blague, pas de connexion</span></span></span></button>`;
-}
 // ---------- Comptes (sur le site seulement, quand Firebase Authentication est disponible) ----------
 // Tant que personne n'a activé les comptes, l'application garde le simple choix du prénom.
 const BASE_PEOPLE = PEOPLE.slice();
@@ -1176,6 +1206,7 @@ const isAdmin = () => !!window.noelAuth && (ACC.on ? !!(ACC.m[ACC.uid] && ACC.m[
 const payer = p => PEOPLE.includes(p) ? p : me;
 function onAccounts(m, uid){
   const sameUser = !!uid && uid === ACC.uid;
+  if (m && uid && m[uid] && GUEST) { saveGuest(false); unsubscribe(); }
   // Au moment de l'activation, on reprend les données avec le compte (et les photos)
   if (!!m !== ACC.on) unsubscribe();
   ACC = {wait: false, on: !!m, uid, m: m || {}};
@@ -1184,10 +1215,10 @@ function onAccounts(m, uid){
     Object.keys(FBY).forEach(k => { if (FBY[k] && !PEOPLE.includes(FBY[k])) FBY[k] = ''; });
     const mine = ACC.m[uid];
     if (uid && !mine) { ACCMSG = 'Ce compte n’est plus actif. Demande un nouvel accès à l’administrateur.'; window.noelAuth.signOut(); }
-    const name = mine ? mine.name : '';
+    const name = mine ? mine.name : (GUEST && !uid ? GUEST_NAME : '');
     if (name && uid) carryLocal(uid, name);
     if (name !== me && name && sameUser) { me = name; doneCache = null; }
-    else if (name !== me) { me = name; VIEW = 'home'; CONFIRM = ''; FLIP = ''; DFLIP = {}; IEDIT = ''; ADDPANEL = ''; }
+    else if (name !== me) { me = name; VIEW = 'home'; IEDIT = ''; ADDPANEL = ''; }
     DBNOTE = '';
     if (me) subscribe(); else unsubscribe();
   } else { PEOPLE = BASE_PEOPLE.slice(); subscribe(); }
@@ -1206,11 +1237,27 @@ function carryLocal(uid, name){
 }
 const okName = n => /^\p{L}[\p{L} '’-]{1,19}$/u.test(n);
 // Mon profil : le nouveau prénom est repris partout (plats, votes, achats) en un seul enregistrement
-function saveProfile(){
-  const name = ($('acc-me')?.value || '').trim().replace(/\s+/g, ' '), nick = ($('acc-nick')?.value || '').trim().slice(0, 20);
+// Champ en cours de modification ('me' ou 'nick') et sa saisie : le crayon l'ouvre, le quitter l'enregistre
+let EDF = '', EDV = '';
+const edOld = () => EDF === 'nick' ? nickOf(me) : me;
+function openField(k){
+  if (EDF && !saveField()) return;
+  EDF = k; EDV = edOld(); render();
+  const el = $('acc-' + k);
+  if (el) { el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); }
+}
+// Renvoie false si la saisie est refusée : le champ reste alors ouvert
+function saveField(){
+  const v = EDV.trim().replace(/\s+/g, ' ');
+  if (v === edOld()) { EDF = ''; ACCMSG = ''; render(); return true; }
+  if (ACCBUSY) { setTimeout(() => { if (EDF) saveField(); }, 300); return false; }
+  const ok = saveProfile(EDF === 'me' ? v : me, EDF === 'nick' ? v : nickOf(me));
+  return ok;
+}
+function saveProfile(name, nick){
   const old = me, uid = ACC.uid;
-  if (!okName(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return; }
-  if (Object.keys(ACC.m).some(k => k !== uid && norm(ACC.m[k].name) === norm(name))) { ACCMSG = name + ' est déjà pris par une autre personne.'; render(); return; }
+  if (!okName(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return false; }
+  if (Object.keys(ACC.m).some(k => k !== uid && norm(ACC.m[k].name) === norm(name))) { ACCMSG = name + ' est déjà pris par une autre personne.'; render(); return false; }
   const m = {['members/' + uid + '/nick']: nick || null};
   if (name !== old) {
     m['members/' + uid + '/name'] = name;
@@ -1224,7 +1271,9 @@ function saveProfile(){
       m['votes/' + VOTES_DOCS[k].idea + '__' + name] = Object.assign(clone(VOTES_DOCS[k]), {by: name});
     });
   }
+  EDF = '';
   accRun(async () => { await window.noelAuth.patch(m); ACCMSG = 'Ton profil est enregistré.'; });
+  return true;
 }
 const nickOf = p => { const u = ACC.on && Object.values(ACC.m).find(x => x.name === p); return (u && u.nick) || ''; };
 function accError(e){
@@ -1239,7 +1288,7 @@ function accError(e){
   return 'Opération impossible, réessaie.';
 }
 async function accRun(fn){
-  if (ACCBUSY) return;
+  if (ACCBUSY || GUEST) return;
   ACCBUSY = true; ACCMSG = ''; render();
   try { await fn(); } catch (e) { ACCMSG = accError(e); }
   ACCBUSY = false; render();
@@ -1251,10 +1300,17 @@ function newPassword(){
   return w[r[0] % w.length] + '-' + String(1000 + r[1] % 9000);
 }
 function login(){
-  const pw = $('acc-login')?.value || '';
-  const u = Object.values(ACC.m).find(x => x.name === CONFIRM);
-  if (!u) return;
-  if (!pw) { ACCMSG = 'Écris ton mot de passe.'; render(); return; }
+  const name = norm($('acc-user')?.value || ''), pw = $('acc-login')?.value || '';
+  const fail = t => { ACCMSG = t; render(); };
+  if (!name) return fail('Écris ton prénom.');
+  if (!ACC.on) {
+    const p = PEOPLE.find(x => norm(x) === name);
+    if (!p) return fail('Ce prénom n’est pas dans la liste des convives.');
+    ACCMSG = ''; setMe(p); GUIDE = false; VIEW = 'home'; render(); return;
+  }
+  const u = Object.values(ACC.m).find(x => norm(x.name) === name);
+  if (!u) return fail('Aucun compte à ce prénom. Vérifie comment il s’écrit.');
+  if (!pw) return fail('Écris ton mot de passe.');
   accRun(async () => { await window.noelAuth.signIn(u.login, pw); GUIDE = false; });
 }
 // Activation : tous les comptes sont créés d'abord, puis la liste est enregistrée en une seule fois
@@ -1485,14 +1541,12 @@ function viewAccounts(){
       <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
       <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
   const self = ACC.m[ACC.uid] || {};
+  const field = (k, label, val, ph) => EDF === k
+    ? `<div class="pfield"><label class="lbl" for="acc-${k}">${label}</label><div class="pf-row"><input type="text" id="acc-${k}" maxlength="20" value="${esc(EDV)}" placeholder="${ph}" autocomplete="off"><button type="button" class="iicon" data-act="edok" title="Valider" aria-label="Valider">${svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button></div></div>`
+    : `<div class="pfield"><span class="lbl">${label}</span><div class="pf-row"><span class="pf-v${val ? '' : ' none'}">${esc(val || 'Aucun')}</span><button type="button" class="iicon" data-act="edfield" data-k="${k}" title="Modifier" aria-label="Modifier : ${label.replace(' (facultatif)', '').toLowerCase()}"${dis}>${ICO.pen}</button></div></div>`;
   const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button type="button" class="phedit" data-act="mycrop" title="Recadrer ma photo" aria-label="Recadrer ma photo"${dis}>${avatarHTML(me)}<span class="phpen">${ICO.pen}</span></button>` : avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
-    <label class="lbl" for="acc-me" style="margin-top:14px">Mon prénom</label><input type="text" id="acc-me" class="wide accfield" maxlength="20" value="${esc(me)}" autocomplete="off">
-    <label class="lbl" for="acc-nick">Nom de mon avatar (facultatif)</label><input type="text" id="acc-nick" class="wide accfield" maxlength="20" value="${esc(self.nick || '')}" placeholder="Ex. Super Tata" autocomplete="off">
-    <div class="actions" style="margin-top:4px"><button class="main" data-act="accme"${dis}>Enregistrer</button></div></div>`;
+    ${field('me', 'Mon prénom', me, '')}${field('nick', 'Mon surnom (facultatif)', self.nick || '', 'Ex. Super Tata')}</div>`;
   return `${msg}${codes}${mine}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
-}
-function passwordModal(){
-  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pw-t"><div class="card modal"><h2 id="pw-t">Bonjour ${esc(CONFIRM)}</h2><label class="lbl" for="acc-login" style="margin-top:10px">Ton mot de passe</label><input type="password" id="acc-login" class="wide" autocomplete="current-password">${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}<div class="actions" style="justify-content:center"><button class="ghost" data-act="cfn">Retour</button><button class="main" data-act="cfy"${ACCBUSY ? ' disabled' : ''}>Se connecter</button></div><p class="when" style="margin:12px 0 0">Mot de passe oublié ? Demande-en un nouveau à l’administrateur.</p></div></div>`;
 }
 let LASTSIG = '';
 let PICK = {};
@@ -1549,17 +1603,18 @@ function subscribe(){
   }, err => {
     if (UNSUB !== list) return;
     // Juste après la connexion, l'accès peut mettre un instant à s'ouvrir
+    if (GUEST && ACC.on) { DBNOTE = 'Le mode invité n’est pas encore ouvert. Demande à l’administrateur de mettre à jour les règles de la base.'; render(); return; }
     if (ACC.on && tries < 4) { setTimeout(() => { if (UNSUB === list) sub(name, setter, label, tries + 1); }, 400 * (tries + 1)); return; }
     DBNOTE = 'Connexion interrompue (' + label + ', ' + (err?.code || 'erreur') + ').'; render(); }));
   sub('slots', o => SLOTS_DOCS = o, 'planning');
   sub('extras', o => EXTRAS_DOCS = o, 'listes');
   sub('ideas', o => IDEAS_DOCS = o, 'idées');
   sub('votes', o => VOTES_DOCS = o, 'votes');
-  if (ACC.on) sub('photos', o => PHOTOS_DOCS = o, 'photos');
+  if (ACC.on && !GUEST) sub('photos', o => PHOTOS_DOCS = o, 'photos');
 }
 // Ne pas redessiner pendant la saisie d'un créneau
 function refresh(){ if (VIEW === 'place' && W.step === 3) return; render(); }
-function writeOk(){ if (!DBX) { DBNOTE = 'Enregistrement impossible dans cette vue.'; render(); return false; } return true; }
+function writeOk(){ if (GUEST) return false; if (!DBX) { DBNOTE = 'Enregistrement impossible dans cette vue.'; render(); return false; } return true; }
 
 // Créneau : écriture seulement si le créneau est libre (ou déjà à moi)
 async function saveSlot(){
@@ -1893,12 +1948,13 @@ function splitHTMLOld(){
 
 // ---------- Vues ----------
 function render(){
-  $('who').innerHTML = me
+  if (GUEST && ['accounts', 'place'].includes(VIEW)) VIEW = 'home';
+  $('who').innerHTML = GUEST ? '<span><b>Mode invité</b></span> <button class="link" data-act="gleave">Se connecter</button>' : me
     ? `<span>Connecté·e : <b>${esc(me)}</b></span> ${!ACC.on && me === 'Maxime' ? '<button class="link" data-act="chg-who">changer</button>' : ''}`
     : '';
   $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
     const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place'].includes(VIEW) : VIEW === k;
-    const badge = k === 'list' ? `<span class="badge">${remainingCount()}</span>` : '';
+    const badge = k === 'list' ? `<span class="badge">${GUEST ? groupStats().all : remainingCount()}</span>` : '';
     return `<button class="nav-b${on ? ' on' : ''}${k === 'list' ? ' hot' : ''}" data-act="nav" data-to="${k === 'ideas' && repasDone() ? 'planning' : k}"><span class="ico" aria-hidden="true">${ico}</span><span>${esc(l)}</span>${badge}</button>`;
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
@@ -1910,22 +1966,24 @@ function render(){
   $('ptitle').textContent = pt;
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
+  if (GUEST && GUIDE === null) GUIDE = false;
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
   $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (ZOOM && me ? zoomHTML() : '') + (AVFOR && ACC.on && (AVFOR === ACC.uid || isAdmin()) ? avatarModal() : '');
   if (ACC.wait) { $('who').innerHTML = ''; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="when">Chargement…</p>'; return; }
-  if (!me && ACC.on) {
-    const pw = $('acc-login')?.value || '', had = !!$('acc-login');
-    $('view').innerHTML = (ACCMSG && !CONFIRM ? `<div class="banner">${esc(ACCMSG)}</div>` : '') + viewWho() + helpBand();
-    const el = $('acc-login');
-    if (el) { if (had) el.value = pw; el.focus(); }
+  if (!me) {
+    // Une mise à jour des données ne doit pas effacer ce qui est en train d'être saisi
+    const ids = ['acc-user', 'acc-login'], keep = ids.map(i => $(i)?.value || ''), foc = document.activeElement?.id;
+    $('view').innerHTML = viewLogin() + helpFab();
+    ids.forEach((i, j) => { if ($(i)) $(i).value = keep[j]; });
+    if (ids.includes(foc)) $(foc)?.focus({preventScroll: true});
     return;
   }
-  if (ACC.on && !(ACC.m[ACC.uid] && ACC.m[ACC.uid].avatar)) { $('nav').innerHTML = ''; $('ptitle').textContent = 'Noël 2026'; $('view').innerHTML = viewAvatar(); return; }
-  if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
+  if (ACC.on && !GUEST && !(ACC.m[ACC.uid] && ACC.m[ACC.uid].avatar)) { $('nav').innerHTML = ''; $('ptitle').textContent = 'Noël 2026'; $('view').innerHTML = viewAvatar(); return; }
   const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList, accounts: viewAccounts}[VIEW] || viewHome;
   const keep = snapshotUI();
   if (ADDPANEL && ADDPANEL !== VIEW) ADDPANEL = '';
-  $('view').innerHTML = f() + helpBand() + fabAddHTML() + addPanelHTML();
+  $('view').innerHTML = f() + helpFab() + (GUEST ? '' : fabAddHTML() + addPanelHTML());
+  if (GUEST) lockView();
   const nv = document.querySelector('.nav'); if (nv) document.documentElement.style.setProperty('--navh', nv.offsetHeight + 'px');
   restoreUI(keep);
   if (VIEW !== LASTSIG) { LASTSIG = VIEW; window.scrollTo(0, 0); playEnter(); }
@@ -1981,14 +2039,23 @@ function guideCtx(){
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
       `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
-      `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]]
+      `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]],
+    accounts: ['Mon compte', 'Ici tu gères ton profil et ton mot de passe.', [
+      `<b>Avatar ou photo</b> : choisis un dessin encore libre ou une photo. Le crayon posé sur ta photo sert à la recadrer.`,
+      `<b>Mon prénom</b> et <b>mon surnom</b> : touche le crayon pour les modifier, c’est enregistré tout seul.`,
+      `<b>Mon mot de passe</b> : si tu l’oublies, l’administrateur peut t’en donner un nouveau.`]]
   };
   const k = ['ideas','votes','planning','place'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
-  const [t, intro, items] = G[k];
-  const foot = k === 'home' ? '<p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bandeau « Besoin d’aide » en bas de chaque page ouvre ce guide.</p>' : '';
-  return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>${t}</h2><p class="hint-h" style="font-size:.95rem">${intro}</p><ol class="plain" style="font-size:.95rem;padding-left:20px">${items.map(x => `<li>${x}</li>`).join('')}</ol>${foot}<div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`;
+  const [t, intro, items] = GUEST ? ['Mode invité', 'Tu peux consulter toute l’organisation du week-end, mais rien modifier.', [
+    `<b>Repas</b> : les plats proposés, les votes et le planning.`,
+    `<b>Boissons</b> et <b>Maison</b> : ce qu’il faut acheter.`,
+    `<b>Liste</b> : la liste de chacun, et « Qui achète quoi ».`,
+    `Tu fais partie des convives ? Touche <b>Se connecter</b>, en haut à droite.`]] : G[k];
+  const foot = k === 'home' && !GUEST ? '<p class="hint-h">Ton prénom est mémorisé sur cet appareil. La pastille « ? », en bas à gauche de chaque page, ouvre l’aide.</p>' : '';
+  const alone = me ? '' : ' alone', fresh = document.querySelector('.help-pop') ? '' : ' new';
+  return `<div class="help-bg" data-helpbg></div><div class="help-pop${alone}${fresh}" id="help-pop" role="dialog" aria-labelledby="help-t"><div class="help-in"><h2 id="help-t">${t}</h2><p class="hint-h">${intro}</p><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>${foot}</div><button type="button" class="help-x" data-act="guideclose" aria-label="Fermer l’aide">✕</button></div>`;
 }
-function helpBand(){ return `<button type="button" class="help-band" data-act="guide"><span class="hb-ic" aria-hidden="true">?</span><span><b>Besoin d'aide ?</b> Clique ici pour comprendre à quoi sert l'application et comment elle fonctionne.</span></button>`; }
+function helpFab(){ return `<button type="button" class="fab-help${me ? '' : ' alone'}" data-act="${GUIDE ? 'guideclose' : 'guide'}" title="Aide" aria-label="${GUIDE ? 'Fermer l’aide' : 'Aide'}" aria-expanded="${!!GUIDE}" aria-controls="help-pop">${GUIDE ? '✕' : '?'}</button>`; }
 function playEnter(){
   const v = $('view');
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
@@ -2035,12 +2102,19 @@ function stepLine(){
 }
 // Carte affichée tant que le planning n'est pas ouvert
 function lockedCard(){
+  if (GUEST) return '<div class="card"><h2>Le planning n’est pas encore ouvert</h2><p class="hint-h">Il s’ouvrira quand les convives auront proposé des plats et voté.</p></div>';
   const hasIdeas = Object.keys(IDEAS_DOCS).length > 0;
   return `<div class="card"><h2>Le planning ouvrira après les votes</h2><p class="hint-h">Il faut d'abord proposer des plats, puis voter. Le planning s'ouvrira dès qu'il y aura au moins un vote.</p><div class="actions"><button class="main" data-act="nav" data-to="${hasIdeas ? 'votes' : 'ideas'}">${hasIdeas ? 'Aller voter' : 'Proposer un plat'}</button></div></div>`;
 }
-function viewWho(){
-  return `<div class="card"><h2>Qui es-tu ?</h2><p class="hint-h">${ACC.on ? 'Touche ton prénom deux fois, puis entre ton mot de passe.' : 'Choisis ton prénom : il sert à savoir qui propose, vote, place et achète quoi.'}</p>
-    <div class="people-pick">${PEOPLE.map(p => flipCard(p)).join('')}${decorOn().map(p => decorCard(p)).join('')}</div><div class="actions" style="justify-content:center"><button class="ghost" data-act="guide">Comment ça marche ?</button></div>${CONFIRM ? (ACC.on ? passwordModal() : confirmModal()) : ''}</div>`;
+// Page de connexion : son compte, ou l'entrée en invité. Sans comptes activés, le prénom suffit.
+function viewLogin(){
+  return `<div class="login-hi"><h2>Bienvenue !</h2><p>Ici, on organise ensemble les repas du week-end de Noël 2026.</p></div><div class="card login"><h2>Se connecter</h2>${ACCMSG ? `<p role="alert" class="login-err">${esc(ACCMSG)}</p>` : ''}<form autocomplete="on">
+      <label class="lbl" for="acc-user">Ton prénom</label><input type="text" id="acc-user" name="username" class="wide" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="20">
+      ${ACC.on ? '<label class="lbl" for="acc-login">Ton mot de passe</label><input type="password" id="acc-login" name="password" class="wide" autocomplete="current-password">' : ''}
+      <button type="button" class="main" data-act="login"${ACCBUSY ? ' disabled' : ''}>${ACCBUSY ? 'Connexion…' : 'Se connecter'}</button></form>
+    ${ACC.on ? '<p class="when">Mot de passe oublié ? Demande-en un nouveau à l’administrateur.</p>' : ''}
+    <div class="login-or"><span>ou</span></div>
+    <button type="button" class="ghost" data-act="genter">Entrer en invité</button><p class="when">Pour regarder l’organisation du week-end, sans rien modifier.</p></div>`;
 }
 
 // Parcours en étapes : chacune s'ouvre quand la précédente est terminée
@@ -2060,16 +2134,40 @@ let ZOOM = '';
 function zoomHTML(){
   return `<button type="button" class="zoom" data-act="zoomout" aria-label="${esc(ZOOM)}, réduire la photo">${faceOf(ZOOM)}<b>${esc(ZOOM)}</b>${nickOf(ZOOM) ? `<span class="znick">${esc(nickOf(ZOOM))}</span>` : ''}</button>`;
 }
+function guestHome(){
+  const s = groupStats(), xs = Object.values(EXTRAS_DOCS), nb = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
+  const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="tilego" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
+  return `<div class="card"><h2>Bienvenue</h2><p class="hint-h" style="margin:4px 0 0">Tu es en mode invité : tu peux tout regarder, sans rien modifier.</p></div>
+    <div class="tiles">
+      ${tile('list', ICO.cart, 'Liste', s.all, 'articles à acheter en tout', ' hot')}
+      ${tile('ideas', ICO.utensils, 'Repas', s.ideas, 'plats proposés')}
+      ${tile('planning', ICO.calendar, 'Planning', filledCount() + ' / 18', 'créneaux remplis')}
+      ${tile('drinks', ICO.wine, 'Boissons', nb('boisson'), 'article(s)')}
+      ${tile('logi', ICO.maison, 'Maison', nb('logi'), 'article(s)')}
+    </div>${guestsHTML()}`;
+}
+// Liste en invité : le résumé de chacun, à déplier pour voir le détail
+function guestLists(){
+  const cards = PEOPLE.map(p => {
+    const its = aggregate(rowsOf(p)), xs = extrasOf(p), n = its.length + xs.length;
+    const of = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
+    const sum = [[its.length, 'pour les plats'], [of('repas'), 'petit-déjeuner'], [of('boisson'), 'boisson(s)'], [of('logi'), 'maison']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(' · ');
+    const head = `${avatarHTML(p)}<span class="gl-n"><b>${esc(p)}</b><span class="when">${n ? esc(sum) : 'Rien pour l’instant'}</span></span><span class="gl-c">${n}</span>`;
+    return n ? `<details class="card glist" data-key="gl-${esc(p)}"><summary>${head}</summary><ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul></details>` : `<div class="card glist"><div class="gl-h">${head}</div></div>`;
+  }).join('');
+  return `<p class="when" style="margin:0 0 8px">${groupStats().all} article(s) en tout. Touche une personne pour voir sa liste.</p>${cards}`;
+}
 function guestsHTML(){
   const others = PEOPLE.filter(p => p !== me);
   if (!others.length) return '';
-  return `<div class="card guests"><h3>Les autres convives (${others.length})</h3><div class="ggrid">${others.map(p => `<button type="button" class="guest" data-act="zoom" data-name="${esc(p)}" aria-label="Voir ${esc(p)} en grand">${avatarHTML(p)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
+  return `<div class="card guests"><h3>${GUEST ? 'Les convives' : 'Les autres convives'} (${others.length})</h3><div class="ggrid">${others.map(p => `<button type="button" class="guest" data-act="zoom" data-name="${esc(p)}" aria-label="Voir ${esc(p)} en grand">${avatarHTML(p)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('.av[data-p]');
   if (a && !a.closest('button,label')) { ZOOM = a.dataset.p; render(); }
 });
 function viewHome(){
+  if (GUEST) return guestHome();
   const myIdeas = Object.keys(IDEAS_DOCS).filter(id => IDEAS_DOCS[id].by === me);
   const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
   const mySlots = Object.keys(SLOTS_DOCS).filter(id => SLOTS_DOCS[id].by === me).sort();
@@ -2126,7 +2224,7 @@ function viewIdeas(){
     if (!items.length) return '';
     return `<div class="card"><h3>${LABEL[k]}s</h3>` + items.map(i => IEDIT === i.id ? composeCard(i) : `<div class="idea-row"><div><b>${esc(i.name)}</b><div class="when">${i.acc && i.t === 'plat' ? 'avec ' + esc(i.acc) + '<br>' : ''}proposé par ${esc(i.by)}${ingCount(i.id)}</div></div><span class="iacts">${`<button class="compbtn" data-act="iedit" data-id="${esc(i.id)}" aria-label="Composer ${esc(i.name)}">${ICO.leaf}Composer</button><button class="iicon iicon-del" data-act="idel" data-id="${esc(i.id)}" title="Supprimer" aria-label="Supprimer">${ICO.trash}</button>`}</span></div>`).join('') + `</div>`;
   }).join('');
-  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant. Lance le premier !</p>`}`;
+  return `${subTabs('ideas')}${segTabs(ITYP, 'ityp', COMPTABS())}${fbar('ideas')}${groups || `<p class="when">Aucun plat proposé pour l'instant.${GUEST ? '' : ' Lance le premier !'}</p>`}`;
 }
 function viewIdeasOld(){
   const list = Object.keys(IDEAS_DOCS).map(id => Object.assign({id}, IDEAS_DOCS[id]));
@@ -2169,7 +2267,7 @@ function viewVotes(){
     }).join('');
   };
   const vtabs = `<div class="subtabs" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="tablist">${COURSES.map(k => `<button class="${VCAT === k ? 'on' : ''}" role="tab" aria-selected="${VCAT === k}" data-act="vcat" data-k="${k}">${catIco(k)}</button>`).join('')}</div>`;
-  return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. Les plats sont classés par préférence.</p>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
+  return `${subTabs('votes')}${vtabs}<p class="when" style="margin:0 0 6px">${GUEST ? '' : `Tu as voté pour ${mine} plat(s). Pouce en haut si tu aimes, pouce en bas si tu n'en veux pas. `}Les plats sont classés par préférence.</p>${section(VCAT) || `<p class="when">Aucun plat proposé dans cette catégorie.</p>`}`;
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakForm(){
@@ -2468,14 +2566,14 @@ function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' +
 function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
 function lsubTabs(){
   const b = (k, ico, l) => `<button class="vcat${LSUB === k ? ' on' : ''}" role="tab" aria-selected="${LSUB === k}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
-  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, 'Ma liste (' + remainingCount() + ')')}</div>`;
+  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, GUEST ? 'La liste de chacun' : 'Ma liste (' + remainingCount() + ')')}</div>`;
 }
 function viewList(){
   if (LSUB === 'split') {
     if (LCAT === 'boisson' || LCAT === 'logi') return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + buyersHTML(LCAT);
-    return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || '<p class="when">Rien à répartir ici pour l’instant. Note les ingrédients d’un plat avec son bouton Composer, dans Repas.</p>');
+    return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || `<p class="when">Rien à répartir ici pour l’instant.${GUEST ? '' : ' Note les ingrédients d’un plat avec son bouton Composer, dans Repas.'}</p>`);
   }
-  return lsubTabs() + viewListMine();
+  return lsubTabs() + (GUEST ? guestLists() : viewListMine());
 }
 function viewListMine(){
   const dm = doneMap();
@@ -2519,29 +2617,16 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
   const d = b.dataset, act = d.act;
-  if (act === 'who') {
-    if (FLIP === d.name) { ACCMSG = ''; CONFIRM = d.name; render(); }
-    else {
-      FLIP = d.name;
-      DFLIP = {};
-      document.querySelectorAll('#view .fcin.on').forEach(x => x.classList.remove('on'));
-      b.querySelector('.fcin').classList.add('on');
-    }
-    return;
-  }
-  if (act === 'flipd') {
-    const was = !!DFLIP[d.name];
-    DFLIP = {}; FLIP = '';
-    document.querySelectorAll('#view .fcin.on').forEach(x => x.classList.remove('on'));
-    if (!was) { DFLIP[d.name] = true; b.querySelector('.fcin').classList.add('on'); }
-    return;
-  }
-  if (act === 'cfy' && ACC.on) { login(); return; }
+  if (act === 'genter') { enterGuest(); return; }
+  if (act === 'gleave') { leaveGuest(); return; }
+  if (GUEST && !guestAct(d)) return;
+  if (act === 'login') { login(); return; }
   if (act === 'accon') { activateAccounts(); return; }
   if (act === 'accadd') { addUser(); return; }
   if (act === 'zoom') { ZOOM = d.name; render(); return; }
   if (act === 'zoomout') { ZOOM = ''; render(); return; }
-  if (act === 'accme') { saveProfile(); return; }
+  if (act === 'edfield') { openField(d.k); return; }
+  if (act === 'edok') { if (EDF) saveField(); return; }
   if (act === 'accpw') { changePassword(); return; }
   if (act === 'acccopy') { copyCodes(); return; }
   if (act === 'avsel') { AVSEL = d.k; const y = document.querySelector('.modal')?.scrollTop || 0; render(); const mo = document.querySelector('.modal'); if (mo) mo.scrollTop = y; return; }
@@ -2552,16 +2637,14 @@ document.addEventListener('click', e => {
   if (act === 'avclose') { AVFOR = ''; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
   if (act === 'avset') { if (avReady()) setAvatar(AVFOR, AVSEL); return; }
   if (act === 'avfree') { setAvatar(AVFOR, null); return; }
-  if (act === 'accout') { AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; closeCrop(); window.noelAuth.signOut(); return; }
+  if (act === 'accout') { EDF = ''; AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; closeCrop(); window.noelAuth.signOut(); return; }
   if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => resetUser(d.id)); return; }
   if (act === 'accdel') { const u = ACC.m[d.id]; if (u) askDelete(`Supprimer le compte de ${u.name} ?`, 'Cette personne ne pourra plus se connecter. Ses plats et ses votes restent, ses achats te seront confiés et son avatar redevient libre.', () => removeUser(d.id)); return; }
-  if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; DFLIP = {}; setMe(n); GUIDE = false; VIEW = 'home'; render(); return; }
-  if (act === 'cfn') { ACCMSG = ''; CONFIRM = ''; FLIP = ''; DFLIP = {}; render(); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
   if (act === 'nav') { ACCMSG = ''; VIEW = d.to; render(); return; }
   if (act === 'tilego') {
     const fk = {ideas: 'ideas', drinks: 'boisson', logi: 'logi'}[d.to];
-    if (fk) FBY[fk] = me;
+    if (fk) FBY[fk] = GUEST ? '' : me;
     VIEW = d.to; render(); return;
   }
   if (act === 'fclear') { FBY[d.k] = ''; render(); return; }
@@ -2617,6 +2700,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
+  if (GUEST) return;
   if (d.f === 'wrow') { W.ing[+d.idx][d.w] = t.value; return; }
   if (d.f === 'wsearch') { W.q = t.value; render(); return; }
   if (d.ing !== undefined) { ingDraft(d.ing)[+d.idx][d.w] = t.value; return; }
@@ -2625,6 +2709,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
+  if (GUEST && d.fby === undefined && d.fcat === undefined) return;
   if (d.f === 'wpeople') {
     const n = parseInt(t.value, 10);
     if (!(n > 0)) { t.value = W.people; return; }
@@ -2652,18 +2737,29 @@ document.addEventListener('change', e => {
   if (d.sugk !== undefined) { SUGG[d.sugk][+d.idx].keep = t.checked; return; }
 });
 
+// Quitter le champ enregistre. Le court délai laisse passer le clic qui a fait quitter le champ
+document.addEventListener('input', e => { if (EDF && e.target.id === 'acc-' + EDF) EDV = e.target.value; });
+document.addEventListener('focusout', e => {
+  const k = EDF;
+  if (!k || e.target.id !== 'acc-' + k) return;
+  setTimeout(() => { if (EDF === k && document.activeElement?.id !== 'acc-' + k) saveField(); }, 200);
+});
 // Fenêtre de confirmation : un clic à côté ou la touche Échap annule
+const closeHelp = () => { document.querySelector('.help-x')?.click(); };
+document.addEventListener('click', e => { if (GUIDE && e.target.dataset && e.target.dataset.helpbg !== undefined) closeHelp(); });
 document.addEventListener('click', e => { if (DEL && e.target.dataset && e.target.dataset.delbg !== undefined) { DEL = null; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ZOOM) { ZOOM = ''; render(); return; }
+  if (e.key === 'Escape' && EDF) { EDF = ''; ACCMSG = ''; render(); return; }
+  if (e.key === 'Escape' && GUIDE) { closeHelp(); return; }
   if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('avphoto')) { e.preventDefault(); $('avfile').click(); return; }
   if (e.key !== 'Enter') return;
   const id = e.target.id || '';
   if (id === 'iname') addIdea();
-  else if (id === 'acc-login') login();
+  else if (id === 'acc-user' || id === 'acc-login') { e.preventDefault(); if (id === 'acc-user' && $('acc-login') && !$('acc-login').value) $('acc-login').focus(); else login(); }
   else if (id === 'acc-name') addUser();
-  else if (id === 'acc-me' || id === 'acc-nick') saveProfile();
+  else if (id === 'acc-me' || id === 'acc-nick') { e.preventDefault(); saveField(); }
   else if (/^(boisson|logi)-(other|q)$/.test(id)) addExtra(id.split('-')[0]);
 });
 
@@ -2702,7 +2798,7 @@ document.addEventListener('keydown', e => {
 
 render();
 initDB();
-setTimeout(() => { if (DBX && !LOADED) { DBNOTE = 'Les données partagées ne répondent pas encore. Patiente un instant.'; render(); } }, 10000);
+setTimeout(() => { if (DBX && UNSUB && !LOADED && !DBNOTE) { DBNOTE = 'Les données partagées ne répondent pas encore. Patiente un instant.'; render(); } }, 10000);
 </script>
 </body>
 </html>
