@@ -56,7 +56,7 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .steps span.on{background:var(--accent);color:#fff;box-shadow:0 4px 10px rgba(181,35,44,.2)}
 .results{max-height:340px;overflow:auto;margin-top:8px;padding-right:6px}
 .banner{background:#fbeeea;border:1px solid #e8c4b8;color:#7a2a20;padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:.92rem}
-.ok-b{border-color:#bcd9c3;background:#eef6f0}
+.ok-b{border-color:#bcd9c3;background:#eef6f0;color:var(--green)}
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .homecard{display:flex;flex-direction:column;gap:8px}
 .homecard:hover{transform:translateY(-2px)}
@@ -68,7 +68,7 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .people-pick button{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fffefb;border:1px solid #eadcc5;border-radius:16px;padding:18px;font-weight:600;font-size:1rem;color:var(--ink);box-shadow:var(--shadow)}
 .people-pick button:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--green)}
 .av{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:#fffefb;box-shadow:0 2px 8px rgba(42,36,32,.16);vertical-align:middle}
-.av svg{width:100%;height:100%;display:block}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
 .av-init{background:var(--soft);color:var(--green);font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.1rem}
 .people-pick .av{width:72px;height:72px}
 .who-h{display:flex;align-items:center;gap:10px}
@@ -246,7 +246,7 @@ select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
 .fc-txt{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:.86rem;line-height:1.35;color:var(--green)}
 .fc-hint{font-size:.78rem;color:var(--muted)}
 .modal-bg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(42,36,32,.45)}
-.modal{width:100%;max-width:360px;margin:0;text-align:center}
+.modal{background:#fffdf8;width:100%;max-width:360px;margin:0;text-align:center}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .pills button{border:1px solid #e2d5bf;background:#fffefb;border-radius:999px;padding:6px 14px;font-weight:500;color:var(--ink)}
 .pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -362,9 +362,16 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
 button.main.danger{background:var(--accent);box-shadow:0 6px 16px rgba(181,35,44,.25)}
 /* Comptes */
-.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:12px 0}
-.avpick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:2px solid #eadcc5;border-radius:14px;background:#fffefb;font-size:.8rem;font-weight:600}
-.avpick .av{width:60px;height:60px}
+.vishide{position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
+.myav{display:flex;align-items:center;gap:14px;margin-top:10px}
+.myav .av{width:72px;height:72px}
+label.avpick{cursor:pointer}
+label.avpick:focus-visible{outline:3px solid rgba(181,35,44,.25);outline-offset:2px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin:10px 0}
+.avpick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:3px;border:2px solid transparent;border-radius:14px;background:none;font-size:.8rem;font-weight:600}
+.avpick .av{width:50px;height:50px}
+.avphoto{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;padding:10px 14px;border-style:dashed;border-color:var(--green);color:var(--green);font-size:.92rem}
+.avphoto .ic{width:26px;height:26px}
 .avpick.on{border-color:var(--green);background:var(--soft)}
 .accrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #e8dcc8}
 .accrow:last-child{border-bottom:0}
@@ -541,6 +548,7 @@ details.card > .addfree > select,details.card > .addfree > input{height:44px;box
 <div class="xhead"><svg class="tree" viewBox="0 0 46 56" aria-hidden="true"><rect x="20" y="46" width="6" height="8" fill="#6b4a2b"/><polygon points="23,2 36,20 30,20 40,34 33,34 44,48 2,48 13,34 6,34 16,20 10,20" fill="#1d5b3a"/><circle class="star" cx="23" cy="2.5" r="2.6" fill="#ffd34d"/><circle class="tl" style="animation-delay:0s" cx="23" cy="15" r="2.2" fill="#ff4d5e"/><circle class="tl" style="animation-delay:.5s" cx="17" cy="25" r="2.2" fill="#ffd34d"/><circle class="tl" style="animation-delay:1s" cx="30" cy="25" r="2.2" fill="#6ab4ff"/><circle class="tl" style="animation-delay:.25s" cx="22" cy="35" r="2.2" fill="#ff8fb1"/><circle class="tl" style="animation-delay:.75s" cx="12" cy="42" r="2.2" fill="#ffd34d"/><circle class="tl" style="animation-delay:1.25s" cx="34" cy="42" r="2.2" fill="#ff4d5e"/></svg><div><h1 id="ptitle">Noël 2026</h1></div><div class="topr"><div class="who" id="who"></div></div></div>
 <p class="sub" id="psub">Du jeudi 24 au dimanche 27 décembre · 7 personnes</p>
 <div class="nav" id="nav"></div>
+<input type="file" id="avfile" class="vishide" accept="image/*" tabindex="-1" aria-label="Choisir une photo">
 <div id="dbnote"></div>
 <div id="view"></div>
 </main>
@@ -618,7 +626,7 @@ const FIREBASE_CONFIG = {
     setAll: m => rtdb.ref('members').set(clean(m)),
     patch: m => rtdb.ref().update(m),
     // Réserve un avatar : l'avatar et le compte sont écrits ensemble, les règles refusent un avatar déjà pris
-    claim: k => { const u = auth.currentUser.uid; return rtdb.ref().update({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}); },
+    claim: (k, photo) => { const u = auth.currentUser.uid; return rtdb.ref().update(Object.assign({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}, photo ? {['photos/' + u]: {d: photo}} : {})); },
     async changePassword(old, pw){
       const u = auth.currentUser;
       await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, old));
@@ -672,6 +680,7 @@ const ICO = {
   plat: svgI('<path d="M3 17.5h18"/><path d="M5 17.5a7 7 0 0 1 14 0"/><path d="M12 7v1.5"/><circle cx="12" cy="5.5" r="1.5"/>'),
   dessert: svgI('<path d="M8.5 12.5h7l-3.5 8.5z"/><path d="M7 12.5a5 5 0 0 1 10 0z"/><path d="M10 8.5a2 2 0 0 1 4 0"/>'),
   petitdej: svgI('<path d="M4 9.5h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/>'),
+  camera: svgI('<path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
   lock: svgI('<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
   heart: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
   heartOn: svgI('<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>', true)
@@ -726,14 +735,85 @@ const AV = {
   Martin: {bg:'#fff3c4', body:'#9ccfe0', back:'', brow:'#c9a06b', top:'<path d="M38 33 Q44 27 50 29 Q56 27 62 33 Q58 30 50 31 Q42 30 38 33 Z" fill="#d8b07a"/><path d="M47 27 Q50 22 53 27" stroke="#d8b07a" stroke-width="1.6" fill="none"/>', ex: EYES},
   Benjamin: {bg:'#dfeaf5', body:'#3d6f9e', back:'', top:'<path d="M37 36 Q39 28 50 28 Q61 28 63 36 Q56 31 50 31 Q44 31 37 36 Z" fill="#5a4030"/>', ex: EYES + '<path d="M42 57 Q50 53 58 57 L57 59.5 Q50 56 43 59.5 Z" fill="#5a4030"/>'}
 };
-// Avatars en plus, pour les nouvelles personnes
-AV.AvatarA = Object.assign({}, AV.Nolwenn, {bg:'#eadff3', body:'#6b4a8a', back: AV.Nolwenn.back.replace('#c4935f', '#a3452c'), top: AV.Nolwenn.top.replace('#c4935f', '#a3452c')});
-AV.AvatarB = Object.assign({}, AV.Benjamin, {bg:'#dff0e0', body:'#1d5b3a', top: AV.Gilles.top.replace('#eeeeee', '#3b2a1e'), ex: EYES + GLASSES});
-AV.AvatarC = Object.assign({}, AV.Dina, {bg:'#f7ecc9', body:'#c98a1b', back: LONG('#d8b45f'), top: AV.Dina.top.replace('#1a1a1a', '#d8b45f'), ex: EYES + GLASSES});
-AV.AvatarD = Object.assign({}, AV.Gilles, {bg:'#fbe3cf', body:'#8a4a1c', top: AV.Gilles.top.replace('#eeeeee', '#b5622d')});
-AV.AvatarE = Object.assign({}, AV.Béatrice, {bg:'#dceef3', body:'#1f5d70', back: AV.Béatrice.back.replace('#6b4a2e', '#c9c4bd'), top: '<path d="M34 40 Q35 27 50 26 Q65 27 66 40 Q56 33 50 33 Q40 33 34 40 Z" fill="#c9c4bd"/>', ex: EYES});
-AV.AvatarF = Object.assign({}, AV.Maxime, {bg:'#f6dcd9', body:'#8e1b22', top: AV.Gilles.top.replace('#eeeeee', '#1a1a1a'), ex: EYES});
-const AVATARS = ['Béatrice','Dina','Margaux','Nolwenn','Benjamin','Gilles','Maxime','AvatarA','AvatarB','AvatarC','AvatarD','AvatarE','AvatarF'];
+// Avatars proposés avec les comptes : genres, âges et origines variés, sans prénom
+// [identifiant, description, peau, cheveux, coiffure, vêtement, fond, options]
+// options : k enfant, b bébé, s senior, g lunettes, m moustache, B barbe
+const PEAU = {a:'#f7d3b8', b:'#eebd94', c:'#d39a6a', d:'#a86b42', e:'#7a4a2c', f:'#553220'};
+const AVATARS2 = [
+  ['v01','Femme aux longs cheveux bruns','a','#6b4229','long','#b5545a','#f6e7dc',''],
+  ['v02','Homme noir barbu','e','#17120f','ras','#d6a632','#e3efdc','B'],
+  ['v03','Femme portant un foulard','c','#2f6f73','foulard','#24555a','#f7ecc9',''],
+  ['v04','Homme blond','a','#d9b064','court','#3d6f9e','#dfeaf5',''],
+  ['v05','Femme noire aux cheveux afro','e','#1d1512','afro','#c8553d','#fbe3cf',''],
+  ['v06','Homme brun barbu à la peau mate','c','#1f1712','court','#3f6b4f','#e3efdc','B'],
+  ['v07','Femme asiatique au carré noir','b','#17151a','carre','#7a5ba6','#eadff3',''],
+  ['v08','Homme aux cheveux bouclés','d','#2a1b13','boucles','#c98a1b','#f7ecc9',''],
+  ['v09','Femme rousse à lunettes','a','#b4532a','carre','#1f5d70','#dceef3','g'],
+  ['v10','Homme asiatique','b','#1b191c','raie','#8e1b22','#f6dcd9',''],
+  ['v11','Femme aux longs cheveux noirs, peau mate','c','#1c1411','long','#d06a8a','#f6dcd9',''],
+  ['v12','Homme noir au crâne rasé','f','','chauve','#3d6f9e','#dfeaf5',''],
+  ['v13','Femme noire aux tresses','d','#1a1210','tresses','#1d5b3a','#dff0e0',''],
+  ['v14','Homme châtain barbu à lunettes','a','#7a4e2d','raie','#5b3a7a','#eadff3','gB'],
+  ['v15','Femme âgée au chignon gris','a','#c9c5c0','chignon','#7a5ba6','#f3efe4','sg'],
+  ['v16','Homme âgé au crâne dégarni','a','#d8d5d0','couronne','#1f5d70','#dceef3','sm'],
+  ['v17','Femme noire âgée aux cheveux gris','e','#b9b5b0','boucles','#b5232c','#fbe3cf','sg'],
+  ['v18','Homme âgé à la barbe blanche, peau mate','c','#e4e1dc','court','#6b4a2e','#f7ecc9','sB'],
+  ['v19','Petite fille rousse à couettes','a','#c4622d','couettes','#2a7a4e','#dff0e0','k'],
+  ['v20','Petit garçon noir','e','#17120f','ras','#e08a2e','#dceef3','k'],
+  ['v21','Petite fille aux longs cheveux noirs, peau mate','c','#1c1411','long','#e07a9a','#eadff3','k'],
+  ['v22','Petit garçon blond','a','#e3c078','court','#b5232c','#fbe3cf','k'],
+  ['v23','Petite fille noire à deux chignons','e','#1a1210','macarons','#f0c04a','#f6dcd9','k'],
+  ['v24','Petit garçon brun, peau mate','c','#231812','boucles','#3d6f9e','#e3efdc','k'],
+  ['v25','Petite fille asiatique au carré','b','#17151a','carre','#c8553d','#f7ecc9','k'],
+  ['v26','Petit garçon asiatique à lunettes','b','#1b191c','court','#1d5b3a','#dfeaf5','kg'],
+  ['v27','Bébé à la peau claire','a','#d9b98c','meche','#9ccfe0','#fff3c4','b'],
+  ['v28','Bébé à la peau noire','e','#1d1512','meche','#f0c04a','#dff0e0','b']
+];
+const AV2 = Object.fromEntries(AVATARS2.map(a => [a[0], a]));
+const AVATARS = AVATARS2.map(a => a[0]);
+function drawAvatar2([, , sk, h, style, shirt, bg, o]){
+  const has = x => o.includes(x), kid = has('k') || has('b');
+  const skin = PEAU[sk], dark = 'def'.includes(sk);
+  const cap = `<path d="M33.5 45 Q32 25 50 25 Q68 25 66.5 45 Q63 36 56 34.5 Q46 37 38 34.5 Q35 38 33.5 45 Z" fill="${h}"/>`;
+  const dots = (pts, r) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${h}"/>`).join('');
+  const S = {
+    long: [`<path d="M29 48 Q27 20 50 20 Q73 20 71 48 L74 82 Q62 86 60 70 L40 70 Q38 86 26 82 Z" fill="${h}"/>`, `<path d="M33.5 46 Q32 25 50 25 Q68 25 66.5 46 Q64 36 51 31 Q38 36 33.5 46 Z" fill="${h}"/>`],
+    carre: [`<path d="M30 46 Q28 21 50 21 Q72 21 70 46 L70 63 Q64 67 60 62 L40 62 Q36 67 30 63 Z" fill="${h}"/>`, `<path d="M33.5 43 Q32 25 50 25 Q68 25 66.5 43 Q58 38.5 50 38.5 Q42 38.5 33.5 43 Z" fill="${h}"/>`],
+    court: ['', cap],
+    raie: ['', `<path d="M33.5 45 Q31 24 51 24 Q69 24 66.5 45 Q65 36 60 33 Q50 38 41 31 Q35 36 33.5 45 Z" fill="${h}"/>`],
+    ras: ['', `<path d="M34 42 Q33 27 50 27 Q67 27 66 42 Q63 34.5 50 34 Q37 34.5 34 42 Z" fill="${h}"/>`],
+    chauve: ['', '<path d="M42 32 Q47 29 53 30" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" fill="none" stroke-linecap="round"/>'],
+    couronne: ['', `<path d="M34.6 38 Q30 44 34 52 L36.5 45 Z M65.4 38 Q70 44 66 52 L63.5 45 Z" fill="${h}"/>`],
+    afro: [`<circle cx="50" cy="38" r="25" fill="${h}"/>`, `<path d="M33.5 44 Q34 27 50 27 Q66 27 66.5 44 Q60 35 50 35 Q40 35 33.5 44 Z" fill="${h}"/>`],
+    boucles: ['', dots([[35,40],[36,33],[41,28],[47,25.5],[54,25.5],[60,28.5],[64,33.5],[65.5,40],[44,31],[51,30.5],[58,32]], 4.8)],
+    tresses: [`<path d="M30 46 Q28 20 50 20 Q72 20 70 46 Z" fill="${h}"/>` + [29,34.5,65.5,71].map(x => [46,52,58,64,70,76].map(y => `<ellipse cx="${x}" cy="${y}" rx="2.9" ry="3.6" fill="${h}"/>`).join('')).join(''), cap + '<path d="M50 25 L50 34" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>'],
+    chignon: [`<circle cx="50" cy="20" r="8" fill="${h}"/><path d="M31 47 Q30 22 50 22 Q70 22 69 47 Z" fill="${h}"/>`, `<path d="M33.5 44 Q33 26 50 26 Q67 26 66.5 44 Q62 34 50 32 Q38 34 33.5 44 Z" fill="${h}"/>`],
+    couettes: [`<ellipse cx="27" cy="50" rx="7" ry="13" fill="${h}"/><ellipse cx="73" cy="50" rx="7" ry="13" fill="${h}"/><circle cx="31" cy="39" r="2.6" fill="#fff"/><circle cx="69" cy="39" r="2.6" fill="#fff"/>`, cap],
+    macarons: [`<circle cx="33" cy="26" r="9" fill="${h}"/><circle cx="67" cy="26" r="9" fill="${h}"/>`, cap],
+    meche: ['', `<path d="M44 29 Q50 20 56 26 Q52 25 53 31 Q48 27 44 29 Z" fill="${h}"/>`],
+    foulard: [`<path d="M28 50 Q26 19 50 19 Q74 19 72 50 Q73 70 66 82 L34 82 Q27 70 28 50 Z" fill="${h}"/>`, `<path fill-rule="evenodd" d="M31 47 Q30 23 50 23 Q70 23 69 47 Q69 70 50 74 Q31 70 31 47 Z M36.5 47 Q36.5 63 50 64.5 Q63.5 63 63.5 47 Q63 33.5 50 33.5 Q37 33.5 36.5 47 Z" fill="${h}"/><path d="M36 70 Q50 80 65 68" stroke="#000" stroke-opacity=".14" stroke-width="1.6" fill="none"/>`]
+  }[style];
+  const brow = has('s') ? '#a8a29b' : (h && style !== 'foulard' && !has('b') ? h : '#2a1c14');
+  const lip = dark ? '#7d3630' : '#b8615c';
+  const ey = kid ? 48.5 : 46.5, er = kid ? 2.7 : 2.1;
+  const face = `${S[0]}
+    <path d="M43 58 h14 v15 q-7 6 -14 0 Z" fill="${skin}"/><path d="M43 62 q7 6 14 0 v4 q-7 5 -14 0 Z" fill="#000" opacity=".12"/>
+    <path d="M${kid ? 30 : 25} 101 Q${kid ? 31 : 27} 76 43 72.5 Q50 79 57 72.5 Q${kid ? 69 : 73} 76 ${kid ? 70 : 75} 101 Z" fill="${shirt}"/>
+    <ellipse cx="34" cy="48" rx="3" ry="4.4" fill="${skin}"/><ellipse cx="66" cy="48" rx="3" ry="4.4" fill="${skin}"/>
+    <ellipse cx="50" cy="${kid ? 47 : 46.5}" rx="16" ry="${kid ? 17 : 18.5}" fill="${skin}"/>
+    ${has('B') ? `<path d="M34 47 Q34 67 50 67.5 Q66 67 66 47 Q63.5 55 57.5 55.2 Q50 53 42.5 55.2 Q36.5 55 34 47 Z" fill="${h}"/>` : ''}
+    <ellipse cx="40.5" cy="54" rx="3.4" ry="2.1" fill="#e2574f" opacity="${dark ? .16 : .24}"/><ellipse cx="59.5" cy="54" rx="3.4" ry="2.1" fill="#e2574f" opacity="${dark ? .16 : .24}"/>
+    <circle cx="43.5" cy="${ey}" r="${er}" fill="#231813"/><circle cx="56.5" cy="${ey}" r="${er}" fill="#231813"/><circle cx="44.3" cy="${ey - .8}" r=".7" fill="#fff"/><circle cx="57.3" cy="${ey - .8}" r=".7" fill="#fff"/>
+    <path d="M40 ${ey - 5} q3.5 -2 7 -.3 M53 ${ey - 5.3} q3.5 -1.7 7 .3" stroke="${brow}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <path d="M48.6 52.4 q1.4 1.2 2.8 0" stroke="#000" stroke-opacity=".35" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    ${has('m') ? `<path d="M42 57 Q46 53.4 50 55.4 Q54 53.4 58 57 Q54 58 50 57 Q46 58 42 57 Z" fill="${h}"/>` : ''}
+    <path d="M44.6 57.8 Q50 63.4 55.4 57.8 Q50 59.4 44.6 57.8 Z" fill="#fff" stroke="${lip}" stroke-width="1.2" stroke-linejoin="round"/>
+    ${has('s') ? '<path d="M37.6 50.6 l-1.8 1 M62.4 50.6 l1.8 1 M41.6 54.4 q-1.4 1.8 -1 3.6 M58.4 54.4 q1.4 1.8 1 3.6 M45 36.8 q5 -1 10 0" stroke="#000" stroke-opacity=".25" stroke-width=".9" fill="none" stroke-linecap="round"/>' : ''}
+    ${S[1]}
+    ${has('g') ? `<g fill="#fff" fill-opacity=".18" stroke="#2a2420" stroke-width="1.4"><circle cx="43.5" cy="${ey}" r="5"/><circle cx="56.5" cy="${ey}" r="5"/><path d="M48.5 ${ey} h3" fill="none"/></g>` : ''}`;
+  const t = has('b') ? 'translate(50 57) scale(.95) translate(-50 -50)' : has('k') ? 'translate(50 57) scale(.87) translate(-50 -50)' : 'translate(0 2)';
+  return `<span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bg}"/><g transform="${t}">${face}</g></svg></span>`;
+}
 // Chiens : Scoop (cocker) et Joker (Yorkshire)
 const DOGS = {
   Scoop: {bg:'#f4ead8', fur:'#1e1a18', light:'#8a5a33', ear:'#141210', collar:'#c2423a'},
@@ -764,8 +844,15 @@ const DOG_NAMES = ['Scoop','Joker'];
 function avatarHTML(p){
   if (!ACC.on || (DECOR.includes(p) && !PEOPLE.includes(p))) return drawAvatar(p);
   const u = Object.values(ACC.m).find(x => x.name === p);
-  return u && u.avatar ? drawAvatar(u.avatar) : `<span class="av av-init">${esc(String(p).charAt(0))}</span>`;
+  const uid = u && u.avatar && Object.keys(ACC.m).find(k => ACC.m[k] === u);
+  if (uid && isPhoto(u.avatar) && photoOf(uid)) return photoHTML(photoOf(uid));
+  return u && AV2[u.avatar] ? drawAvatar2(AV2[u.avatar]) : `<span class="av av-init">${esc(String(p).charAt(0))}</span>`;
 }
+// Photos : enregistrées à part, lisibles seulement une fois connecté (l'écran de connexion montre l'initiale)
+const isPhoto = a => String(a || '').startsWith('photo-');
+const okPhoto = d => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d || '') ? d : '';
+const photoOf = uid => okPhoto((PHOTOS_DOCS[uid] || {}).d);
+const photoHTML = d => `<span class="av"><img src="${d}" alt=""></span>`;
 function drawAvatar(p){
   if (DOG_NAMES.includes(p)) return dogHTML(p);
   const a = AV[p];
@@ -969,7 +1056,7 @@ const setMe = p => { me = p; try { localStorage.setItem('noel-me', p); } catch (
 let VIEW = 'home';
 let W = newW();
 function newW(){ return {slot: 0, type: 'plat', name: '', free: false, recipeId: '', ideaId: '', ing: [], people: 7, step: 3, msg: ''}; }
-let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {};
+let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {}, PHOTOS_DOCS = {};
 let LOADED = false, DBNOTE = '', DBX = null, cols = {};
 let OPEN_D = {};
 // Cartes retournables sur l'écran d'identification : un clic retourne, un second clic confirme
@@ -1016,7 +1103,7 @@ const PERSON_TXT = {Béatrice: '« Tant que je suis avec mes enfants, tout va bi
 function flipCard(p){
   const on = FLIP === p;
   const back = PERSON_TXT[p] || (ACC.on ? 'Bienvenue !' : 'Phrase à venir.');
-  return `<button type="button" class="fc" data-act="who" data-name="${esc(p)}" aria-label="${esc(p)}"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(back)}</span><span class="fc-hint">${on ? 'Clique encore pour confirmer que c’est bien toi.' : 'Clique sur la carte pour la retourner'}</span></span></span></button>`;
+  return `<button type="button" class="fc" data-act="who" data-name="${esc(p)}" aria-label="${esc(p)}"><span class="fcin${on ? ' on' : ''}"><span class="fc-face fc-front">${avatarHTML(p)}<span>${esc(p)}${nickOf(p) ? `<br><span class="when">${esc(nickOf(p))}</span>` : ''}</span></span><span class="fc-face fc-back"><span class="fc-txt">${esc(back)}</span><span class="fc-hint">${on ? 'Clique encore pour confirmer que c’est bien toi.' : 'Clique sur la carte pour la retourner'}</span></span></span></button>`;
 }
 function decorCard(p){
   const on = !!DFLIP[p];
@@ -1031,6 +1118,9 @@ const isAdmin = () => !!window.noelAuth && (ACC.on ? !!(ACC.m[ACC.uid] && ACC.m[
 // Personne qui achète par défaut : l'auteur du plat, ou moi si son compte n'existe plus
 const payer = p => PEOPLE.includes(p) ? p : me;
 function onAccounts(m, uid){
+  const sameUser = !!uid && uid === ACC.uid;
+  // Au moment de l'activation, on reprend les données avec le compte (et les photos)
+  if (!!m !== ACC.on) unsubscribe();
   ACC = {wait: false, on: !!m, uid, m: m || {}};
   if (ACC.on) {
     PEOPLE = Object.values(ACC.m).sort((a, b) => (a.o || 0) - (b.o || 0)).map(x => x.name);
@@ -1038,12 +1128,48 @@ function onAccounts(m, uid){
     const mine = ACC.m[uid];
     if (uid && !mine) { ACCMSG = 'Ce compte n’est plus actif. Demande un nouvel accès à l’administrateur.'; window.noelAuth.signOut(); }
     const name = mine ? mine.name : '';
-    if (name !== me) { me = name; VIEW = 'home'; CONFIRM = ''; FLIP = ''; DFLIP = {}; IEDIT = ''; ADDPANEL = ''; }
+    if (name && uid) carryLocal(uid, name);
+    if (name !== me && name && sameUser) { me = name; doneCache = null; }
+    else if (name !== me) { me = name; VIEW = 'home'; CONFIRM = ''; FLIP = ''; DFLIP = {}; IEDIT = ''; ADDPANEL = ''; }
     DBNOTE = '';
     if (me) subscribe(); else unsubscribe();
   } else { PEOPLE = BASE_PEOPLE.slice(); subscribe(); }
   render();
 }
+// Cases cochées et guide déjà vu sont rangés par prénom sur l'appareil : ils suivent un changement de prénom
+function carryLocal(uid, name){
+  try {
+    const old = localStorage.getItem('noel-name-' + uid);
+    if (old && old !== name) ['noel-done-', 'noel-seen-', 'noel-guide-'].forEach(k => {
+      const v = localStorage.getItem(k + old);
+      if (v !== null) localStorage.setItem(k + name, v);
+    });
+    localStorage.setItem('noel-name-' + uid, name);
+  } catch (e) {}
+}
+const okName = n => /^\p{L}[\p{L} '’-]{1,19}$/u.test(n);
+// Mon profil : le nouveau prénom est repris partout (plats, votes, achats) en un seul enregistrement
+function saveProfile(){
+  const name = ($('acc-me')?.value || '').trim().replace(/\s+/g, ' '), nick = ($('acc-nick')?.value || '').trim().slice(0, 20);
+  const old = me, uid = ACC.uid;
+  if (!okName(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return; }
+  if (Object.keys(ACC.m).some(k => k !== uid && norm(ACC.m[k].name) === norm(name))) { ACCMSG = name + ' est déjà pris par une autre personne.'; render(); return; }
+  const m = {['members/' + uid + '/nick']: nick || null};
+  if (name !== old) {
+    m['members/' + uid + '/name'] = name;
+    const fields = (root, docs) => Object.keys(docs).forEach(id => {
+      ['by', 'to', 'saisi'].forEach(f => { if (docs[id][f] === old) m[root + '/' + id + '/' + f] = name; });
+      (docs[id].ing || []).forEach((x, j) => { if (x && x.to === old) m[root + '/' + id + '/ing/' + j + '/to'] = name; });
+    });
+    fields('ideas', IDEAS_DOCS); fields('slots', SLOTS_DOCS); fields('extras', EXTRAS_DOCS);
+    Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === old).forEach(k => {
+      m['votes/' + k] = null;
+      m['votes/' + VOTES_DOCS[k].idea + '__' + name] = Object.assign(clone(VOTES_DOCS[k]), {by: name});
+    });
+  }
+  accRun(async () => { await window.noelAuth.patch(m); ACCMSG = 'Ton profil est enregistré.'; });
+}
+const nickOf = p => { const u = ACC.on && Object.values(ACC.m).find(x => x.name === p); return (u && u.nick) || ''; };
 function accError(e){
   const c = String((e && (e.code || e.message)) || '').toLowerCase();
   if (/wrong-password|invalid-credential|invalid-login/.test(c)) return 'Mot de passe incorrect.';
@@ -1094,7 +1220,7 @@ function activateAccounts(){
 }
 function addUser(){
   const name = ($('acc-name')?.value || '').trim().replace(/\s+/g, ' ');
-  if (!/^\p{L}[\p{L} '’-]{1,19}$/u.test(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return; }
+  if (!okName(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return; }
   if (PEOPLE.some(p => norm(p) === norm(name))) { ACCMSG = name + ' a déjà un compte.'; render(); return; }
   accRun(async () => {
     const code = newPassword();
@@ -1113,7 +1239,13 @@ function resetUser(uid){
     const code = newPassword();
     const a = await window.noelAuth.create(slugOf(u.name), code);
     const m = {['members/' + uid]: null, ['members/' + a.uid]: Object.assign(clone(u), {login: a.login})};
-    if (u.avatar) m['avatars/' + u.avatar] = a.uid;
+    if (isPhoto(u.avatar)) {
+      // La photo suit le compte sous son nouvel identifiant
+      const k = 'photo-' + a.uid, d = photoOf(uid);
+      m['avatars/' + u.avatar] = null; m['photos/' + uid] = null;
+      if (d) { m['members/' + a.uid].avatar = k; m['avatars/' + k] = a.uid; m['photos/' + a.uid] = {d}; }
+      else delete m['members/' + a.uid].avatar;
+    } else if (u.avatar) m['avatars/' + u.avatar] = a.uid;
     await window.noelAuth.patch(m);
     PWS[u.name] = code;
   });
@@ -1135,6 +1267,7 @@ function removeUser(uid){
     }
     const m = {['members/' + uid]: null};
     if (u.avatar) m['avatars/' + u.avatar] = null;
+    if (isPhoto(u.avatar)) m['photos/' + uid] = null;
     await window.noelAuth.patch(m);
     delete PWS[u.name];
   });
@@ -1149,40 +1282,66 @@ function changePassword(){
     ACCMSG = 'Ton mot de passe est changé.';
   });
 }
-// ---------- Avatars : un par compte, choisi à la première connexion, modifiable par l'administrateur ----------
-let AVSEL = '', AVFOR = '';
+// ---------- Avatars : un par compte, choisi à la première connexion, modifiable par la personne ou par l'administrateur ----------
+let AVSEL = '', AVFOR = '', PHOTO = '';
+const avReady = () => AVSEL === 'photo' ? !!PHOTO : freeAvatars().includes(AVSEL);
 const freeAvatars = () => { const taken = new Set(Object.values(ACC.m).map(x => x.avatar).filter(Boolean)); return AVATARS.filter(a => !taken.has(a)); };
 function avatarGrid(){
-  const free = freeAvatars();
-  if (!free.length) return '<p class="when">Plus aucun avatar libre.</p>';
-  return `<div class="avgrid">${free.map((a, i) => { const n = BASE_PEOPLE.includes(a) ? a : ''; return `<button type="button" class="avpick${AVSEL === a ? ' on' : ''}" data-act="avsel" data-k="${esc(a)}" aria-pressed="${AVSEL === a}" aria-label="Avatar ${esc(n || String(i + 1))}">${drawAvatar(a)}${n ? `<span>${esc(n)}</span>` : ''}</button>`; }).join('')}</div>`;
+  const on = AVSEL === 'photo';
+  const photo = `<label for="avfile" role="button" tabindex="0" class="avpick avphoto${on ? ' on' : ''}">${PHOTO ? photoHTML(PHOTO) : ICO.camera}<span>${PHOTO ? 'Changer de photo' : 'Choisir une photo'}</span></label>`;
+  return `<div class="avgrid">${photo}${freeAvatars().map(a => `<button type="button" class="avpick${AVSEL === a ? ' on' : ''}" data-act="avsel" data-k="${a}" aria-pressed="${AVSEL === a}" aria-label="${esc(AV2[a][1])}" title="${esc(AV2[a][1])}">${drawAvatar2(AV2[a])}</button>`).join('')}</div>`;
 }
+// Photo de la bibliothèque : recadrée en carré et réduite sur l'appareil avant l'envoi
+const loadImg = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('photo')); i.src = src; });
+const asDataURL = file => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ko(f.error); f.readAsDataURL(file); });
+async function readPhoto(file){
+  const url = URL.createObjectURL(file);
+  let img;
+  try { img = await loadImg(url).catch(async () => loadImg(await asDataURL(file))); }
+  finally { URL.revokeObjectURL(url); }
+  const w = img.naturalWidth, h = img.naturalHeight, c = Math.min(w, h), k = document.createElement('canvas');
+  k.width = k.height = 240;
+  const g = k.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240);
+  g.drawImage(img, (w - c) / 2, (h - c) * .4, c, c, 0, 0, 240, 240);
+  return k.toDataURL('image/jpeg', .82);
+}
+$('avfile').addEventListener('change', async e => {
+  const input = e.target, f = input.files && input.files[0];
+  if (!f) return;
+  try { PHOTO = okPhoto(await readPhoto(f)); if (!PHOTO) throw 0; AVSEL = 'photo'; ACCMSG = ''; }
+  catch (x) { ACCMSG = 'Cette photo ne peut pas être lue. Essaie avec une autre.'; }
+  input.value = '';
+  render();
+});
 function viewAvatar(){
-  const ok = freeAvatars().includes(AVSEL);
-  return `${ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : ''}<div class="card"><h2>Bienvenue ${esc(me)}, choisis ton avatar</h2><p class="hint-h">Il restera lié à ton compte et personne d’autre ne pourra le prendre. Seul l’administrateur pourra le changer.</p>${avatarGrid()}<div class="actions"><button class="main" data-act="avok"${ok && !ACCBUSY ? '' : ' disabled'}>Choisir cet avatar</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+  const ok = avReady();
+  return `${ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : ''}<div class="card"><h2>Bienvenue ${esc(me)}, choisis ton avatar</h2><p class="hint-h">Prends un dessin ou une photo de toi. Personne d’autre ne pourra prendre le même. Tu pourras en changer plus tard dans « compte », en haut de l’écran.</p>${avatarGrid()}<div class="actions"><button class="main" data-act="avok"${ok && !ACCBUSY ? '' : ' disabled'}>Choisir cet avatar</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
 }
 function claimAvatar(){
   const a = AVSEL;
-  if (!freeAvatars().includes(a)) return;
+  if (!avReady()) return;
   accRun(async () => {
-    try { await window.noelAuth.claim(a); AVSEL = ''; }
+    try { if (a === 'photo') await window.noelAuth.claim('photo-' + ACC.uid, PHOTO); else await window.noelAuth.claim(a); AVSEL = ''; PHOTO = ''; }
     catch (e) { AVSEL = ''; if (/permission/i.test(String((e && (e.code || e.message)) || ''))) { ACCMSG = 'Cet avatar vient d’être pris, ou les règles de la base ne sont pas à jour. Choisis-en un autre.'; return; } throw e; }
   });
 }
-// Fenêtre de l'administrateur : donner un autre avatar, ou laisser la personne choisir à nouveau
+// Changer d'avatar : le sien pour chacun, celui de tous pour l'administrateur
 function avatarModal(){
   const u = ACC.m[AVFOR];
   if (!u) return '';
-  const ok = freeAvatars().includes(AVSEL);
-  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="card modal" style="max-width:460px;max-height:86vh;overflow:auto"><h2 id="av-t">Avatar de ${esc(u.name)}</h2><p class="hint-h" style="margin:6px 0 0">Seuls les avatars encore libres sont proposés.</p>${avatarGrid()}<div class="actions" style="justify-content:center"><button class="ghost" data-act="avclose">Annuler</button><button class="main" data-act="avset"${ok ? '' : ' disabled'}>Enregistrer</button></div>${u.avatar && AVFOR !== ACC.uid ? `<p style="margin:14px 0 0"><button class="link" data-act="avfree">Laisser ${esc(u.name)} choisir à nouveau</button></p>` : ''}</div></div>`;
+  const ok = avReady();
+  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="card modal" style="max-width:460px;max-height:86vh;overflow:auto"><h2 id="av-t">${AVFOR === ACC.uid ? 'Changer mon avatar' : 'Avatar de ' + esc(u.name)}</h2><p class="hint-h" style="margin:6px 0 0">Seuls les avatars encore libres sont proposés.</p>${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}${avatarGrid()}<div class="actions" style="justify-content:center"><button class="ghost" data-act="avclose">Annuler</button><button class="main" data-act="avset"${ok ? '' : ' disabled'}>Enregistrer</button></div>${u.avatar && AVFOR !== ACC.uid ? `<p style="margin:14px 0 0"><button class="link" data-act="avfree">Laisser ${esc(u.name)} choisir à nouveau</button></p>` : ''}</div></div>`;
 }
 function setAvatar(uid, a){
-  const u = ACC.m[uid];
-  AVFOR = ''; AVSEL = '';
+  const u = ACC.m[uid], photo = a === 'photo' ? PHOTO : '';
+  AVFOR = ''; AVSEL = ''; PHOTO = '';
   if (!u) return;
+  if (photo) a = 'photo-' + uid;
   const m = {['members/' + uid + '/avatar']: a};
   if (u.avatar) m['avatars/' + u.avatar] = null;
   if (a) m['avatars/' + a] = uid;
+  if (photo || isPhoto(u.avatar)) m['photos/' + uid] = photo ? {d: photo} : null;
   accRun(() => window.noelAuth.patch(m));
 }
 async function copyCodes(){
@@ -1192,7 +1351,7 @@ async function copyCodes(){
 }
 function viewAccounts(){
   const dis = ACCBUSY ? ' disabled' : '';
-  const msg = ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : '';
+  const msg = ACCMSG ? `<div class="banner${/enregistré\.|changé\.|copiés\./.test(ACCMSG) ? ' ok-b' : ''}" role="status">${esc(ACCMSG)}</div>` : '';
   if (!ACC.on) {
     if (!isAdmin()) return '<p class="when">Les comptes ne sont pas activés.</p>';
     return `${msg}<div class="card"><h2>Activer les mots de passe</h2><p class="hint-h">Chaque personne aura son mot de passe pour se connecter. Tu seras l’administrateur : tu pourras ajouter ou supprimer des utilisateurs. Les plats, votes et listes ne changent pas.</p>
@@ -1201,10 +1360,15 @@ function viewAccounts(){
       <div class="actions"><button class="main" data-act="accon"${dis}>${ACCBUSY ? 'Création des comptes…' : 'Activer les comptes'}</button></div></div>`;
   }
   const codes = Object.keys(PWS).length ? `<div class="card" style="border:1.5px solid var(--gold);background:#fff4d9"><h2>Mots de passe à transmettre</h2><p class="hint-h">Copie-les maintenant : ils ne seront plus affichés une fois la page fermée.</p>${Object.entries(PWS).map(([n, c]) => `<div class="pwrow"><span>${esc(n)}</span><b>${esc(c)}</b></div>`).join('')}<div class="actions"><button class="main" data-act="acccopy">Tout copier</button></div></div>` : '';
-  const users = isAdmin() ? `<div class="card"><h2>Utilisateurs</h2>${Object.keys(ACC.m).sort((a, b) => (ACC.m[a].o || 0) - (ACC.m[b].o || 0)).map(uid => { const u = ACC.m[uid]; return `<div class="accrow">${avatarHTML(u.name)}<div><b>${esc(u.name)}</b>${u.admin ? '<div class="when">Administrateur</div>' : ''}</div><span class="iacts"><button class="iicon" data-act="avedit" data-id="${esc(uid)}" title="Changer l’avatar" aria-label="Changer l’avatar de ${esc(u.name)}"${dis}>${ICO.pen}</button>${uid === ACC.uid ? '' : `<button class="iicon" data-act="accreset" data-id="${esc(uid)}" title="Nouveau mot de passe" aria-label="Nouveau mot de passe pour ${esc(u.name)}"${dis}>${ICO.lock}</button><button class="iicon iicon-del" data-act="accdel" data-id="${esc(uid)}" title="Supprimer" aria-label="Supprimer ${esc(u.name)}"${dis}>${ICO.trash}</button>`}</span></div>`; }).join('')}
+  const users = isAdmin() ? `<div class="card"><h2>Utilisateurs</h2>${Object.keys(ACC.m).sort((a, b) => (ACC.m[a].o || 0) - (ACC.m[b].o || 0)).map(uid => { const u = ACC.m[uid]; return `<div class="accrow">${avatarHTML(u.name)}<div><b>${esc(u.name)}</b>${u.nick ? `<div class="when">${esc(u.nick)}</div>` : ''}${u.admin ? '<div class="when">Administrateur</div>' : ''}</div><span class="iacts"><button class="iicon" data-act="avedit" data-id="${esc(uid)}" title="Changer l’avatar" aria-label="Changer l’avatar de ${esc(u.name)}"${dis}>${ICO.pen}</button>${uid === ACC.uid ? '' : `<button class="iicon" data-act="accreset" data-id="${esc(uid)}" title="Nouveau mot de passe" aria-label="Nouveau mot de passe pour ${esc(u.name)}"${dis}>${ICO.lock}</button><button class="iicon iicon-del" data-act="accdel" data-id="${esc(uid)}" title="Supprimer" aria-label="Supprimer ${esc(u.name)}"${dis}>${ICO.trash}</button>`}</span></div>`; }).join('')}
       <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
       <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
-  return `${msg}${codes}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+  const self = ACC.m[ACC.uid] || {};
+  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
+    <label class="lbl" for="acc-me" style="margin-top:14px">Mon prénom</label><input type="text" id="acc-me" class="wide accfield" maxlength="20" value="${esc(me)}" autocomplete="off">
+    <label class="lbl" for="acc-nick">Nom de mon avatar (facultatif)</label><input type="text" id="acc-nick" class="wide accfield" maxlength="20" value="${esc(self.nick || '')}" placeholder="Ex. Super Tata" autocomplete="off">
+    <div class="actions" style="margin-top:4px"><button class="main" data-act="accme"${dis}>Enregistrer</button></div></div>`;
+  return `${msg}${codes}${mine}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
 }
 function passwordModal(){
   return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pw-t"><div class="card modal"><h2 id="pw-t">Bonjour ${esc(CONFIRM)}</h2><label class="lbl" for="acc-login" style="margin-top:10px">Ton mot de passe</label><input type="password" id="acc-login" class="wide" autocomplete="current-password">${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}<div class="actions" style="justify-content:center"><button class="ghost" data-act="cfn">Retour</button><button class="main" data-act="cfy"${ACCBUSY ? ' disabled' : ''}>Se connecter</button></div><p class="when" style="margin:12px 0 0">Mot de passe oublié ? Demande-en un nouveau à l’administrateur.</p></div></div>`;
@@ -1244,14 +1408,14 @@ async function initDB(){
     render(); return;
   }
   DBX = db;
-  cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes')};
+  cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes'), photos: db.collection('photos')};
   if (window.noelAuth) window.noelAuth.watch(onAccounts); else subscribe();
 }
 let UNSUB = null;
 function unsubscribe(){
   if (UNSUB) UNSUB.forEach(f => { if (typeof f === 'function') f(); });
   UNSUB = null; LOADED = false;
-  SLOTS_DOCS = {}; EXTRAS_DOCS = {}; IDEAS_DOCS = {}; VOTES_DOCS = {};
+  SLOTS_DOCS = {}; EXTRAS_DOCS = {}; IDEAS_DOCS = {}; VOTES_DOCS = {}; PHOTOS_DOCS = {};
 }
 function subscribe(){
   if (UNSUB) return;
@@ -1270,6 +1434,7 @@ function subscribe(){
   sub('extras', o => EXTRAS_DOCS = o, 'listes');
   sub('ideas', o => IDEAS_DOCS = o, 'idées');
   sub('votes', o => VOTES_DOCS = o, 'votes');
+  if (ACC.on) sub('photos', o => PHOTOS_DOCS = o, 'photos');
 }
 // Ne pas redessiner pendant la saisie d'un créneau
 function refresh(){ if (VIEW === 'place' && W.step === 3) return; render(); }
@@ -1617,6 +1782,7 @@ function render(){
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
   const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', ''], accounts: ['Comptes', '']};
+  if (ACC.on && !isAdmin()) PAGE.accounts[0] = 'Mon compte';
   const [pt, ps] = PAGE[VIEW] || PAGE.home;
   document.body.classList.toggle('inner', VIEW !== 'home' || !me);
   document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
@@ -1624,7 +1790,7 @@ function render(){
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
-  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (AVFOR && isAdmin() ? avatarModal() : '');
+  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (AVFOR && ACC.on && (AVFOR === ACC.uid || isAdmin()) ? avatarModal() : '');
   if (ACC.wait) { $('who').innerHTML = ''; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="when">Chargement…</p>'; return; }
   if (!me && ACC.on) {
     const pw = $('acc-login')?.value || '', had = !!$('acc-login');
@@ -2235,15 +2401,16 @@ document.addEventListener('click', e => {
   if (act === 'cfy' && ACC.on) { login(); return; }
   if (act === 'accon') { activateAccounts(); return; }
   if (act === 'accadd') { addUser(); return; }
+  if (act === 'accme') { saveProfile(); return; }
   if (act === 'accpw') { changePassword(); return; }
   if (act === 'acccopy') { copyCodes(); return; }
   if (act === 'avsel') { AVSEL = d.k; const y = document.querySelector('.modal')?.scrollTop || 0; render(); const mo = document.querySelector('.modal'); if (mo) mo.scrollTop = y; return; }
   if (act === 'avok') { claimAvatar(); return; }
-  if (act === 'avedit') { AVFOR = d.id; AVSEL = ''; render(); return; }
-  if (act === 'avclose') { AVFOR = ''; AVSEL = ''; render(); return; }
-  if (act === 'avset') { if (freeAvatars().includes(AVSEL)) setAvatar(AVFOR, AVSEL); return; }
+  if (act === 'avedit') { AVFOR = d.id; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
+  if (act === 'avclose') { AVFOR = ''; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
+  if (act === 'avset') { if (avReady()) setAvatar(AVFOR, AVSEL); return; }
   if (act === 'avfree') { setAvatar(AVFOR, null); return; }
-  if (act === 'accout') { AVSEL = ''; PWS = {}; ACCMSG = ''; window.noelAuth.signOut(); return; }
+  if (act === 'accout') { AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; window.noelAuth.signOut(); return; }
   if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => resetUser(d.id)); return; }
   if (act === 'accdel') { const u = ACC.m[d.id]; if (u) askDelete(`Supprimer le compte de ${u.name} ?`, 'Cette personne ne pourra plus se connecter. Ses plats et ses votes restent, ses achats te seront confiés et son avatar redevient libre.', () => removeUser(d.id)); return; }
   if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; DFLIP = {}; setMe(n); GUIDE = false; VIEW = 'home'; render(); return; }
@@ -2347,11 +2514,13 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => { if (DEL && e.target.dataset && e.target.dataset.delbg !== undefined) { DEL = null; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('avphoto')) { e.preventDefault(); $('avfile').click(); return; }
   if (e.key !== 'Enter') return;
   const id = e.target.id || '';
   if (id === 'iname') addIdea();
   else if (id === 'acc-login') login();
   else if (id === 'acc-name') addUser();
+  else if (id === 'acc-me' || id === 'acc-nick') saveProfile();
   else if (/^(boisson|logi)-(other|q)$/.test(id)) addExtra(id.split('-')[0]);
 });
 
