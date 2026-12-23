@@ -361,6 +361,38 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
 button.main.danger{background:var(--accent);box-shadow:0 6px 16px rgba(181,35,44,.25)}
+/* Invités et photo agrandie */
+.guests{padding:12px 14px;margin-bottom:12px}
+.guests h3{font-size:.95rem;margin:0 0 8px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px 4px}
+.guest{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:0;border:0;background:none;font-size:.76rem;font-weight:600;line-height:1.2}
+.guest .av{width:48px;height:48px}
+.guest>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:600px){.ggrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.guest{font-size:.82rem}.guest .av{width:56px;height:56px}}
+.av[data-p]{cursor:zoom-in}
+button .av[data-p],label .av[data-p]{cursor:inherit}
+.zoom{position:fixed;inset:0;z-index:70;width:100%;border:0;border-radius:0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(30,24,20,.82);cursor:zoom-out}
+.zoom .av{width:min(78vw,340px);height:min(78vw,340px);font-size:6rem;animation:zoomIn .22s var(--ease);box-shadow:0 14px 44px rgba(0,0,0,.4)}
+.zoom:active{transform:none}
+.zoom b{color:#fff;font-size:1.5rem;font-weight:700}
+.zoom span.znick{color:#f3e6cf;font-size:1.05rem}
+@keyframes zoomIn{from{transform:scale(.5);opacity:.4}to{transform:none;opacity:1}}
+.hello .who-h>div{flex:1;min-width:0}
+.hello .who-h>.iicon{flex:none;margin-left:auto;width:40px;height:40px}
+.hello .who-h>.iicon svg{width:19px;height:19px}
+.vote-row>.card.hello{display:flex;flex-direction:column;justify-content:center}
+/* Recadrage de la photo */
+.crop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,24,20,.82);overflow:auto;overscroll-behavior:contain}
+.crop .card{width:100%;max-width:400px;margin:auto;text-align:center}
+.cropbox{position:relative;width:min(100%,300px,52vh);aspect-ratio:1;margin:12px auto;border-radius:14px;overflow:hidden;background:#2a2420}
+.cropbox canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.cropbox canvas:active{cursor:grabbing}
+.cropbox canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.cropbox::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(30,24,20,.55),inset 0 0 0 2px #fff;pointer-events:none}
+.croprow{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:.9rem}
+.croprow input{flex:1;min-width:0;height:32px;padding:0;accent-color:var(--green)}
+.avrecrop{grid-column:1/-1;justify-self:center}
+.myav{flex-wrap:wrap}
 /* Comptes */
 .vishide{position:fixed;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none}
 .myav{display:flex;align-items:center;gap:14px;margin-top:10px}
@@ -626,7 +658,7 @@ const FIREBASE_CONFIG = {
     setAll: m => rtdb.ref('members').set(clean(m)),
     patch: m => rtdb.ref().update(m),
     // Réserve un avatar : l'avatar et le compte sont écrits ensemble, les règles refusent un avatar déjà pris
-    claim: (k, photo) => { const u = auth.currentUser.uid; return rtdb.ref().update(Object.assign({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}, photo ? {['photos/' + u]: {d: photo}} : {})); },
+    claim: (k, photo) => { const u = auth.currentUser.uid; return rtdb.ref().update(Object.assign({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}, photo ? {['photos/' + u]: photo} : {})); },
     async changePassword(old, pw){
       const u = auth.currentUser;
       await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, old));
@@ -841,7 +873,8 @@ function dogHTML(p){
 }
 const DOG_NAMES = ['Scoop','Joker'];
 // Avatar d'une personne : avec les comptes, celui qu'elle a choisi (son initiale en attendant)
-function avatarHTML(p){
+function avatarHTML(p){ return faceOf(p).replace('<span class="av', `<span data-p="${esc(p)}" class="av`); }
+function faceOf(p){
   if (!ACC.on || (DECOR.includes(p) && !PEOPLE.includes(p))) return drawAvatar(p);
   const u = Object.values(ACC.m).find(x => x.name === p);
   const uid = u && u.avatar && Object.keys(ACC.m).find(k => ACC.m[k] === u);
@@ -852,6 +885,8 @@ function avatarHTML(p){
 const isPhoto = a => String(a || '').startsWith('photo-');
 const okPhoto = d => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d || '') ? d : '';
 const photoOf = uid => okPhoto((PHOTOS_DOCS[uid] || {}).d);
+// Fiche complète : photo affichée (d), image d'origine réduite (s) et cadrage (c), pour pouvoir la recadrer plus tard
+const photoDoc = uid => { const p = PHOTOS_DOCS[uid] || {}, d = okPhoto(p.d), s = okPhoto(p.s); return d ? Object.assign({d}, s ? {s} : {}, s && p.c ? {c: {x: +p.c.x || .5, y: +p.c.y || .5, z: +p.c.z || 1}} : {}) : null; };
 const photoHTML = d => `<span class="av"><img src="${d}" alt=""></span>`;
 function drawAvatar(p){
   if (DOG_NAMES.includes(p)) return dogHTML(p);
@@ -1241,9 +1276,9 @@ function resetUser(uid){
     const m = {['members/' + uid]: null, ['members/' + a.uid]: Object.assign(clone(u), {login: a.login})};
     if (isPhoto(u.avatar)) {
       // La photo suit le compte sous son nouvel identifiant
-      const k = 'photo-' + a.uid, d = photoOf(uid);
+      const k = 'photo-' + a.uid, d = photoDoc(uid);
       m['avatars/' + u.avatar] = null; m['photos/' + uid] = null;
-      if (d) { m['members/' + a.uid].avatar = k; m['avatars/' + k] = a.uid; m['photos/' + a.uid] = {d}; }
+      if (d) { m['members/' + a.uid].avatar = k; m['avatars/' + k] = a.uid; m['photos/' + a.uid] = d; }
       else delete m['members/' + a.uid].avatar;
     } else if (u.avatar) m['avatars/' + u.avatar] = a.uid;
     await window.noelAuth.patch(m);
@@ -1288,10 +1323,10 @@ const avReady = () => AVSEL === 'photo' ? !!PHOTO : freeAvatars().includes(AVSEL
 const freeAvatars = () => { const taken = new Set(Object.values(ACC.m).map(x => x.avatar).filter(Boolean)); return AVATARS.filter(a => !taken.has(a)); };
 function avatarGrid(){
   const on = AVSEL === 'photo';
-  const photo = `<label for="avfile" role="button" tabindex="0" class="avpick avphoto${on ? ' on' : ''}">${PHOTO ? photoHTML(PHOTO) : ICO.camera}<span>${PHOTO ? 'Changer de photo' : 'Choisir une photo'}</span></label>`;
+  const photo = `<label for="avfile" role="button" tabindex="0" class="avpick avphoto${on ? ' on' : ''}">${PHOTO ? photoHTML(PHOTO.d) : ICO.camera}<span>${PHOTO ? 'Changer de photo' : 'Choisir une photo'}</span></label>${PHOTO || photoDoc(AVFOR) ? `<button type="button" class="ghost avrecrop" data-act="avcrop">${PHOTO ? 'Recadrer cette photo' : 'Recadrer la photo actuelle'}</button>` : ''}`;
   return `<div class="avgrid">${photo}${freeAvatars().map(a => `<button type="button" class="avpick${AVSEL === a ? ' on' : ''}" data-act="avsel" data-k="${a}" aria-pressed="${AVSEL === a}" aria-label="${esc(AV2[a][1])}" title="${esc(AV2[a][1])}">${drawAvatar2(AV2[a])}</button>`).join('')}</div>`;
 }
-// Photo de la bibliothèque : recadrée en carré et réduite sur l'appareil avant l'envoi
+// Photo de la bibliothèque ou de l'appareil : réduite sur l'appareil, puis recadrée par la personne
 const loadImg = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('photo')); i.src = src; });
 const asDataURL = file => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => ko(f.error); f.readAsDataURL(file); });
 async function readPhoto(file){
@@ -1299,24 +1334,88 @@ async function readPhoto(file){
   let img;
   try { img = await loadImg(url).catch(async () => loadImg(await asDataURL(file))); }
   finally { URL.revokeObjectURL(url); }
-  const w = img.naturalWidth, h = img.naturalHeight, c = Math.min(w, h), k = document.createElement('canvas');
-  k.width = k.height = 240;
+  const r = Math.min(1, 960 / Math.max(img.naturalWidth, img.naturalHeight)), k = document.createElement('canvas');
+  k.width = Math.max(1, Math.round(img.naturalWidth * r)); k.height = Math.max(1, Math.round(img.naturalHeight * r));
   const g = k.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 240, 240);
-  g.drawImage(img, (w - c) / 2, (h - c) * .4, c, c, 0, 0, 240, 240);
-  return k.toDataURL('image/jpeg', .82);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, k.width, k.height);
+  g.drawImage(img, 0, 0, k.width, k.height);
+  return k.toDataURL('image/jpeg', .8);
+}
+// Recadrage : hors de #view, pour qu'une mise à jour des données ne l'interrompe pas
+const CROPMAX = 4;
+let closeCrop = () => {};
+async function openCrop(src, c, done){
+  const img = await loadImg(src), w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h);
+  closeCrop();
+  const st = Object.assign({x: .5, y: ((h - side) * .4 + side / 2) / h, z: 1}, c || {});
+  const box = document.createElement('div');
+  box.className = 'crop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'crop-t');
+  box.innerHTML = `<div class="card"><h2 id="crop-t">Recadrer la photo</h2><p class="hint-h" style="margin:6px 0 0">Fais glisser la photo pour la centrer. Écarte deux doigts ou utilise la barre pour zoomer.</p><div class="cropbox"><canvas width="480" height="480" tabindex="0" role="img" aria-label="Photo à recadrer. Flèches pour déplacer, plus et moins pour zoomer."></canvas></div><label class="croprow"><span>Zoom</span><input type="range" min="1" max="${CROPMAX}" step="0.01"></label><div class="actions" style="justify-content:center"><button type="button" class="ghost" data-crop="no">Annuler</button><button type="button" class="ghost" data-crop="reset">Recentrer</button><button type="button" class="main" data-crop="ok">Valider</button></div></div>`;
+  const cv = box.querySelector('canvas'), g = cv.getContext('2d'), zoom = box.querySelector('input');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const draw = () => {
+    st.z = clamp(st.z, 1, CROPMAX);
+    const q = side / st.z;
+    st.x = clamp(st.x, q / 2 / w, 1 - q / 2 / w); st.y = clamp(st.y, q / 2 / h, 1 - q / 2 / h);
+    g.drawImage(img, st.x * w - q / 2, st.y * h - q / 2, q, q, 0, 0, 480, 480);
+    zoom.value = st.z;
+  };
+  // Déplacement en pixels d'écran ; le zoom garde le point (px, py) sous le doigt
+  const unit = () => side / st.z / (cv.clientWidth || 1);
+  const move = (dx, dy) => { const u = unit(); st.x -= dx * u / w; st.y -= dy * u / h; };
+  const zoomAt = (z, px, py) => {
+    const b = cv.getBoundingClientRect(), ox = px - b.left - b.width / 2, oy = py - b.top - b.height / 2;
+    move(-ox, -oy); st.z = clamp(z, 1, CROPMAX); move(ox, oy);
+  };
+  const pts = new Map();
+  const grip = () => { const a = [...pts.values()], n = a.length; return {x: a.reduce((t, p) => t + p.x, 0) / n, y: a.reduce((t, p) => t + p.y, 0) / n, d: n > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0}; };
+  cv.addEventListener('pointerdown', e => { if (pts.size > 1) return; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); });
+  cv.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const a = grip(); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); const b = grip();
+    move(b.x - a.x, b.y - a.y);
+    if (a.d && b.d) zoomAt(st.z * b.d / a.d, b.x, b.y);
+    draw();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, e => pts.delete(e.pointerId)));
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(st.z * Math.exp(-e.deltaY * .002), e.clientX, e.clientY); draw(); }, {passive: false});
+  zoom.addEventListener('input', () => { st.z = +zoom.value; draw(); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeCrop(); return; }
+    if (e.target !== cv) return;
+    const m = {ArrowLeft: [10, 0], ArrowRight: [-10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10]}[e.key];
+    if (m) move(...m); else if (e.key === '+' || e.key === '=') st.z += .1; else if (e.key === '-') st.z -= .1; else return;
+    e.preventDefault(); draw();
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-crop]');
+    if (!b) return;
+    if (b.dataset.crop === 'reset') { st.x = .5; st.y = .5; st.z = 1; draw(); return; }
+    const out = b.dataset.crop === 'ok' ? {d: cv.toDataURL('image/jpeg', .82), s: src, c: {x: +st.x.toFixed(4), y: +st.y.toFixed(4), z: +st.z.toFixed(3)}} : null;
+    closeCrop();
+    if (out) done(out);
+  });
+  const page = document.querySelector('main');
+  closeCrop = () => { box.remove(); page.inert = false; closeCrop = () => {}; };
+  page.inert = true;
+  document.body.append(box);
+  draw(); cv.focus({preventScroll: true});
+}
+const keepCrop = p => { PHOTO = p; AVSEL = 'photo'; ACCMSG = ''; render(); };
+// Photo déjà enregistrée : on repart de l'image d'origine et du dernier cadrage
+function recrop(p, done){
+  if (p) openCrop(p.s || p.d, p.c, done).catch(() => { ACCMSG = 'Cette photo ne peut pas être ouverte. Choisis-en une autre.'; render(); });
 }
 $('avfile').addEventListener('change', async e => {
   const input = e.target, f = input.files && input.files[0];
   if (!f) return;
-  try { PHOTO = okPhoto(await readPhoto(f)); if (!PHOTO) throw 0; AVSEL = 'photo'; ACCMSG = ''; }
-  catch (x) { ACCMSG = 'Cette photo ne peut pas être lue. Essaie avec une autre.'; }
+  try { const s = okPhoto(await readPhoto(f)); if (!s) throw 0; await openCrop(s, null, keepCrop); }
+  catch (x) { ACCMSG = 'Cette photo ne peut pas être lue. Essaie avec une autre.'; render(); }
   input.value = '';
-  render();
 });
 function viewAvatar(){
   const ok = avReady();
-  return `${ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : ''}<div class="card"><h2>Bienvenue ${esc(me)}, choisis ton avatar</h2><p class="hint-h">Prends un dessin ou une photo de toi. Personne d’autre ne pourra prendre le même. Tu pourras en changer plus tard dans « compte », en haut de l’écran.</p>${avatarGrid()}<div class="actions"><button class="main" data-act="avok"${ok && !ACCBUSY ? '' : ' disabled'}>Choisir cet avatar</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+  return `${ACCMSG ? `<div class="banner" role="status">${esc(ACCMSG)}</div>` : ''}<div class="card"><h2>Bienvenue ${esc(me)}, choisis ton avatar</h2><p class="hint-h">Prends un dessin ou une photo de toi. Personne d’autre ne pourra prendre le même. Tu pourras en changer plus tard avec le crayon à côté de « Bonjour », sur l’accueil.</p>${avatarGrid()}<div class="actions"><button class="main" data-act="avok"${ok && !ACCBUSY ? '' : ' disabled'}>Choisir cet avatar</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
 }
 function claimAvatar(){
   const a = AVSEL;
@@ -1341,7 +1440,7 @@ function setAvatar(uid, a){
   const m = {['members/' + uid + '/avatar']: a};
   if (u.avatar) m['avatars/' + u.avatar] = null;
   if (a) m['avatars/' + a] = uid;
-  if (photo || isPhoto(u.avatar)) m['photos/' + uid] = photo ? {d: photo} : null;
+  if (photo || isPhoto(u.avatar)) m['photos/' + uid] = photo || null;
   accRun(() => window.noelAuth.patch(m));
 }
 async function copyCodes(){
@@ -1353,7 +1452,7 @@ function viewAccounts(){
   const dis = ACCBUSY ? ' disabled' : '';
   const msg = ACCMSG ? `<div class="banner${/enregistré\.|changé\.|copiés\./.test(ACCMSG) ? ' ok-b' : ''}" role="status">${esc(ACCMSG)}</div>` : '';
   if (!ACC.on) {
-    if (!isAdmin()) return '<p class="when">Les comptes ne sont pas activés.</p>';
+    if (!isAdmin()) return `<div class="card"><h2>Mon compte</h2><div class="myav">${avatarHTML(me)}<b>${esc(me)}</b></div><p class="hint-h" style="margin-top:12px">Tu pourras changer ton prénom, ton avatar ou ta photo et ton mot de passe dès que Maxime aura activé les comptes.</p></div>`;
     return `${msg}<div class="card"><h2>Activer les mots de passe</h2><p class="hint-h">Chaque personne aura son mot de passe pour se connecter. Tu seras l’administrateur : tu pourras ajouter ou supprimer des utilisateurs. Les plats, votes et listes ne changent pas.</p>
       <label class="lbl" for="acc-first">Choisis ton mot de passe (6 caractères minimum)</label><input type="password" id="acc-first" class="wide accfield" autocomplete="new-password">
       <p class="when">Les mots de passe des autres s’afficheront ensuite, pour que tu les leur donnes. Tout le monde devra se reconnecter.</p>
@@ -1364,7 +1463,7 @@ function viewAccounts(){
       <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
       <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
   const self = ACC.m[ACC.uid] || {};
-  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
+  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button>${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button class="ghost" data-act="mycrop"${dis}>Recadrer ma photo</button>` : ''}</div>
     <label class="lbl" for="acc-me" style="margin-top:14px">Mon prénom</label><input type="text" id="acc-me" class="wide accfield" maxlength="20" value="${esc(me)}" autocomplete="off">
     <label class="lbl" for="acc-nick">Nom de mon avatar (facultatif)</label><input type="text" id="acc-nick" class="wide accfield" maxlength="20" value="${esc(self.nick || '')}" placeholder="Ex. Super Tata" autocomplete="off">
     <div class="actions" style="margin-top:4px"><button class="main" data-act="accme"${dis}>Enregistrer</button></div></div>`;
@@ -1773,7 +1872,7 @@ function splitHTMLOld(){
 // ---------- Vues ----------
 function render(){
   $('who').innerHTML = me
-    ? `<span>Connecté·e : <b>${esc(me)}</b></span> ${ACC.on ? '<button class="link" data-act="nav" data-to="accounts">compte</button>' : '<button class="link" data-act="chg-who">changer</button>'}`
+    ? `<span>Connecté·e : <b>${esc(me)}</b></span> ${!ACC.on && me === 'Maxime' ? '<button class="link" data-act="chg-who">changer</button>' : ''}`
     : '';
   $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
     const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place'].includes(VIEW) : VIEW === k;
@@ -1782,7 +1881,7 @@ function render(){
   }).join('') : '';
   // Titre affiché : en-tête complet sur l'accueil, titre de la page ailleurs
   const PAGE = {home: ['Noël 2026', ''], ideas: ['Repas', ''], votes: ['Repas', ''], planning: ['Repas', ''], place: ['Repas', ''], drinks: ['Boissons', ''], logi: ['Maison', ''], list: ['Liste', ''], accounts: ['Comptes', '']};
-  if (ACC.on && !isAdmin()) PAGE.accounts[0] = 'Mon compte';
+  if (!isAdmin()) PAGE.accounts[0] = 'Mon compte';
   const [pt, ps] = PAGE[VIEW] || PAGE.home;
   document.body.classList.toggle('inner', VIEW !== 'home' || !me);
   document.body.dataset.zone = {home: 'home', ideas: 'repas', votes: 'repas', planning: 'repas', place: 'repas', drinks: 'boissons', logi: 'logi', list: 'liste'}[VIEW] || 'home';
@@ -1790,7 +1889,7 @@ function render(){
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
-  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (AVFOR && ACC.on && (AVFOR === ACC.uid || isAdmin()) ? avatarModal() : '');
+  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '') + (ZOOM && me ? zoomHTML() : '') + (AVFOR && ACC.on && (AVFOR === ACC.uid || isAdmin()) ? avatarModal() : '');
   if (ACC.wait) { $('who').innerHTML = ''; $('nav').innerHTML = ''; $('view').innerHTML = '<p class="when">Chargement…</p>'; return; }
   if (!me && ACC.on) {
     const pw = $('acc-login')?.value || '', had = !!$('acc-login');
@@ -1840,6 +1939,7 @@ document.addEventListener('toggle', e => { const k = e.target.dataset && e.targe
 function guideCtx(){
   const G = {
     home: ['Comment ça marche ?', 'Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour ' + PEOPLE.length + ' personnes.', [
+      `<b>Les autres convives</b> : touche une photo pour la voir en grand, touche-la encore pour la réduire.${ACC.on ? ' Le crayon à côté de « Bonjour » ouvre ton compte.' : ''}`,
       `<b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).`,
       `<b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.`,
       `<b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.`,
@@ -1933,6 +2033,20 @@ function groupStats(){
   const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
   return {all, mine, ideas: ideas.length, votes, missing, myVotes};
 }
+// Photo d'une personne en grand : un toucher agrandit, un autre réduit
+let ZOOM = '';
+function zoomHTML(){
+  return `<button type="button" class="zoom" data-act="zoomout" aria-label="${esc(ZOOM)}, réduire la photo">${faceOf(ZOOM)}<b>${esc(ZOOM)}</b>${nickOf(ZOOM) ? `<span class="znick">${esc(nickOf(ZOOM))}</span>` : ''}</button>`;
+}
+function guestsHTML(){
+  const others = PEOPLE.filter(p => p !== me);
+  if (!others.length) return '';
+  return `<div class="card guests"><h3>Les autres convives (${others.length})</h3><div class="ggrid">${others.map(p => `<button type="button" class="guest" data-act="zoom" data-name="${esc(p)}" aria-label="Voir ${esc(p)} en grand">${avatarHTML(p)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('.av[data-p]');
+  if (a && !a.closest('button,label')) { ZOOM = a.dataset.p; render(); }
+});
 function viewHome(){
   const myIdeas = Object.keys(IDEAS_DOCS).filter(id => IDEAS_DOCS[id].by === me);
   const myVotes = Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === me).length;
@@ -1945,7 +2059,7 @@ function viewHome(){
   const left = remainingCount();
   const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="tilego" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
   return `
-    <div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2><p class="hint-h">Ici, le résumé de l’ensemble des repas, des boissons et de la logistique de notre événement familial, du 24 au 27 décembre. Ta liste de courses est tout en bas à droite.</p></div></div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
+    <div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2></div>${window.noelAuth ? `<button class="iicon" data-act="nav" data-to="accounts" title="Modifier mon compte" aria-label="Modifier mon compte">${ICO.pen}</button>` : ''}</div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
     <div class="tiles">
       ${tile('list', ICO.cart, 'Liste', left, left ? 'à acheter' : 'tout est acheté', ' hot')}
       ${tile(repasDone() ? 'planning' : 'ideas', ICO.utensils, 'Mes propositions', myIdeas.length, 'repas que j’ai proposés')}
@@ -1953,7 +2067,8 @@ function viewHome(){
       ${tile('drinks', ICO.wine, 'Boissons', drinksN, `article(s) que j'achète`)}
       ${tile('logi', ICO.maison, 'Maison', logiN, `article(s) que j'achète`)}
     </div>
-    ${isAdmin() ? `<div style="text-align:center"><button class="link" data-act="nav" data-to="accounts">${ACC.on ? 'Gérer les comptes' : 'Mettre des mots de passe'}</button></div>` : ''}
+    ${guestsHTML()}
+    ${isAdmin() && !ACC.on ? `<div style="text-align:center"><button class="link" data-act="nav" data-to="accounts">Mettre des mots de passe</button></div>` : ''}
     <details class="card" data-key="home-mine"><summary>Mes repas placés</summary>${mySlots.length ? `<ul class="plain">${mySlots.map(id => `<li>${esc(slotLabel(id))} : <b>${esc(SLOTS_DOCS[id].name)}</b></li>`).join('')}</ul>` : `<p class="when">Aucun repas placé par toi pour l'instant.</p>`}</details>
     <details class="card" data-key="home-group"><summary>Le groupe en un coup d'œil</summary>${(() => { const s = groupStats(); const gt = (big, title, sub) => `<div class="tile" style="cursor:default"><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></div>`; return `<div class="tiles group">${gt(s.all, 'Articles à acheter', `dont ${remainingCount()} pour moi`)}${gt(s.ideas, 'Repas proposés', `dont ${s.mine} par moi`)}${gt(s.votes, 'Votes', `${s.missing} manquant(s) · ${s.myVotes} par moi`)}</div>`; })()}</details>`;
 }
@@ -2401,16 +2516,20 @@ document.addEventListener('click', e => {
   if (act === 'cfy' && ACC.on) { login(); return; }
   if (act === 'accon') { activateAccounts(); return; }
   if (act === 'accadd') { addUser(); return; }
+  if (act === 'zoom') { ZOOM = d.name; render(); return; }
+  if (act === 'zoomout') { ZOOM = ''; render(); return; }
   if (act === 'accme') { saveProfile(); return; }
   if (act === 'accpw') { changePassword(); return; }
   if (act === 'acccopy') { copyCodes(); return; }
   if (act === 'avsel') { AVSEL = d.k; const y = document.querySelector('.modal')?.scrollTop || 0; render(); const mo = document.querySelector('.modal'); if (mo) mo.scrollTop = y; return; }
+  if (act === 'avcrop') { recrop(PHOTO || photoDoc(AVFOR), keepCrop); return; }
+  if (act === 'mycrop') { const uid = ACC.uid; recrop(photoDoc(uid), p => { PHOTO = p; ACCMSG = ''; setAvatar(uid, 'photo'); }); return; }
   if (act === 'avok') { claimAvatar(); return; }
   if (act === 'avedit') { AVFOR = d.id; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
   if (act === 'avclose') { AVFOR = ''; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
   if (act === 'avset') { if (avReady()) setAvatar(AVFOR, AVSEL); return; }
   if (act === 'avfree') { setAvatar(AVFOR, null); return; }
-  if (act === 'accout') { AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; window.noelAuth.signOut(); return; }
+  if (act === 'accout') { AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; closeCrop(); window.noelAuth.signOut(); return; }
   if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => resetUser(d.id)); return; }
   if (act === 'accdel') { const u = ACC.m[d.id]; if (u) askDelete(`Supprimer le compte de ${u.name} ?`, 'Cette personne ne pourra plus se connecter. Ses plats et ses votes restent, ses achats te seront confiés et son avatar redevient libre.', () => removeUser(d.id)); return; }
   if (act === 'cfy') { const n = CONFIRM; CONFIRM = ''; FLIP = ''; DFLIP = {}; setMe(n); GUIDE = false; VIEW = 'home'; render(); return; }
@@ -2513,6 +2632,7 @@ document.addEventListener('change', e => {
 // Fenêtre de confirmation : un clic à côté ou la touche Échap annule
 document.addEventListener('click', e => { if (DEL && e.target.dataset && e.target.dataset.delbg !== undefined) { DEL = null; render(); } });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ZOOM) { ZOOM = ''; render(); return; }
   if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('avphoto')) { e.preventDefault(); $('avfile').click(); return; }
   if (e.key !== 'Enter') return;
