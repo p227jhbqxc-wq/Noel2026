@@ -352,7 +352,6 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .zoom .av{width:min(78vw,340px);height:min(78vw,340px);font-size:6rem;animation:zoomIn .22s var(--ease);box-shadow:0 14px 44px rgba(0,0,0,.4)}
 .zoom:active{transform:none}
 .zoom b{color:#fff;font-size:1.5rem;font-weight:700}
-.zoom span.znick{color:#f3e6cf;font-size:1.05rem}
 @keyframes zoomIn{from{transform:scale(.5);opacity:.4}to{transform:none;opacity:1}}
 .hello .who-h>div{flex:1;min-width:0}
 .hello .who-h>.iicon{flex:none;margin-left:auto;width:40px;height:40px}
@@ -404,13 +403,12 @@ details.glist>summary .gl-p{white-space:nowrap}
 .rc-b button{width:100%;padding:11px 6px;white-space:nowrap;font-size:clamp(.8rem,3.9vw,.95rem)}
 .login-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:.85rem}
 .login-or::before,.login-or::after{content:"";flex:1;border-top:1px solid var(--line)}
-.pfield{margin-top:14px;padding-bottom:10px;border-bottom:1px dashed #e8dcc8}
-.pfield:last-child{border-bottom:0;padding-bottom:0}
+.pfield{flex:1;min-width:0}
+.pfield .lbl{display:block;margin:0}
 .pf-row{display:flex;align-items:center;gap:10px;min-height:44px}
 .pf-row .iicon{flex:none;margin-left:auto}
 .pf-row input{flex:1;min-width:0;font-size:16px}
 .pf-v{flex:1;min-width:0;overflow-wrap:anywhere;font-size:1.05rem;font-weight:600}
-.pf-v.none{color:var(--muted);font-weight:400}
 .outbtn{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-3px -5px -3px 4px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--accent)}
 .outbtn svg{width:15px;height:15px}
 /* Zone à toucher plus large que l'icône */
@@ -426,11 +424,10 @@ details.glist>summary .gl-p{white-space:nowrap}
 .croprow{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:.9rem}
 .croprow input{flex:1;min-width:0;height:32px;padding:0;accent-color:var(--green)}
 .avrecrop{grid-column:1/-1;justify-self:center}
-.myav{flex-wrap:wrap}
 /* Crayon en transparence, posé sur la photo du profil : toute la photo se touche */
-.phedit{position:relative;flex:none;width:96px;height:96px;padding:0;border:0;border-radius:50%;overflow:hidden;background:none}
+.phedit{position:relative;flex:none;width:84px;height:84px;padding:0;border:0;border-radius:50%;overflow:hidden;background:none}
 .myav .phedit .av{display:block;width:100%;height:100%}
-.phpen{position:absolute;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(30,24,20,.5);color:#fff}
+.phpen{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(30,24,20,.5);color:#fff}
 .phpen svg{width:18px;height:18px}
 .phedit:hover .phpen{background:rgba(30,24,20,.68)}
 .phedit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -1403,28 +1400,26 @@ function logout(){
   EDF = ''; AVSEL = ''; PHOTO = ''; AVFOR = ''; PWS = {}; ACCMSG = ''; closeCrop();
   window.noelAuth.signOut();
 }
-// Champ en cours de modification ('me' ou 'nick') et sa saisie : le crayon l'ouvre, le quitter l'enregistre
+// Prénom en cours de modification ('me') et sa saisie : le crayon l'ouvre, le quitter l'enregistre
 let EDF = '', EDV = '';
-const edOld = () => EDF === 'nick' ? nickOf(me) : me;
 function openField(k){
   if (EDF && !saveField()) return;
-  EDF = k; EDV = edOld(); render();
+  EDF = k; EDV = me; render();
   const el = $('acc-' + k);
   if (el) { el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); }
 }
 // Renvoie false si la saisie est refusée : le champ reste alors ouvert
 function saveField(){
   const v = EDV.trim().replace(/\s+/g, ' ');
-  if (v === edOld()) { EDF = ''; ACCMSG = ''; render(); return true; }
+  if (v === me) { EDF = ''; ACCMSG = ''; render(); return true; }
   if (ACCBUSY) { setTimeout(() => { if (EDF) saveField(); }, 300); return false; }
-  const ok = saveProfile(EDF === 'me' ? v : me, EDF === 'nick' ? v : nickOf(me));
-  return ok;
+  return saveProfile(v);
 }
-function saveProfile(name, nick){
+function saveProfile(name){
   const old = me, uid = ACC.uid;
   if (!okName(name)) { ACCMSG = 'Écris un prénom de 2 à 20 lettres.'; render(); return false; }
   if (Object.keys(ACC.m).some(k => k !== uid && norm(ACC.m[k].name) === norm(name))) { ACCMSG = name + ' est déjà pris par une autre personne.'; render(); return false; }
-  const m = {['members/' + uid + '/nick']: nick || null};
+  const m = {};
   if (name !== old) {
     m['members/' + uid + '/name'] = name;
     const fields = (root, docs) => Object.keys(docs).forEach(id => {
@@ -1441,7 +1436,6 @@ function saveProfile(name, nick){
   accRun(async () => { await window.noelAuth.patch(m); ACCMSG = 'Ton profil est enregistré.'; });
   return true;
 }
-const nickOf = p => { const u = ACC.on && Object.values(ACC.m).find(x => x.name === p); return (u && u.nick) || ''; };
 function accError(e){
   const c = String((e && (e.code || e.message)) || '').toLowerCase();
   if (/wrong-password|invalid-credential|invalid-login/.test(c)) return 'Mot de passe incorrect.';
@@ -1675,7 +1669,7 @@ function avatarModal(){
   const u = ACC.m[AVFOR];
   if (!u) return '';
   const ok = avReady();
-  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="card modal" style="max-width:460px;max-height:86vh;overflow:auto"><h2 id="av-t">${AVFOR === ACC.uid ? 'Changer mon avatar' : 'Avatar de ' + esc(u.name)}</h2><p class="hint-h" style="margin:6px 0 0">Seuls les avatars encore libres sont proposés.</p>${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}${avatarGrid()}<div class="actions" style="justify-content:center"><button class="ghost" data-act="avclose">Annuler</button><button class="main" data-act="avset"${ok ? '' : ' disabled'}>Enregistrer</button></div>${u.avatar && AVFOR !== ACC.uid ? `<p style="margin:14px 0 0"><button class="link" data-act="avfree">Laisser ${esc(u.name)} choisir à nouveau</button></p>` : ''}</div></div>`;
+  return `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="av-t"><div class="card modal" style="max-width:460px;max-height:86vh;overflow:auto"><h2 id="av-t">${AVFOR === ACC.uid ? 'Ma photo ou mon avatar' : 'Avatar de ' + esc(u.name)}</h2><p class="hint-h" style="margin:6px 0 0">Seuls les avatars encore libres sont proposés.</p>${ACCMSG ? `<p role="alert" style="color:var(--accent);margin:8px 0 0">${esc(ACCMSG)}</p>` : ''}${avatarGrid()}<div class="actions" style="justify-content:center"><button class="ghost" data-act="avclose">Annuler</button><button class="main" data-act="avset"${ok ? '' : ' disabled'}>Enregistrer</button></div>${u.avatar && AVFOR !== ACC.uid ? `<p style="margin:14px 0 0"><button class="link" data-act="avfree">Laisser ${esc(u.name)} choisir à nouveau</button></p>` : ''}</div></div>`;
 }
 function setAvatar(uid, a){
   const u = ACC.m[uid], photo = a === 'photo' ? PHOTO : '';
@@ -1704,15 +1698,14 @@ function viewAccounts(){
       <div class="actions"><button class="main" data-act="accon"${dis}>${ACCBUSY ? 'Création des comptes…' : 'Activer les comptes'}</button></div></div>`;
   }
   const codes = Object.keys(PWS).length ? `<div class="card" style="border:1.5px solid var(--gold);background:#fff4d9"><h2>Mots de passe à transmettre</h2><p class="hint-h">Copie-les maintenant : ils ne seront plus affichés une fois la page fermée.</p>${Object.entries(PWS).map(([n, c]) => `<div class="pwrow"><span>${esc(n)}</span><b>${esc(c)}</b></div>`).join('')}<div class="actions"><button class="main" data-act="acccopy">Tout copier</button></div></div>` : '';
-  const users = isAdmin() ? `<div class="card"><h2>Utilisateurs</h2>${Object.keys(ACC.m).sort((a, b) => (ACC.m[a].o || 0) - (ACC.m[b].o || 0)).map(uid => { const u = ACC.m[uid]; return `<div class="accrow">${avatarHTML(u.name)}<div><b>${esc(u.name)}</b>${u.nick ? `<div class="when">${esc(u.nick)}</div>` : ''}${u.admin ? '<div class="when">Administrateur</div>' : ''}</div><span class="iacts"><button class="iicon" data-act="avedit" data-id="${esc(uid)}" title="Changer l’avatar" aria-label="Changer l’avatar de ${esc(u.name)}"${dis}>${ICO.pen}</button>${uid === ACC.uid ? '' : `<button class="iicon" data-act="accreset" data-id="${esc(uid)}" title="Nouveau mot de passe" aria-label="Nouveau mot de passe pour ${esc(u.name)}"${dis}>${ICO.lock}</button><button class="iicon iicon-del" data-act="accdel" data-id="${esc(uid)}" title="Supprimer" aria-label="Supprimer ${esc(u.name)}"${dis}>${ICO.trash}</button>`}</span></div>`; }).join('')}
+  const users = isAdmin() ? `<div class="card"><h2>Utilisateurs</h2>${Object.keys(ACC.m).sort((a, b) => (ACC.m[a].o || 0) - (ACC.m[b].o || 0)).map(uid => { const u = ACC.m[uid]; return `<div class="accrow">${avatarHTML(u.name)}<div><b>${esc(u.name)}</b>${u.admin ? '<div class="when">Administrateur</div>' : ''}</div><span class="iacts"><button class="iicon" data-act="avedit" data-id="${esc(uid)}" title="Changer l’avatar" aria-label="Changer l’avatar de ${esc(u.name)}"${dis}>${ICO.pen}</button>${uid === ACC.uid ? '' : `<button class="iicon" data-act="accreset" data-id="${esc(uid)}" title="Nouveau mot de passe" aria-label="Nouveau mot de passe pour ${esc(u.name)}"${dis}>${ICO.lock}</button><button class="iicon iicon-del" data-act="accdel" data-id="${esc(uid)}" title="Supprimer" aria-label="Supprimer ${esc(u.name)}"${dis}>${ICO.trash}</button>`}</span></div>`; }).join('')}
       <label class="lbl" for="acc-name" style="margin-top:14px">Ajouter une personne</label><div class="addfree"><input type="text" id="acc-name" class="wide" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="main" data-act="accadd"${dis}>+ Ajouter</button></div>
       <p class="when" style="margin-top:10px">Le crayon change l’avatar. Le cadenas donne un nouveau mot de passe à une personne qui a oublié le sien.</p></div>` : '';
-  const self = ACC.m[ACC.uid] || {};
-  const field = (k, label, val, ph) => EDF === k
-    ? `<div class="pfield"><label class="lbl" for="acc-${k}">${label}</label><div class="pf-row"><input type="text" id="acc-${k}" maxlength="20" value="${esc(EDV)}" placeholder="${ph}" autocomplete="off"><button type="button" class="iicon" data-act="edok" title="Valider" aria-label="Valider">${svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button></div></div>`
-    : `<div class="pfield"><span class="lbl">${label}</span><div class="pf-row"><span class="pf-v${val ? '' : ' none'}">${esc(val || 'Aucun')}</span><button type="button" class="iicon" data-act="edfield" data-k="${k}" title="Modifier" aria-label="Modifier : ${label.replace(' (facultatif)', '').toLowerCase()}"${dis}>${ICO.pen}</button></div></div>`;
-  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button type="button" class="phedit" data-act="mycrop" title="Recadrer ma photo" aria-label="Recadrer ma photo"${dis}>${avatarHTML(me)}<span class="phpen">${ICO.pen}</span></button>` : avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
-    ${field('me', 'Mon prénom', me, '')}${field('nick', 'Mon surnom (facultatif)', self.nick || '', 'Ex. Super Tata')}</div>`;
+  // La photo et le prénom se modifient chacun avec leur crayon
+  const name = EDF === 'me'
+    ? `<div class="pfield"><label class="lbl" for="acc-me">Mon prénom</label><div class="pf-row"><input type="text" id="acc-me" maxlength="20" value="${esc(EDV)}" autocomplete="off"><button type="button" class="iicon" data-act="edok" title="Valider" aria-label="Valider">${svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button></div></div>`
+    : `<div class="pfield"><span class="lbl">Mon prénom</span><div class="pf-row"><span class="pf-v">${esc(me)}</span><button type="button" class="iicon" data-act="edfield" data-k="me" title="Modifier" aria-label="Modifier mon prénom"${dis}>${ICO.pen}</button></div></div>`;
+  const mine = `<div class="card"><h2>Mon profil</h2><div class="myav"><button type="button" class="phedit" data-act="avedit" data-id="${esc(ACC.uid)}" title="Changer ma photo ou mon avatar" aria-label="Changer ma photo ou mon avatar"${dis}>${avatarHTML(me)}<span class="phpen">${ICO.pen}</span></button>${name}</div></div>`;
   return `${msg}${codes}${resetCards()}${mine}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button></div></div>`;
 }
 let LASTSIG = '';
@@ -2208,8 +2201,8 @@ function guideCtx(){
       `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
       `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]],
     accounts: ['Mon compte', 'Ici tu gères ton profil et ton mot de passe.', [
-      `<b>Avatar ou photo</b> : choisis un dessin encore libre ou une photo. Le crayon posé sur ta photo sert à la recadrer.`,
-      `<b>Mon prénom</b> et <b>mon surnom</b> : touche le crayon pour les modifier, c’est enregistré tout seul.`,
+      `<b>Ma photo</b> : touche le crayon posé dessus pour prendre un dessin encore libre, choisir une photo ou la recadrer.`,
+      `<b>Mon prénom</b> : touche le crayon pour le modifier, c’est enregistré tout seul.`,
       `<b>Mon mot de passe</b> : si tu l’oublies, l’administrateur peut t’en donner un nouveau.`]]
   };
   const k = ['ideas','votes','planning','place'].includes(VIEW) ? 'ideas' : (G[VIEW] ? VIEW : 'home');
@@ -2299,7 +2292,7 @@ function groupStats(){
 // Photo d'une personne en grand : un toucher agrandit, un autre réduit
 let ZOOM = '';
 function zoomHTML(){
-  return `<button type="button" class="zoom" data-act="zoomout" aria-label="${esc(ZOOM)}, réduire la photo">${faceOf(ZOOM)}<b>${esc(ZOOM)}</b>${nickOf(ZOOM) ? `<span class="znick">${esc(nickOf(ZOOM))}</span>` : ''}</button>`;
+  return `<button type="button" class="zoom" data-act="zoomout" aria-label="${esc(ZOOM)}, réduire la photo">${faceOf(ZOOM)}<b>${esc(ZOOM)}</b></button>`;
 }
 function guestHome(){
   const s = groupStats(), xs = Object.values(EXTRAS_DOCS), nb = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
@@ -2797,7 +2790,6 @@ document.addEventListener('click', e => {
   if (act === 'acccopy') { copyCodes(); return; }
   if (act === 'avsel') { AVSEL = d.k; const y = document.querySelector('.modal')?.scrollTop || 0; render(); const mo = document.querySelector('.modal'); if (mo) mo.scrollTop = y; return; }
   if (act === 'avcrop') { recrop(PHOTO || photoDoc(AVFOR), keepCrop); return; }
-  if (act === 'mycrop') { const uid = ACC.uid; recrop(photoDoc(uid), p => { PHOTO = p; ACCMSG = ''; setAvatar(uid, 'photo'); }); return; }
   if (act === 'avok') { claimAvatar(); return; }
   if (act === 'avedit') { AVFOR = d.id; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
   if (act === 'avclose') { AVFOR = ''; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
@@ -2926,7 +2918,7 @@ document.addEventListener('keydown', e => {
   if (id === 'iname') addIdea();
   else if (id === 'acc-user' || id === 'acc-login') { e.preventDefault(); if (id === 'acc-user' && $('acc-login') && !$('acc-login').value) $('acc-login').focus(); else login(); }
   else if (id === 'acc-name') addUser();
-  else if (id === 'acc-me' || id === 'acc-nick') { e.preventDefault(); saveField(); }
+  else if (id === 'acc-me') { e.preventDefault(); saveField(); }
   else if (/^(boisson|logi)-(other|q)$/.test(id)) addExtra(id.split('-')[0]);
 });
 
