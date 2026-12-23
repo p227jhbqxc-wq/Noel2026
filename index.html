@@ -387,6 +387,13 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .login button.main,.login button.ghost{width:100%;padding:12px 18px}
 .login .when{margin:8px 0 0}
 .login-err{margin:10px 0 0;color:var(--accent);font-weight:600}
+.login .forgot{display:block;margin:6px auto 0;padding:10px 12px;font-size:.9rem}
+.login .login-err.sent{color:var(--green)}
+.resetcard{border:1.5px solid var(--gold);background:#fff4d9}
+.rc-h{display:flex;align-items:center;gap:12px}
+.rc-h p{margin:0;min-width:0}
+.rc-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px;margin-top:12px}
+.rc-b button{width:100%;padding:11px 6px;white-space:nowrap;font-size:clamp(.8rem,3.9vw,.95rem)}
 .login-or{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:.85rem}
 .login-or::before,.login-or::after{content:"";flex:1;border-top:1px solid var(--line)}
 .pfield{margin-top:14px;padding-bottom:10px;border-bottom:1px dashed #e8dcc8}
@@ -396,6 +403,10 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .pf-row input{flex:1;min-width:0;font-size:16px}
 .pf-v{flex:1;min-width:0;overflow-wrap:anywhere;font-size:1.05rem;font-weight:600}
 .pf-v.none{color:var(--muted);font-weight:400}
+.outbtn{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-3px -5px -3px 4px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--accent)}
+.outbtn svg{width:15px;height:15px}
+/* Zone à toucher plus large que l'icône */
+.outbtn::before{content:"";position:absolute;inset:-9px}
 /* Recadrage de la photo */
 .crop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(30,24,20,.82);overflow:auto;overscroll-behavior:contain}
 .crop .card{width:100%;max-width:400px;margin:auto;text-align:center}
@@ -606,6 +617,101 @@ main{padding-bottom:calc(var(--navh,74px) + 78px) !important}
   details.card{padding:9px 12px;margin-bottom:8px}
   details.card>summary{font-size:.9rem}
 }
+/* Smartphones : alignements vérifiés de 320 à 430 px de large */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.card.fete .apero-band b{color:#5c4a14}
+.xhead h1{white-space:nowrap;overflow-wrap:normal}
+.outbtn,.iicon,details.card summary::after{flex:none}
+.wtxt{display:inline-flex;gap:.3em;min-width:0}
+.xhead #who{display:flex;align-items:center;gap:6px}
+.xhead #who:empty{display:none}
+#who b{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.mini,.compbtn,.actions button,a.rlink{white-space:nowrap}
+.addfree:has(> #acc-name){flex-wrap:nowrap}
+.addfree:has(> #acc-name)>#acc-name{flex:1 1 0}
+.addfree:has(> #acc-name)>button{flex:none;width:auto;height:44px}
+.addpanel details.card,.addpanel details.card:hover{border:0;box-shadow:none;background:none;padding:0;transform:none}
+.fab-help.alone{position:relative;left:auto;bottom:auto;margin:4px auto 0}
+.help-pop.alone{left:50%;bottom:12px;transform:translateX(-50%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+.help-pop.alone.new{animation:none}
+.help-pop.alone::after{display:none}
+@media (max-width:600px){
+  /* 16 px au minimum : en dessous, l'iPhone agrandit toute la page quand on touche un champ */
+  input[type=text],input[type=password],input[type=number],select,textarea,.irow input,.srow input[type=text],.fbar select,.fbar.fbar2 .fgrp select,.mrow input.qin{font-size:16px}
+  /* Tuiles de l'accueil : même grille partout, le chiffre toujours en bas à droite */
+  .tiles:not(.group) .tile{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:8px;align-items:start}
+  .tiles:not(.group) .tile .tico{grid-area:1/1}
+  .tiles:not(.group) .tile .tt{grid-area:1/2/2/4;line-height:22px}
+  .tiles:not(.group) .tile .ts{grid-area:2/2/3/4;padding-left:0;margin-top:0}
+  .tiles:not(.group) .tile .tbig{grid-area:3/2/4/4;justify-self:end;margin:0}
+  .tiles:not(.group) .tile.hot .tt,.tiles:not(.group) .tile.hot .ts{grid-column-end:3}
+  .tiles:not(.group) .tile.hot .tbig{grid-area:1/3/3/4;align-self:center}
+  .ggrid{grid-template-columns:repeat(var(--gc,4),minmax(0,1fr))}
+  /* Fenêtres d'ajout : champs par deux, boutons sur toute la largeur */
+  .addpanel .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .addpanel .addfree>*{width:100% !important;min-width:0;height:46px;box-sizing:border-box}
+  .addpanel .addfree>.wide:not(.unit),.addpanel .addfree>button.main,.addpanel .addfree:not(:has(.unit))>select.sm{grid-column:1/-1}
+  .addpanel .addfree>select.wide.unit+input{grid-column:1/-1}
+  .addpanel .addfree>select,.irow>select,.srow>select{padding-left:9px;padding-right:4px}
+  .addpanel .addfree>button.main{justify-self:stretch;padding:0 14px;font-size:1rem;margin-top:4px}
+  .addpanel [data-act="addclose"]{width:100%;height:46px;padding:0 14px}
+  /* Filtres Personne et Thème : deux moitiés égales */
+  .fbar.fbar2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fbar.fbar2 .fgrp{gap:6px}
+  .fbar.fbar2 .flabel .ic{display:none}
+  .fbar.fbar2 .flabel{flex:none;font-size:.82rem}
+  .fbar.fbar2 .fgrp select{padding:6px 4px 6px 8px}
+  .fbar.fbar2 .fpill{min-width:0}
+  .fbar.fbar2 .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Ingrédients : le nom sur toute la ligne, unité et quantité dessous */
+  .irow,.irow.noq{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed #e8dcc8}
+  .irow>[data-w="n"]{grid-area:1/1/2/3}
+  .irow>button{grid-area:1/3;height:100%;min-height:40px}
+  .irow>select{grid-column:1;width:100% !important;max-width:none}
+  .irow>input[data-w="q"]{grid-column:2/4;width:100%}
+  .irow>input,.irow>select{height:42px;box-sizing:border-box}
+  .srow{grid-template-columns:24px repeat(2,minmax(0,1fr));margin-bottom:10px}
+  .srow>[data-w="n"]{grid-column:2/4}
+  .srow>select{grid-column:2;width:100% !important;max-width:none}
+  .srow>input[data-w="q"]{grid-column:3;width:100%}
+  /* Acheteur : même colonne sur toutes les lignes */
+  .mrow:has(> .buyer){grid-template-columns:minmax(0,1fr) 146px}
+  .mrow:has(> .buyer):has(> .iicon){grid-template-columns:minmax(0,1fr) 124px 32px}
+  .mrow:has(> .iicon) .buyer .ic{display:none}
+  .buyer{gap:6px;padding:3px 8px 3px 4px}
+  .buyer .av{width:34px;height:34px}
+  .mrow .nm{word-break:normal;overflow-wrap:anywhere}
+  /* Qui achète quoi : plat, puis créneau dessous */
+  details[data-key^="split-"]>summary{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:0 10px}
+  details[data-key^="split-"]>summary>.when{grid-area:2/1;font-weight:500}
+  details[data-key^="split-"]>summary::after{grid-area:1/2/3/3}
+  /* Planning */
+  .crow{grid-template-columns:74px minmax(0,1fr)}
+  .card.fete{padding-top:28px}
+  /* Votes : sept avatars sur une seule ligne */
+  .vrow{flex-wrap:nowrap;gap:0}
+  .vrow .vav,.vrow .vav .av{width:30px;height:30px}
+  .vrow .vav+.vav{margin-left:-6px}
+  /* Listes des autres */
+  .two{gap:8px}
+  .two>.card,.card.glist{margin-bottom:0}
+  .card.glist{margin-bottom:8px;padding:9px 12px}
+}
+@media (max-width:379px){
+  .xhead .wl{display:none}
+  .votebtn{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 12px}
+  .votebtn .ic{grid-row:1/3;align-self:center}
+  .votebtn small{grid-column:2;text-align:left}
+  .mrow:has(> .buyer){grid-template-columns:minmax(0,1fr) 124px}
+  .buyer .ic{display:none}
+}
+@media (max-width:349px){
+  .tiles:not(.group) .tile .tt{white-space:normal;line-height:1.25;padding-top:2px}
+  .vcats.two .vcat{padding-left:4px;padding-right:4px;font-size:.8rem;white-space:nowrap}
+  .idea-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .idea-row .iacts{justify-content:flex-end}
+  .actions button{padding-left:16px;padding-right:16px}
+}
 </style>
 </head>
 <body>
@@ -642,6 +748,9 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "845263378060",
   appId: "1:845263378060:web:e071185f4c82058a7d8da9"
 };
+// Clé d'envoi des mails (web3forms.com) : elle peut être publique, l'adresse du destinataire n'y figure pas.
+// Si elle est vide : aucun mail, la demande s'affiche seulement dans l'application.
+window.NOEL_MAILKEY = '4508c352-fa52-425e-9a02-36b1e94c4886';
 (function(){
   const app = firebase.initializeApp(FIREBASE_CONFIG);
   const rtdb = firebase.database(app);
@@ -692,6 +801,9 @@ const FIREBASE_CONFIG = {
     },
     setAll: m => rtdb.ref('members').set(clean(m)),
     patch: m => rtdb.ref().update(m),
+    // Mot de passe oublié : la demande est notée sans connexion (resets/<uid>), l'administrateur seul la lit
+    askReset: uid => rtdb.ref('resets/' + uid).set(firebase.database.ServerValue.TIMESTAMP),
+    watchResets(cb){ const ref = rtdb.ref('resets'), h = ref.on('value', x => cb(x.val() || {}), () => cb({})); return () => ref.off('value', h); },
     // Réserve un avatar : l'avatar et le compte sont écrits ensemble, les règles refusent un avatar déjà pris
     claim: (k, photo) => { const u = auth.currentUser.uid; return rtdb.ref().update(Object.assign({['avatars/' + k]: u, ['members/' + u + '/avatar']: k}, photo ? {['photos/' + u]: photo} : {})); },
     async changePassword(old, pw){
@@ -736,6 +848,7 @@ const ICO = {
   logi: svgI('<path d="M4 10.5 12 4l8 6.5V20H4z"/>'),
   cart: svgI('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.5 11.5h10.4l2.3-7.8H6.3"/>'),
   calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
+  out: svgI('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15.5 8l4 4-4 4M19.5 12H10"/>'),
   pen: svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   filter: svgI('<path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/>'),
   thumbUp: svgI('<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7 11l4-7a2 2 0 0 1 2 2v3h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.9 20H7"/>'),
@@ -1204,12 +1317,53 @@ let ACCMSG = '', ACCBUSY = false, PWS = {};
 const isAdmin = () => !!window.noelAuth && (ACC.on ? !!(ACC.m[ACC.uid] && ACC.m[ACC.uid].admin) : me === 'Maxime');
 // Personne qui achète par défaut : l'auteur du plat, ou moi si son compte n'existe plus
 const payer = p => PEOPLE.includes(p) ? p : me;
+// Mot de passe oublié : la demande s'affiche chez l'administrateur, et un mail le prévient
+let RESETS = {}, RESETOFF = null;
+function watchResets(){
+  const want = ACC.on && isAdmin();
+  if (want && !RESETOFF) { RESETOFF = () => {}; RESETOFF = window.noelAuth.watchResets(o => { RESETS = o; refresh(); }); }
+  else if (!want && RESETOFF) { RESETOFF(); RESETOFF = null; RESETS = {}; }
+}
+function forgotPassword(){
+  const name = norm($('acc-user')?.value || '');
+  const fail = t => { ACCMSG = t; render(); };
+  if (!name) return fail('Écris d’abord ton prénom, puis touche « Mot de passe oublié ? ».');
+  const uid = Object.keys(ACC.m).find(k => norm(ACC.m[k].name) === name), u = ACC.m[uid];
+  if (!u) return fail('Aucun compte à ce prénom. Vérifie comment il s’écrit.');
+  if (u.admin) return fail('Ce compte est celui de l’administrateur : son mot de passe se change dans Firebase.');
+  const boss = (Object.values(ACC.m).find(x => x.admin) || {}).name || 'l’administrateur';
+  let last = 0;
+  try { last = +localStorage.getItem('noel-forgot-' + uid) || 0; } catch (e) {}
+  if (Date.now() - last < 600000) return fail(`C’est déjà envoyé. ${boss} te donnera un nouveau mot de passe.`);
+  askDelete('Mot de passe oublié ?', `${boss} recevra ta demande et te donnera un nouveau mot de passe, ${u.name}.`, () => accRun(async () => {
+    const late = new Promise((_, no) => setTimeout(() => no(new Error('network')), 8000));
+    const jobs = [window.noelAuth.askReset(uid)];
+    if (window.NOEL_MAILKEY) jobs.push(sendResetMail(u.name));
+    const res = await Promise.allSettled(jobs.map(j => Promise.race([j, late])));
+    if (!res.some(x => x.status === 'fulfilled')) { ACCMSG = `La demande n’est pas partie. Préviens ${boss} directement.`; return; }
+    try { localStorage.setItem('noel-forgot-' + uid, Date.now()); } catch (e) {}
+    ACCMSG = `C’est envoyé. ${boss} te donnera un nouveau mot de passe.`;
+  }));
+}
+async function sendResetMail(name){
+  const x = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({
+    access_key: window.NOEL_MAILKEY, from_name: 'Noël 2026', subject: `Noël 2026 : ${name} a oublié son mot de passe`,
+    message: `${name} a oublié son mot de passe. Ouvre l’application, connecte-toi, puis touche « Nouveau mot de passe » sur l’accueil : ${location.origin + location.pathname}`
+  })});
+  if (!x.ok) throw new Error('mail ' + x.status);
+}
+// Demandes en attente, sur l'accueil et la page des comptes de l'administrateur
+function resetCards(){
+  if (!ACC.on || !isAdmin()) return '';
+  return Object.keys(RESETS).filter(k => ACC.m[k] && k !== ACC.uid).map(k => `<div class="card resetcard"><div class="rc-h">${avatarHTML(ACC.m[k].name)}<p><b>${esc(ACC.m[k].name)}</b> a oublié son mot de passe.</p></div><div class="rc-b"><button class="ghost" data-act="resetno" data-id="${esc(k)}">Ignorer</button><button class="main" data-act="accreset" data-id="${esc(k)}"${ACCBUSY ? ' disabled' : ''}>Nouveau mot de passe</button></div></div>`).join('');
+}
 function onAccounts(m, uid){
   const sameUser = !!uid && uid === ACC.uid;
   if (m && uid && m[uid] && GUEST) { saveGuest(false); unsubscribe(); }
   // Au moment de l'activation, on reprend les données avec le compte (et les photos)
   if (!!m !== ACC.on) unsubscribe();
   ACC = {wait: false, on: !!m, uid, m: m || {}};
+  watchResets();
   if (ACC.on) {
     PEOPLE = Object.values(ACC.m).sort((a, b) => (a.o || 0) - (b.o || 0)).map(x => x.name);
     Object.keys(FBY).forEach(k => { if (FBY[k] && !PEOPLE.includes(FBY[k])) FBY[k] = ''; });
@@ -1237,6 +1391,10 @@ function carryLocal(uid, name){
 }
 const okName = n => /^\p{L}[\p{L} '’-]{1,19}$/u.test(n);
 // Mon profil : le nouveau prénom est repris partout (plats, votes, achats) en un seul enregistrement
+function logout(){
+  EDF = ''; AVSEL = ''; PHOTO = ''; AVFOR = ''; PWS = {}; ACCMSG = ''; closeCrop();
+  window.noelAuth.signOut();
+}
 // Champ en cours de modification ('me' ou 'nick') et sa saisie : le crayon l'ouvre, le quitter l'enregistre
 let EDF = '', EDV = '';
 const edOld = () => EDF === 'nick' ? nickOf(me) : me;
@@ -1352,6 +1510,7 @@ function resetUser(uid){
     const code = newPassword();
     const a = await window.noelAuth.create(slugOf(u.name), code);
     const m = {['members/' + uid]: null, ['members/' + a.uid]: Object.assign(clone(u), {login: a.login})};
+    if (RESETS[uid]) m['resets/' + uid] = null;
     if (isPhoto(u.avatar)) {
       // La photo suit le compte sous son nouvel identifiant
       const k = 'photo-' + a.uid, d = photoDoc(uid);
@@ -1546,7 +1705,7 @@ function viewAccounts(){
     : `<div class="pfield"><span class="lbl">${label}</span><div class="pf-row"><span class="pf-v${val ? '' : ' none'}">${esc(val || 'Aucun')}</span><button type="button" class="iicon" data-act="edfield" data-k="${k}" title="Modifier" aria-label="Modifier : ${label.replace(' (facultatif)', '').toLowerCase()}"${dis}>${ICO.pen}</button></div></div>`;
   const mine = `<div class="card"><h2>Mon profil</h2><div class="myav">${isPhoto(self.avatar) && photoDoc(ACC.uid) ? `<button type="button" class="phedit" data-act="mycrop" title="Recadrer ma photo" aria-label="Recadrer ma photo"${dis}>${avatarHTML(me)}<span class="phpen">${ICO.pen}</span></button>` : avatarHTML(me)}<button class="ghost" data-act="avedit" data-id="${esc(ACC.uid)}"${dis}>Avatar ou photo</button></div>
     ${field('me', 'Mon prénom', me, '')}${field('nick', 'Mon surnom (facultatif)', self.nick || '', 'Ex. Super Tata')}</div>`;
-  return `${msg}${codes}${mine}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button><button class="ghost" data-act="accout">Se déconnecter</button></div></div>`;
+  return `${msg}${codes}${resetCards()}${mine}${users}<div class="card"><h2>Mon mot de passe</h2><label class="lbl" for="acc-old" style="margin-top:8px">Mot de passe actuel</label><input type="password" id="acc-old" class="wide accfield" autocomplete="current-password"><label class="lbl" for="acc-new">Nouveau mot de passe (6 caractères minimum)</label><input type="password" id="acc-new" class="wide accfield" autocomplete="new-password"><div class="actions" style="margin-top:4px"><button class="main" data-act="accpw"${dis}>Changer</button></div></div>`;
 }
 let LASTSIG = '';
 let PICK = {};
@@ -1950,7 +2109,7 @@ function splitHTMLOld(){
 function render(){
   if (GUEST && ['accounts', 'place'].includes(VIEW)) VIEW = 'home';
   $('who').innerHTML = GUEST ? '<span><b>Mode invité</b></span> <button class="link" data-act="gleave">Se connecter</button>' : me
-    ? `<span>Connecté·e : <b>${esc(me)}</b></span> ${!ACC.on && me === 'Maxime' ? '<button class="link" data-act="chg-who">changer</button>' : ''}`
+    ? `<span class="wtxt"><span class="wl">Connecté·e : </span><b>${esc(me)}</b></span> ${!ACC.on && me === 'Maxime' ? '<button class="link" data-act="chg-who">changer</button>' : ''}${ACC.on ? `<button type="button" class="outbtn" data-act="askout" title="Se déconnecter" aria-label="Se déconnecter">${ICO.out}</button>` : ''}`
     : '';
   $('nav').innerHTML = me ? NAV.map(([k, l, ico]) => {
     const on = k === 'ideas' ? ['ideas', 'votes', 'planning', 'place'].includes(VIEW) : VIEW === k;
@@ -2108,11 +2267,11 @@ function lockedCard(){
 }
 // Page de connexion : son compte, ou l'entrée en invité. Sans comptes activés, le prénom suffit.
 function viewLogin(){
-  return `<div class="login-hi"><h2>Bienvenue !</h2><p>Ici, on organise ensemble les repas du week-end de Noël 2026.</p></div><div class="card login"><h2>Se connecter</h2>${ACCMSG ? `<p role="alert" class="login-err">${esc(ACCMSG)}</p>` : ''}<form autocomplete="on">
+  return `<div class="login-hi"><h2>Bienvenue !</h2><p>Ici, on organise ensemble les repas du week-end de Noël 2026.</p></div><div class="card login"><h2>Se connecter</h2>${ACCMSG ? `<p role="alert" class="login-err${/^C’est (déjà )?envoyé/.test(ACCMSG) ? ' sent' : ''}">${esc(ACCMSG)}</p>` : ''}<form autocomplete="on">
       <label class="lbl" for="acc-user">Ton prénom</label><input type="text" id="acc-user" name="username" class="wide" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="20">
       ${ACC.on ? '<label class="lbl" for="acc-login">Ton mot de passe</label><input type="password" id="acc-login" name="password" class="wide" autocomplete="current-password">' : ''}
       <button type="button" class="main" data-act="login"${ACCBUSY ? ' disabled' : ''}>${ACCBUSY ? 'Connexion…' : 'Se connecter'}</button></form>
-    ${ACC.on ? '<p class="when">Mot de passe oublié ? Demande-en un nouveau à l’administrateur.</p>' : ''}
+    ${ACC.on ? `<button type="button" class="link forgot" data-act="forgot"${ACCBUSY ? ' disabled' : ''}>Mot de passe oublié ?</button>` : ''}
     <div class="login-or"><span>ou</span></div>
     <button type="button" class="ghost" data-act="genter">Entrer en invité</button><p class="when">Pour regarder l’organisation du week-end, sans rien modifier.</p></div>`;
 }
@@ -2160,7 +2319,7 @@ function guestLists(){
 function guestsHTML(){
   const others = PEOPLE.filter(p => p !== me);
   if (!others.length) return '';
-  return `<div class="card guests"><h3>${GUEST ? 'Les convives' : 'Les autres convives'} (${others.length})</h3><div class="ggrid">${others.map(p => `<button type="button" class="guest" data-act="zoom" data-name="${esc(p)}" aria-label="Voir ${esc(p)} en grand">${avatarHTML(p)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
+  return `<div class="card guests" style="--gc:${others.length > 4 && others.length < 9 ? Math.ceil(others.length / 2) : 4}"><h3>${GUEST ? 'Les convives' : 'Les autres convives'} (${others.length})</h3><div class="ggrid">${others.map(p => `<button type="button" class="guest" data-act="zoom" data-name="${esc(p)}" aria-label="Voir ${esc(p)} en grand">${avatarHTML(p)}<span>${esc(p)}</span></button>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('.av[data-p]');
@@ -2179,7 +2338,7 @@ function viewHome(){
   const left = remainingCount();
   const tile = (to, ico, title, big, sub, extra = '') => `<button class="tile${extra}" data-act="tilego" data-to="${to}"><span class="tico" aria-hidden="true">${ico}</span><span class="tt">${esc(title)}</span><b class="tbig">${esc(String(big))}</b><span class="ts">${esc(sub)}</span></button>`;
   return `
-    <div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2></div>${window.noelAuth ? `<button class="iicon" data-act="nav" data-to="accounts" title="Modifier mon compte" aria-label="Modifier mon compte">${ICO.pen}</button>` : ''}</div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
+    ${resetCards()}<div class="vote-row"><div class="card hello"><div class="who-h">${avatarHTML(me)}<div><h2>Bonjour ${esc(me)}</h2></div>${window.noelAuth ? `<button class="iicon" data-act="nav" data-to="accounts" title="Modifier mon compte" aria-label="Modifier mon compte">${ICO.pen}</button>` : ''}</div></div>${firstVisit() ? `<div class="card" style="padding:10px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:#fff4d9"><h2 style="font-size:1rem">Lance-toi, ${esc(me)} !</h2><p class="hint-h">Propose un premier plat pour le week-end, ou regarde simplement pour l’instant.</p><div class="actions" style="margin:0"><button class="main" data-act="seenpropose" style="font-size:.82rem;padding:7px 14px;box-shadow:none">Proposer un plat</button><button class="ghost" data-act="seen" style="font-size:.82rem;padding:6px 14px">Plus tard</button></div></div>` : ''}<button class="main votebtn" data-act="nav" data-to="votes">${ICO.vote}<span>Voter pour les plats</span><small>Voté pour ${myVotes} plat(s)</small></button></div>
     <div class="tiles">
       ${tile('list', ICO.cart, 'Liste', left, left ? 'à acheter' : 'tout est acheté', ' hot')}
       ${tile(repasDone() ? 'planning' : 'ideas', ICO.utensils, 'Mes propositions', myIdeas.length, 'repas que j’ai proposés')}
@@ -2302,7 +2461,7 @@ function courseRows(s, k){
   const ids = Object.keys(SLOTS_DOCS).filter(x => x.startsWith('s' + s + '-' + k + '-')).sort();
   const opts = ideasFor(k);
   const pick = opts.length
-    ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
+    ? `<select class="pick" data-pick="s${s}-${k}"><option value="">Ajouter une idée…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
     : `<span class="free">Libre · aucune idée disponible</span>`;
   const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">${(d.ing || []).length} ingrédient(s)</div>${`<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`; }).join('');
   return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${items}${pick}<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button></div></div>`;
@@ -2312,7 +2471,7 @@ function courseRows2(s, k){
   const base = 's' + s + '-' + k;
   const ids = Object.keys(SLOTS_DOCS).filter(x => x === base || x.startsWith(base + '-')).sort();
   const opts = ideasFor(k);
-  const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter parmi les propositions…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
+  const select = `<select class="pick" data-pick="${base}"${opts.length ? '' : ' disabled'}><option value="">${opts.length ? 'Ajouter une idée…' : 'Aucune proposition votée'}</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`;
   const items = ids.map(id => { const d = SLOTS_DOCS[id]; return `<div class="taken"><b>${esc(d.name)}</b>${d.lien ? ` <a class="rlink" target="_blank" rel="noopener" href="${esc(d.lien)}">recette</a>` : ''}<div class="who-b">${(d.ing || []).length} ingrédient(s)</div>${PLANEDIT ? `<button class="iicon iicon-del" data-act="unslot" data-doc="${esc(id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>` : ''}</div>`; }).join('');
   const open = k !== 'plat' || !ids.length;
   const accs = ids.map(id => { const ia = SLOTS_DOCS[id].ideaId && IDEAS_DOCS[SLOTS_DOCS[id].ideaId]; return ia && ia.t === 'plat' && ia.acc ? `<div class="when">Accompagnement : ${esc(ia.acc)}</div>` : ''; }).join('');
@@ -2345,14 +2504,14 @@ function viewPlanning(){
       } else {
         const opts = PLANEDIT ? ideasFor(k) : [];
         cell = !PLANEDIT ? `<span class="free">Libre</span>` : opts.length
-          ? `<select class="pick" data-pick="${esc(id)}"><option value="">Ajouter parmi les propositions…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
+          ? `<select class="pick" data-pick="${esc(id)}"><option value="">Ajouter une idée…</option>${opts.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${i.votes} vote${i.votes > 1 ? 's' : ''})</option>`).join('')}</select>`
           : `<span class="free">Libre · aucune idée disponible</span>`;
       }
       return `<div class="crow"><span class="ck">${LABEL[k]}</span><div>${cell}${d || !PLANEDIT ? '' : `<button class="mini" data-act="propose" data-k="${k}">${ADDLBL[k]}</button>`}</div></div>`;
     }).join('');
     return `<div class="card meal${s === 3 ? ' fete' : ''}"><h3>${esc(NAMES[s].split(' — ')[1].replace(/^./, c => c.toUpperCase()))}${WHEN[s] ? ` <span class="tag">${WHEN[s]}</span>` : ''}</h3>${aperoRow()}${rows}</div>`;
   })(); });
-  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="subtabs" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="tablist">${DAYS.map((d, i) => `<button class="${i === PDAY ? 'on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div>${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
+  return `${subTabs('planning')}${W.msg ? `<div class="banner">${esc(W.msg)}</div>` : ''}${(() => { const DAYS = [['Jeudi 24 décembre', [1], 'Jeu. 24'], ['Vendredi 25 décembre', [2, 3], 'Ven. 25'], ['Samedi 26 décembre', [4, 5], 'Sam. 26'], ['Dimanche 27 décembre', [6], 'Dim. 27']]; const cur = DAYS[PDAY] || DAYS[0]; return `<div class="subtabs" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="tablist">${DAYS.map((d, i) => `<button class="${i === PDAY ? 'on' : ''}" role="tab" aria-selected="${i === PDAY}" data-act="pday" data-i="${i}">${d[2]}</button>`).join('')}</div><p class="when" style="margin:0 0 6px">${18 - placed} créneau(x) libre(s) sur 18.${PLANEDIT ? ' Les idées les plus votées apparaissent en premier dans chaque menu.' : ''}</p><h2 class="dayh">${cur[0]}</h2><div class="plan">${cur[1].map(s => cards[s]).join('')}</div>`; })()}`;
 }
 
 // Assistant de placement : quantités et ingrédients, puis validation du créneau
@@ -2456,7 +2615,9 @@ const isCond = n => COND.test(' ' + String(n || '').toLowerCase());
 const noQty = r => isCond(r.n) || canonU(r.u) === canonU('Sans quantité');
 // Affichage d'un article : nom, puis quantité et unité (rien si « Sans quantité »)
 const qtyText = (q, u) => { const un = u && canonU(u) !== canonU('Sans quantité') ? u : ''; return [q, un].filter(Boolean).join(' '); };
-const itemText = (name, q, u) => { const t = qtyText(q, u); return t ? name + ' · ' + t : name; };
+const itemText = (name, q, u) => { const t = noCut(qtyText(q, u)); return t ? name + ' · ' + t : name; };
+// Une quantité ne se sépare pas de son unité en fin de ligne
+const noCut = t => t.replace(/(\d) (?=\S)/g, '$1\u00a0');
 // Largeur des listes d'unités : elles se réduisent à la valeur choisie
 function fitUnit(el){
   if (!el || !el.options || !el.options.length) return;
@@ -2566,7 +2727,7 @@ function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' +
 function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
 function lsubTabs(){
   const b = (k, ico, l) => `<button class="vcat${LSUB === k ? ' on' : ''}" role="tab" aria-selected="${LSUB === k}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
-  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, GUEST ? 'La liste de chacun' : 'Ma liste (' + remainingCount() + ')')}</div>`;
+  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, GUEST ? 'Les listes' : 'Ma liste (' + remainingCount() + ')')}</div>`;
 }
 function viewList(){
   if (LSUB === 'split') {
@@ -2621,6 +2782,7 @@ document.addEventListener('click', e => {
   if (act === 'gleave') { leaveGuest(); return; }
   if (GUEST && !guestAct(d)) return;
   if (act === 'login') { login(); return; }
+  if (act === 'forgot') { forgotPassword(); return; }
   if (act === 'accon') { activateAccounts(); return; }
   if (act === 'accadd') { addUser(); return; }
   if (act === 'zoom') { ZOOM = d.name; render(); return; }
@@ -2637,8 +2799,10 @@ document.addEventListener('click', e => {
   if (act === 'avclose') { AVFOR = ''; AVSEL = ''; PHOTO = ''; ACCMSG = ''; render(); return; }
   if (act === 'avset') { if (avReady()) setAvatar(AVFOR, AVSEL); return; }
   if (act === 'avfree') { setAvatar(AVFOR, null); return; }
-  if (act === 'accout') { EDF = ''; AVSEL = ''; PHOTO = ''; PWS = {}; ACCMSG = ''; closeCrop(); window.noelAuth.signOut(); return; }
-  if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => resetUser(d.id)); return; }
+  if (act === 'askout') { askDelete('Se déconnecter ?', 'Il faudra ton prénom et ton mot de passe pour revenir.', logout); return; }
+  if (act === 'accout') { logout(); return; }
+  if (act === 'accreset') { const u = ACC.m[d.id]; if (u) askDelete(`Donner un nouveau mot de passe à ${u.name} ?`, 'L’ancien ne fonctionnera plus. Le nouveau s’affichera ici, à lui transmettre.', () => { VIEW = 'accounts'; resetUser(d.id); }); return; }
+  if (act === 'resetno') { const u = ACC.m[d.id]; if (u) askDelete(`Ignorer la demande de ${u.name} ?`, 'Son mot de passe actuel reste valable.', () => accRun(() => window.noelAuth.patch({['resets/' + d.id]: null}))); return; }
   if (act === 'accdel') { const u = ACC.m[d.id]; if (u) askDelete(`Supprimer le compte de ${u.name} ?`, 'Cette personne ne pourra plus se connecter. Ses plats et ses votes restent, ses achats te seront confiés et son avatar redevient libre.', () => removeUser(d.id)); return; }
   if (act === 'chg-who') { setMe(''); VIEW = 'home'; render(); return; }
   if (act === 'nav') { ACCMSG = ''; VIEW = d.to; render(); return; }
