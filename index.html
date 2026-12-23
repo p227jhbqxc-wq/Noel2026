@@ -377,6 +377,14 @@ button .av[data-p],label .av[data-p]{cursor:inherit}
 .gl-n .when{font-weight:400;font-size:.8rem}
 .gl-c{flex:none;min-width:30px;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--green);font-size:.88rem;font-weight:700;text-align:center}
 .glist ul{margin-top:10px}
+.gl-h{padding-right:calc(28px + var(--gg))}
+.glist{--gg:10px}
+details.glist>summary .gl-p{white-space:nowrap}
+.glist>summary,.glist>.gl-h{gap:var(--gg);font-size:1rem}
+.glist .gl-n b{font-size:1rem;font-weight:700}
+.mylist .prog{margin-top:12px}
+.two.lists{align-items:start}
+.two.lists>.card.glist{margin-bottom:0}
 .nav:empty{display:none}
 .login-hi{max-width:420px;margin:22px auto 0;text-align:center}
 .login-hi h2{font-size:1.6rem;color:var(--accent)}
@@ -2307,14 +2315,17 @@ function guestHome(){
 }
 // Liste en invité : le résumé de chacun, à déplier pour voir le détail
 function guestLists(){
-  const cards = PEOPLE.map(p => {
-    const its = aggregate(rowsOf(p)), xs = extrasOf(p), n = its.length + xs.length;
-    const of = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
-    const sum = [[its.length, 'pour les plats'], [of('repas'), 'petit-déjeuner'], [of('boisson'), 'boisson(s)'], [of('logi'), 'maison']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]).join(' · ');
-    const head = `${avatarHTML(p)}<span class="gl-n"><b>${esc(p)}</b><span class="when">${n ? esc(sum) : 'Rien pour l’instant'}</span></span><span class="gl-c">${n}</span>`;
-    return n ? `<details class="card glist" data-key="gl-${esc(p)}"><summary>${head}</summary><ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul></details>` : `<div class="card glist"><div class="gl-h">${head}</div></div>`;
-  }).join('');
-  return `<p class="when" style="margin:0 0 8px">${groupStats().all} article(s) en tout. Touche une personne pour voir sa liste.</p>${cards}`;
+  return `<p class="when" style="margin:0 0 8px">${groupStats().all} article(s) en tout. Touche une personne pour voir sa liste.</p>${PEOPLE.map(listCard).join('')}`;
+}
+// En-tête d'une liste : avatar, prénom, résumé et nombre d'articles
+const listHead = (p, sub, n) => `${avatarHTML(p)}<span class="gl-n"><b>${esc(p)}</b><span class="when">${[].concat(sub).map(x => `<span class="gl-p">${esc(x)}</span>`).join(' · ')}</span></span>${n === '' ? '' : `<span class="gl-c">${n}</span>`}`;
+// Liste d'une personne, à déplier ; une liste vide ne se déplie pas
+function listCard(p){
+  const its = aggregate(rowsOf(p)), xs = extrasOf(p), n = its.length + xs.length;
+  const of = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
+  const sum = [[its.length, 'pour les plats'], [of('repas'), 'petit-déjeuner'], [of('boisson'), 'boisson(s)'], [of('logi'), 'maison']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
+  const head = listHead(p, n ? sum : 'Rien pour l’instant', n);
+  return n ? `<details class="card glist" data-key="gl-${esc(p)}"><summary>${head}</summary><ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul></details>` : `<div class="card glist"><div class="gl-h">${head}</div></div>`;
 }
 function guestsHTML(){
   const others = PEOPLE.filter(p => p !== me);
@@ -2323,7 +2334,7 @@ function guestsHTML(){
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('.av[data-p]');
-  if (a && !a.closest('button,label')) { ZOOM = a.dataset.p; render(); }
+  if (a && !a.closest('button,label')) { e.preventDefault(); ZOOM = a.dataset.p; render(); }
 });
 function viewHome(){
   if (GUEST) return guestHome();
@@ -2757,20 +2768,13 @@ function viewListMine(){
     const list = ex.filter(x => x.cat === k);
     return list.length ? `<div class="rayon rz" data-rz="${CATS[k].s === 'boisson' ? 'boisson' : 'maison'}">${esc(CATS[k].l)}</div>` + list.map(exRow).join('') : '';
   }).join('');
-  const others = PEOPLE.filter(p => p !== me).map(p => {
-    const its = aggregate(rowsOf(p));
-    const xs = extrasOf(p);
-    const n = its.length + xs.length;
-    return `<div class="card"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span> <span class="when">${n} article(s)</span></h3>${n ? `<ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul>` : '<p class="when">Rien pour l\'instant.</p>'}</div>`;
-  }).join('');
-  return `<div class="card">
-      
-      ${total ? `<div class="prog"><span style="width:${pct}%"></span></div><p class="when">${doneN} sur ${total} article(s) coché(s)</p>` : ''}
-      
-      ${total ? byRayon(items, rowFn) + exHTML : '<p class="when">Rien à acheter pour l\'instant. Répartis d\'abord les plats et les articles.</p>'}
-    </div>
+  // Ma liste est dépliée au départ, celles des autres sont repliées ; le choix est gardé ensuite
+  const mine = total
+    ? `<details class="card glist mylist" data-key="gl-moi" open><summary>${listHead(me, `${doneN} sur ${total} coché(s)`, total - doneN)}</summary><div class="prog"><span style="width:${pct}%"></span></div>${byRayon(items, rowFn)}${exHTML}</details>`
+    : `<div class="card glist mylist"><div class="gl-h">${listHead(me, 'Rien à acheter pour l’instant', 0)}</div></div>`;
+  return `${mine}
     <h2 style="margin-top:22px">Les listes des autres</h2>
-    <div class="two">${others}${decorOn().map(p => `<div class="card" aria-disabled="true"><h3 class="who-h">${avatarHTML(p)}<span>${esc(p)}</span></h3><p class="when">${DECOR_LIST[p]}</p></div>`).join('')}</div>`;
+    <div class="two lists">${PEOPLE.filter(p => p !== me).map(listCard).join('')}${decorOn().map(p => `<div class="card glist" aria-disabled="true"><div class="gl-h">${listHead(p, DECOR_LIST[p], '')}</div></div>`).join('')}</div>`;
 }
 
 // ---------- Événements ----------
@@ -2891,8 +2895,7 @@ document.addEventListener('change', e => {
   if (d.xbuy !== undefined) { setExtraBuyer(d.xbuy, t.value); return; }
   if (d.done) {
     setDone(d.done, t.checked);
-    const row = t.closest('.mrow');
-    if (row) row.classList.toggle('ok', t.checked);
+    render(); // le compteur et la barre suivent chaque coche
     return;
   }
   if (d.ing !== undefined && d.w === 'u') { ingDraft(d.ing)[+d.idx].u = t.value; render(); return; }
