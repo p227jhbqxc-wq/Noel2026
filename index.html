@@ -360,6 +360,7 @@ details.card>summary{font-family:"Fraunces",Georgia,serif;font-style:italic;font
 .subtabs button{width:100%;min-width:0;padding:5px 4px;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffefb;border:1px solid #e2d5bf;border-radius:999px;color:var(--ink)}
 .subtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(181,35,44,.22)}
 @media (max-width:420px){.subtabs button{font-size:.78rem;padding:4px 2px}}
+button.main.danger{background:var(--accent);box-shadow:0 6px 16px rgba(181,35,44,.25)}
 /* Bouton Composer sur chaque plat proposé */
 .compbtn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--green);background:#fffefb;color:var(--green);font-size:.82rem;font-weight:600;white-space:nowrap}
 .compbtn:hover{background:var(--green);color:#fff}
@@ -918,6 +919,34 @@ let FLIP = '';
 let CONFIRM = '';
 let GUIDE = null;
 function guideHTML(){ return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal" style="max-width:520px;max-height:86vh;overflow:auto;text-align:left"><h2>Comment ça marche ?</h2><p class="hint-h" style="font-size:.95rem">Cette page sert à organiser ensemble le week-end de Noël, du jeudi 24 au dimanche 27 décembre, pour 7 personnes : choisir les repas, voter, placer les plats et savoir qui achète quoi.</p><ol class="plain" style="font-size:.95rem;padding-left:20px"><li><b>Repas</b> : propose des plats, puis vote pour ceux qui te plaisent (plusieurs choix possibles).</li><li><b>Planning des repas</b> : une fois les votes faits, place les plats sur les créneaux du week-end.</li><li><b>Boissons</b> et <b>Maison</b> : ajoute ce qu'il faut acheter, avec la personne qui s'en charge.</li><li><b>Liste</b> : ta liste de courses, et « Qui achète quoi » pour répartir les ingrédients.</li></ol><p class="hint-h">Ton prénom est mémorisé sur cet appareil. Le bouton « aide » en haut te permet de revoir ce guide.</p><div class="actions" style="justify-content:center"><button class="main" data-act="guideclose">J'ai compris</button></div></div></div>`; }
+// Suppression en attente de confirmation : {title, text, run}
+let DEL = null;
+function askDelete(title, text, run){
+  DEL = {title, text, run}; render();
+  document.querySelector('[data-act="delno"]')?.focus({preventScroll: true});
+}
+function deleteModal(){
+  return `<div class="modal-bg" data-delbg role="alertdialog" aria-modal="true" aria-labelledby="del-t" aria-describedby="del-d"><div class="card modal"><h2 id="del-t">${esc(DEL.title)}</h2><p id="del-d" style="margin:8px 0 14px">${esc(DEL.text)}</p><div class="actions" style="justify-content:center"><button class="ghost" data-act="delno">Annuler</button><button class="main danger" data-act="delyes">Confirmer</button></div></div></div>`;
+}
+// Demande de confirmation adaptée à ce que le bouton supprime
+function confirmDelete(act, d){
+  if (act === 'idel') {
+    const i = IDEAS_DOCS[d.id];
+    if (i) askDelete(`Supprimer « ${i.name} » ?`, `Ses votes et ses ingrédients seront perdus${slotsOf(d.id).length ? ', et le plat sera retiré du planning' : ''}. Cette action est définitive.`, () => delIdea(d.id));
+  } else if (act === 'unslot') {
+    const s = SLOTS_DOCS[d.doc];
+    if (s) askDelete(`Retirer « ${s.name} » du planning ?`, 'Le créneau sera libéré. Le plat reste dans les idées, avec ses votes et ses ingrédients.', () => unslot(d.doc));
+  } else if (act === 'xdel') {
+    const x = EXTRAS_DOCS[d.doc];
+    if (x) askDelete(`Supprimer « ${x.name} » ?`, 'L’article disparaîtra aussi de la liste de courses. Cette action est définitive.', () => delExtra(d.doc));
+  } else if (act === 'ingrm') {
+    const row = ingDraft(d.slot)[+d.idx];
+    const run = () => { const l = ingDraft(d.slot), k = l.indexOf(row); if (k >= 0) l.splice(k, 1); render(); };
+    // Une ligne encore vide se retire directement : il n'y a rien à perdre
+    if (row && !(row.n || '').trim() && !(row.q || '').trim()) run();
+    else if (row) askDelete(`Supprimer « ${(row.n || '').trim() || 'cet ingrédient'} » ?`, 'L’ingrédient sera retiré de ce plat une fois la composition enregistrée.', run);
+  }
+}
 function confirmModal(){
   return `<div class="modal-bg" role="dialog" aria-modal="true"><div class="card modal"><h2>Confirmes-tu être vraiment la personne indiquée ?</h2><p style="font-size:1.1rem;color:var(--ink);margin:8px 0 14px"><b>${esc(CONFIRM)}</b></p><div class="actions" style="justify-content:center"><button class="main" data-act="cfy">Oui, c’est bien moi</button><button class="ghost" data-act="cfn">Non, revenir aux cartes</button></div></div></div>`;
 }
@@ -1332,7 +1361,7 @@ function render(){
   $('psub').textContent = ps;
   $('psub').style.display = ps ? '' : 'none';
   if (me && GUIDE === null) { try { GUIDE = !localStorage.getItem('noel-guide-' + me); } catch (e) { GUIDE = false; } }
-  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') ;
+  $('dbnote').innerHTML = (DBNOTE ? `<div class="banner">${esc(DBNOTE)}</div>` : '') + (GUIDE ? guideCtx() : '') + (DEL ? deleteModal() : '');
   if (!me) { $('view').innerHTML = viewWho() + helpBand(); return; }
   const f = {home: viewHome, ideas: viewIdeas, votes: viewVotes, planning: viewPlanning, place: viewPlace, drinks: () => viewDrinks('boisson'), logi: () => viewDrinks('logi'), list: viewList}[VIEW] || viewHome;
   const keep = snapshotUI();
@@ -1945,13 +1974,14 @@ document.addEventListener('click', e => {
   if (act === 'vdown') { toggleVote(d.id, -1); return; }
   if (act === 'vcat') { VCAT = d.k; render(); return; }
   if (act === 'pday') { PDAY = +d.i; render(); return; }
-  if (act === 'idel') { delIdea(d.id); return; }
+  if (['idel', 'unslot', 'xdel', 'ingrm'].includes(act)) { confirmDelete(act, d); return; }
+  if (act === 'delno') { DEL = null; render(); return; }
+  if (act === 'delyes') { const run = DEL && DEL.run; DEL = null; render(); if (run) run(); return; }
   if (act === 'iedit') { closeCompose(); IEDIT = d.id; render(); return; }
   if (act === 'iecancel') { closeCompose(); render(); return; }
   if (act === 'iesave') { saveCompose(d.id); return; }
   if (act === 'iadd') { addIdea(); return; }
   if (act === 'ityp') { ITYP = d.k; render(); return; }
-  if (act === 'unslot') { unslot(d.doc); return; }
   if (act === 'wpick') {
     const r = BY[d.id];
     if (!r) return;
@@ -1980,10 +2010,8 @@ document.addEventListener('click', e => {
   if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
   if (act === 'seenpropose') { markSeen(); ITYP = 'plat'; VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
   if (act === 'ingadd') { ingDraft(d.slot).push({q: '', u: '', n: ''}); render(); return; }
-  if (act === 'ingrm') { ingDraft(d.slot).splice(+d.idx, 1); render(); return; }
   if (act === 'ingparse') { parseSuggest(d.slot); return; }
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
-  if (act === 'xdel') { delExtra(d.doc); return; }
   if (act === 'xedit') { XEDIT = d.doc; render(); return; }
   if (act === 'addopen') { if (d.k === 'votes') ITYP = VCAT; ADDPANEL = d.k; OPEN_D[{ideas: ITYP === 'petitdej' ? 'add-pd' : 'add-idea', votes: 'add-idea', drinks: 'add-boisson', logi: 'add-logi'}[d.k]] = true; render(); return; }
   if (act === 'addclose') { OPEN_D = {...OPEN_D, 'add-idea': false, 'add-pd': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); return; }
@@ -2028,7 +2056,10 @@ document.addEventListener('change', e => {
   if (d.sugk !== undefined) { SUGG[d.sugk][+d.idx].keep = t.checked; return; }
 });
 
+// Fenêtre de confirmation : un clic à côté ou la touche Échap annule
+document.addEventListener('click', e => { if (DEL && e.target.dataset && e.target.dataset.delbg !== undefined) { DEL = null; render(); } });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
   if (e.key !== 'Enter') return;
   const id = e.target.id || '';
   if (id === 'iname') addIdea();
