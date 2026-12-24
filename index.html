@@ -602,11 +602,18 @@ main{padding-bottom:calc(var(--navh,74px) + 78px) !important}
 .help-x{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1rem}
 @keyframes helpIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.help-pop.new{animation:none}}
-.addpanel-bg{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center;background:rgba(42,36,32,.4);padding:0}
+.addpanel-bg{position:fixed;inset:0;z-index:55;background:rgba(42,36,32,.28)}
 .addpanel details.card{border:0;box-shadow:none;background:none;padding:0}
 .addpanel details>summary{pointer-events:none;cursor:default}
 .addpanel details>summary::after{display:none}
-.addpanel{width:100%;max-width:560px;max-height:80vh;overflow:auto;background:#fffefb;border-radius:18px 18px 0 0;padding:16px 14px 92px;box-shadow:0 -8px 24px rgba(42,36,32,.2)}
+/* Fenêtre d'ajout : bulle flottante reliée au bouton +, comme celle de l'aide */
+.addpanel{position:fixed;right:10px;bottom:calc(var(--navh,74px) + 80px);z-index:61;width:min(400px,calc(100vw - 20px));max-height:calc(100vh - var(--navh,74px) - 92px);max-height:calc(100dvh - var(--navh,74px) - 92px);display:flex;flex-direction:column;border-radius:16px;background:#fffefb;border:1px solid var(--line);box-shadow:0 14px 40px rgba(42,36,32,.3);transform-origin:calc(100% - 28px) 100%;text-align:left}
+.addpanel.new{animation:helpIn .18s var(--ease)}
+.addpanel::after{content:"";position:absolute;right:21px;bottom:-7px;width:12px;height:12px;background:#fffefb;border:solid var(--line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.add-in{overflow:auto;padding:14px 16px 16px;border-radius:16px;overscroll-behavior:contain}
+.add-in summary{padding-right:36px}
+.fab-add[aria-expanded="true"]{z-index:62;animation:none;background:#fffefb;color:var(--accent);border:2px solid var(--accent)}
+@media (prefers-reduced-motion:reduce){.addpanel.new{animation:none}}
 /* Accueil : tout tient sur un écran de téléphone */
 @media (max-width:600px){
   .card.hello{padding:10px 12px;margin-bottom:8px}
@@ -641,6 +648,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .help-pop.alone{left:50%;bottom:12px;transform:translateX(-50%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 .help-pop.alone.new{animation:none}
 .help-pop.alone::after{display:none}
+/* Fenêtres d'ajout : champs par deux, boutons sur toute la largeur */
+.addpanel .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.addpanel .addfree>*{width:100% !important;min-width:0;height:46px;box-sizing:border-box}
+.addpanel .addfree>.wide:not(.unit),.addpanel .addfree>button.main,.addpanel .addfree:not(:has(.unit))>select.sm{grid-column:1/-1}
+.addpanel .addfree>select.wide.unit+input,.addpanel .addfree>#pd-to{grid-column:1/-1}
+.addpanel .addfree>select{padding-left:9px;padding-right:4px}
+.addpanel .addfree>button.main{justify-self:stretch;padding:0 14px;font-size:1rem;margin-top:4px}
 @media (max-width:600px){
   /* 16 px au minimum : en dessous, l'iPhone agrandit toute la page quand on touche un champ */
   input[type=text],input[type=password],input[type=number],select,textarea,.irow input,.irow>select,.srow input[type=text],.srow>select,.fbar select,.fbar.fbar2 .fgrp select,.mrow input.qin{font-size:16px}
@@ -653,14 +667,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .tiles:not(.group) .tile.hot .tt,.tiles:not(.group) .tile.hot .ts{grid-column-end:3}
   .tiles:not(.group) .tile.hot .tbig{grid-area:1/3/3/4;align-self:center}
   .ggrid{grid-template-columns:repeat(var(--gc,4),minmax(0,1fr))}
-  /* Fenêtres d'ajout : champs par deux, boutons sur toute la largeur */
-  .addpanel .addfree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .addpanel .addfree>*{width:100% !important;min-width:0;height:46px;box-sizing:border-box}
-  .addpanel .addfree>.wide:not(.unit),.addpanel .addfree>button.main,.addpanel .addfree:not(:has(.unit))>select.sm{grid-column:1/-1}
-  .addpanel .addfree>select.wide.unit+input{grid-column:1/-1}
-  .addpanel .addfree>select{padding-left:9px;padding-right:4px}
-  .addpanel .addfree>button.main{justify-self:stretch;padding:0 14px;font-size:1rem;margin-top:4px}
-  .addpanel [data-act="addclose"]{width:100%;height:46px;padding:0 14px}
   /* Filtres Personne et Thème : deux moitiés égales */
   .fbar.fbar2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .fbar.fbar2 .fgrp{gap:6px}
@@ -886,9 +892,14 @@ const ITEMS = {
   autre_logi:[]
 };
 // Conditionnements habituels : l'unité choisie est suivie d'une quantité
+// « Sans unité » : la quantité reste possible (« 3 »), et facultative. La valeur enregistrée garde son ancien nom,
+// pour que les plats et les coches déjà notés restent reconnus.
+const SANS = 'Sans quantité';
+const uName = u => u === SANS ? 'Sans unité' : u;
+const unitOpts = (list, cur) => list.map(u => `<option value="${esc(u)}"${u === cur ? ' selected' : ''}>${esc(uName(u))}</option>`).join('');
 const UNITS = {
-  boisson:['Bouteille(s) 75 cl','Magnum 1,5 l','Bouteille(s) 1 l','Bouteille(s) 50 cl','Canette(s) 33 cl','Pack de 6 bouteilles','Pack de 6 canettes','Carton de 12 bouteilles','Pack de 6 bouteilles 1,5 l','Litre(s)','Sans quantité'],
-  logi:['Rouleau(x)','Pack de 4 rouleaux','Pack de 12 rouleaux','Flacon(s)','Paquet(s)','Boîte(s)','Sac(s)','Pièce(s)','Sans quantité']
+  boisson:[SANS,'Bouteille(s) 75 cl','Magnum 1,5 l','Bouteille(s) 1 l','Bouteille(s) 50 cl','Canette(s) 33 cl','Pack de 6 bouteilles','Pack de 6 canettes','Carton de 12 bouteilles','Pack de 6 bouteilles 1,5 l','Litre(s)'],
+  logi:[SANS,'Rouleau(x)','Pack de 4 rouleaux','Pack de 12 rouleaux','Flacon(s)','Paquet(s)','Boîte(s)','Sac(s)','Pièce(s)']
 };
 
 // Pictogrammes simples selon le genre (pas de ressemblance avec les personnes)
@@ -1857,7 +1868,7 @@ async function addIdea(){
     await cols.ideas.add({name: match ? match.n : name, t: match ? match.t : typ, recipeId: match ? match.id : '', acc: typ === 'plat' ? ($('iacc')?.value || '').trim() : '', by: $('iby')?.value || me, saisi: me, at: new Date().toISOString()});
     if ($('iname')) $('iname').value = '';
     if ($('iacc')) $('iacc').value = '';
-    ADDPANEL = '';
+    closeAdd();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
 // Vote : +1 (pouce en haut) ou -1 (pouce en bas). Un vote sans valeur compte comme +1.
@@ -1875,6 +1886,13 @@ async function toggleVote(ideaId, val = 1){
 let IEDIT = '';
 // Bouton flottant d'ajout et panneau de formulaire (Proposer, Boissons, Maison)
 let ADDPANEL = '';
+// Ferme la bulle d'ajout ; un toucher à côté ne ferme rien si une saisie est commencée
+function closeAdd(){ OPEN_D = {...OPEN_D, 'add-idea': false, 'add-pd': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); }
+document.addEventListener('click', e => {
+  if (!ADDPANEL || !e.target.dataset || e.target.dataset.addbg === undefined) return;
+  if (![...document.querySelectorAll('.addpanel input')].some(x => x.value.trim())) closeAdd();
+});
+const addLabel = () => ({ideas: ITYP === 'petitdej' ? 'Ajouter au petit-déjeuner' : 'Proposer', votes: ADDLBL[VCAT], drinks: 'Ajouter', logi: 'Ajouter'})[VIEW];
 function addPanelHTML(){
   if (!ADDPANEL) return '';
   let f = '';
@@ -1882,7 +1900,7 @@ function addPanelHTML(){
   else if (ADDPANEL === 'ideas' || ADDPANEL === 'votes') f = ideaForm();
   else if (ADDPANEL === 'drinks') f = drinkForm('boisson', 'Vins, champagne, alcools, softs, eau… Choisis qui achète chaque article.');
   else if (ADDPANEL === 'logi') f = drinkForm('logi', 'Consommables et autres achats pour la maison : papier, vaisselle, bougies…');
-  return `<div class="addpanel-bg"><div class="addpanel">${f.replace('<details class="card"', '<details class="card" open')}<div style="text-align:right;margin-top:8px"><button class="ghost" data-act="addclose">Fermer</button></div></div></div>`;
+  return `<div class="addpanel-bg" data-addbg></div><div class="addpanel${document.querySelector('.addpanel') ? '' : ' new'}" id="addpanel" role="dialog" aria-label="${esc(addLabel())}"><div class="add-in">${f.replace('<details class="card"', '<details class="card" open')}</div><button type="button" class="help-x" data-act="addclose" aria-label="Fermer">✕</button></div>`;
 }
 function fabAddHTML(){
   if (VIEW === 'ideas' && IEDIT && IDEAS_DOCS[IEDIT]?.t === ITYP) return '';
@@ -1892,10 +1910,9 @@ function fabAddHTML(){
     const g = PLANEDIT ? ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ico('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
     return `<button type="button" class="fab-add fab-icon${PLANEDIT ? ' on' : ''}" data-act="pedit" aria-pressed="${PLANEDIT}" title="${lbl}" aria-label="${lbl}">${g}</button>`;
   }
-  const cfgs = {ideas: ITYP === 'petitdej' ? 'Ajouter au petit-déjeuner' : 'Proposer', votes: ADDLBL[VCAT], drinks: 'Ajouter', logi: 'Ajouter'};
-  if (!cfgs[VIEW]) return '';
-  const lbl = cfgs[VIEW];
-  return `<button type="button" class="fab-add fab-icon" data-act="addopen" data-k="${VIEW}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${ico('<path d="M12 5v14M5 12h14"/>')}</button>`;
+  const on = !!ADDPANEL, lbl = on ? 'Fermer' : addLabel();
+  if (!lbl) return '';
+  return `<button type="button" class="fab-add fab-icon" data-act="${on ? 'addclose' : 'addopen'}" data-k="${VIEW}" title="${esc(lbl)}" aria-label="${esc(lbl)}" aria-expanded="${on}" aria-controls="addpanel">${ico(on ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M12 5v14M5 12h14"/>')}</button>`;
 }
 // Composition d'un plat : celle du planning si le plat est placé, sinon celle notée sur la proposition
 const slotsOf = ideaId => Object.keys(SLOTS_DOCS).filter(s => SLOTS_DOCS[s].ideaId === ideaId).sort();
@@ -1909,7 +1926,7 @@ function ingCount(ideaId){
 }
 function composeCard(i){
   const id = i.id;
-  const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${esc(id)}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient" aria-label="Ingrédient" enterkeyhint="next" autocomplete="off">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
+  const lines = ingDraft(id).map((r, j) => `<div class="irow${noUnit(r) ? ' noq' : ''}"><input type="text" id="ing-${esc(id)}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient" aria-label="Ingrédient" enterkeyhint="next" autocomplete="off">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
   const placed = slotsOf(id).length;
   return `<div class="card" style="margin:8px 0;padding:12px"><label class="lbl" for="ied-name-${esc(id)}">Nom du plat</label><input type="text" id="ied-name-${esc(id)}" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc-${esc(id)}" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" aria-label="Accompagnement" style="margin-top:6px">` : ''}
     <p class="lbl" style="margin:14px 0 6px">Ingrédients</p>${lines || `<p class="when" style="margin:0 0 6px">Aucun ingrédient pour l’instant.</p>`}<button class="ghost" style="margin-top:6px" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button>
@@ -1926,7 +1943,7 @@ async function saveCompose(ideaId){
   const acc = i.t === 'plat' ? ($('ied-acc-' + ideaId)?.value || '').trim() : '';
   // L'acheteur choisi dans « Qui achète quoi » est conservé ; par défaut, c'est la personne qui propose le plat
   const buyers = Object.fromEntries(composition(ideaId).map(r => [keyOf(r), r.to]));
-  const ing = ingDraft(ideaId).filter(r => (r.n || '').trim()).map(r => ({q: noQty(r) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: buyers[keyOf(r)] || r.to || payer(i.by)}));
+  const ing = ingDraft(ideaId).filter(r => (r.n || '').trim()).map(r => ({q: isCond(r.n) ? '' : (r.q || ''), u: isCond(r.n) ? '' : (r.u || ''), n: r.n.trim(), to: buyers[keyOf(r)] || r.to || payer(i.by)}));
   try {
     await cols.ideas.doc(ideaId).set(Object.assign(clone(i), {name, acc, ing}));
     // Même nom et mêmes ingrédients sur tous les créneaux où ce plat est placé
@@ -1963,10 +1980,10 @@ async function addExtra(kind){
   if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
   const to = me;
   if (!name) { DBNOTE = 'Précise le nom de l\'article.'; render(); return; }
-  const none = u === 'Sans quantité';
-  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
+  const none = u === SANS;
+  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0, ou choisis « Sans unité ».'; render(); return; }
   try {
-    await cols.extras.add({name, q: none ? '' : String(q), u: none ? '' : u, cat, to, by: me, at: new Date().toISOString()});
+    await cols.extras.add({name, q: q > 0 ? String(q) : '', u: none ? '' : u, cat, to, by: me, at: new Date().toISOString()});
     PICK[kind] = ''; ADDPANEL = '';
     if (sel) sel.selectedIndex = 0;
     if ($(kind + '-u')) $(kind + '-u').selectedIndex = 0;
@@ -1980,11 +1997,10 @@ async function addExtra(kind){
 // Modification d'un article de Boissons ou Maison (même principe que les plats)
 let XEDIT = '';
 function xEditRow(x, kind){
-  const units = UNITS[kind].map(u => `<option${u === x.u ? ' selected' : ''}>${esc(u)}</option>`).join('');
-  const none = x.u === 'Sans quantité';
+  const units = unitOpts(UNITS[kind], x.u || SANS);
   return `<div class="card" style="margin:8px 0;padding:12px"><input type="text" id="xed-name" class="wide" value="${esc(x.name)}" placeholder="Nom de l'article">
     <div class="addfree" style="margin-top:6px"><select id="xed-u" class="wide unit" aria-label="Unité">${units}</select>
-    <input type="number" id="xed-q" class="sm" min="1" value="${esc(x.q || '')}" placeholder="Quantité" aria-label="Quantité" style="${none ? 'display:none' : ''}">
+    <input type="number" id="xed-q" class="sm" min="1" value="${esc(x.q || '')}" placeholder="Quantité" aria-label="Quantité">
     </div>
     <div class="actions" style="margin-top:8px"><button class="main" data-act="xesave" data-doc="${esc(x.id)}" data-kind="${esc(kind)}">Enregistrer</button><button class="ghost" data-act="xecancel">Annuler</button></div></div>`;
 }
@@ -1996,11 +2012,11 @@ async function saveExtraEdit(id){
   const to = x.to || x.by;
   if (!name) { DBNOTE = "Précise le nom de l'article."; render(); return; }
   if (!u) { DBNOTE = 'Choisis une unité.'; render(); return; }
-  const none = u === 'Sans quantité';
+  const none = u === SANS;
   const q = parseInt($('xed-q')?.value, 10);
-  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0.'; render(); return; }
+  if (!none && !(q > 0)) { DBNOTE = 'Indique une quantité supérieure à 0, ou choisis « Sans unité ».'; render(); return; }
   try {
-    await cols.extras.doc(id).set(Object.assign(clone(x), {name, q: none ? '' : String(q), u: none ? '' : u, to}));
+    await cols.extras.doc(id).set(Object.assign(clone(x), {name, q: q > 0 ? String(q) : '', u: none ? '' : u, to}));
     XEDIT = ''; DBNOTE = ''; render();
   } catch (e) { DBNOTE = 'Enregistrement impossible, réessaie.'; render(); }
 }
@@ -2080,7 +2096,7 @@ function aggregate(rows){
   const map = new Map();
   rows.forEach(r => {
     let it = map.get(r.key);
-    if (!it) { it = {key: r.key, name: r.n, unit: r.u, raws: [], sum: 0, numeric: true, src: [], cond: noQty(r)}; map.set(r.key, it); }
+    if (!it) { it = {key: r.key, name: r.n, unit: r.u, raws: [], sum: 0, numeric: true, src: [], cond: isCond(r.n), opt: noUnit(r)}; map.set(r.key, it); }
     const q = it.cond ? '' : (r.q || '').trim();
     if (q) { it.raws.push(q); const x = num(q); if (isNaN(x)) it.numeric = false; else it.sum += x; }
     if (!it.src.includes(r.src)) it.src.push(r.src);
@@ -2091,7 +2107,7 @@ function qtyOf(it){
   if (it.cond) return '';
   let q = '';
   if (it.raws.length) q = it.numeric ? fmt(it.sum) : it.raws.join(' + ');
-  return (q + ' ' + it.unit).trim();
+  return qtyText(q, it.unit);
 }
 const labelOf = it => (qtyOf(it) + ' ' + it.name).trim();
 function byRayon(items, rowFn){
@@ -2467,7 +2483,7 @@ function viewVotes(){
 }
 // Petits-déjeuners : une seule liste commune pour tous les matins
 function breakForm(){
-  return `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${UNIT_LIST.map(u => `<option${u === 'Sans quantité' ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité" style="display:none"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
+  return `<details class="card" data-key="add-pd"><summary>Ajouter au petit-déjeuner</summary><p class="hint-h" style="margin-top:8px">Une liste pour tous les matins : café, brioche, jus d’orange… Pas de jour à choisir.</p><div class="addfree"><input type="text" id="pd-name" class="wide" placeholder="Ex. café, brioche"><select id="pd-u" class="sm unit">${unitOpts(UNIT_LIST, SANS)}</select><input type="number" id="pd-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité"><select id="pd-to" class="sm">${PEOPLE.map(p => `<option${p === me ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select><button class="main" data-act="pdadd">Ajouter</button></div></details>`;
 }
 function breakHTML(){
   // Même filtre « Personne » que les plats ; ici il porte sur la personne affichée, celle qui achète
@@ -2478,10 +2494,10 @@ function breakHTML(){
 async function addBreak(){
   const name = ($('pd-name')?.value || '').trim();
   if (!name || !writeOk()) return;
-  const u = $('pd-u')?.value || 'Sans quantité';
-  const none = u === 'Sans quantité';
-  const q = none ? '' : String($('pd-q')?.value || '').trim();
-  if (!none && !(num(q) > 0)) { DBNOTE = 'Indique une quantité, ou choisis « Sans quantité ».'; render(); return; }
+  const u = $('pd-u')?.value || SANS;
+  const none = u === SANS;
+  const q = String($('pd-q')?.value || '').trim();
+  if ((q || !none) && !(num(q) > 0)) { DBNOTE = 'Indique une quantité supérieure à 0, ou choisis « Sans unité ».'; render(); return; }
   const to = $('pd-to')?.value || me;
   try {
     await cols.extras.add({name, q, u: none ? '' : u, cat: 'petitdej', to, by: me, at: new Date().toISOString()});
@@ -2600,13 +2616,13 @@ function drinkForm(kind, hint){
   const cats = CAT_SEL[kind];
   const cur = PICK[kind] || '';
   const groups = cats.map(([k, l]) => `<optgroup label="${esc(l)}">${ITEMS[k].map(n => `<option value="${k}|${esc(n)}">${esc(n)}</option>`).join('')}<option value="${k}|__autre">Autre…</option></optgroup>`).join('');
-  const units = `<option value="" disabled selected hidden>Unité</option>` + UNITS[kind].map(u => `<option>${esc(u)}</option>`).join('');
+  const units = unitOpts(UNITS[kind], SANS);
   const form = `<details class="card" data-key="add-${kind}"><summary>${kind === 'logi' ? 'Ajouter un article' : 'Ajouter une boisson'}</summary><p class="hint-h" style="margin-top:8px">${hint}</p>
     <div class="addfree">
       <select id="${kind}-item" class="wide" data-item="${kind}">${groups}</select>
       ${cur.endsWith('__autre') ? `<input type="text" id="${kind}-other" class="wide" placeholder="Nom de l'article">` : ''}
-      <select id="${kind}-u" class="wide unit" required>${units}</select>
-      <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité" aria-label="Quantité">
+      <select id="${kind}-u" class="wide unit" aria-label="Unité">${units}</select>
+      <input type="number" id="${kind}-q" class="sm" min="1" placeholder="Quantité (facultatif)" aria-label="Quantité">
 
       <button class="main" data-act="xadd" data-kind="${kind}">+ Ajouter</button>
     </div></details>`;
@@ -2642,18 +2658,18 @@ let PLANEDIT = false;
 // Propositions issues d'une recette trouvée sur internet (à valider ou corriger)
 let SUGG = {};
 // Unités proposées dans la liste déroulante
-const UNIT_LIST = ['Sans quantité','pièce(s)','kg','g','l','ml','c. à soupe','c. à café'];
+const UNIT_LIST = [SANS,'pièce(s)','kg','g','l','ml','c. à soupe','c. à café'];
 // Libellés courts dans la liste déroulante ; la valeur enregistrée ne change pas
-const UNIT_SHORT = {'Sans quantité':'Sans','pièce(s)':'pièce','c. à soupe':'c. à s.','c. à café':'c. à c.'};
+const UNIT_SHORT = {[SANS]:'Sans','pièce(s)':'pièce','c. à soupe':'c. à s.','c. à café':'c. à c.'};
 const canonU = s => norm(s).replace(/cuill\w*/g, 'c').replace(/\(s\)/g, '').replace(/[.\s]/g, '').replace(/s$/, '');
 function unitOf(u){ const k = canonU(u || ''); return k ? (UNIT_LIST.find(x => canonU(x) === k) || '') : ''; }
 // Condiments : pas de quantité ni d'unité, seulement un élément à prévoir
 const COND = /(^| |')(sel|poivre|huile d.olive|huile neutre|vinaigre|moutarde|piment|paprika|cumin|curry|safran|muscade|cannelle|ras-el-hanout|herbes de provence|épices?)(?![a-zà-ÿ])/i;
 const isCond = n => COND.test(' ' + String(n || '').toLowerCase());
-// Ligne sans quantité : condiment, ou unité « Sans quantité » choisie (huîtres, crevettes…)
-const noQty = r => isCond(r.n) || canonU(r.u) === canonU('Sans quantité');
-// Affichage d'un article : nom, puis quantité et unité (rien si « Sans quantité »)
-const qtyText = (q, u) => { const un = u && canonU(u) !== canonU('Sans quantité') ? u : ''; return [q, un].filter(Boolean).join(' '); };
+// Ligne sans unité : rien n'est choisi, ou « Sans unité »
+const noUnit = r => isCond(r.n) || !r.u || canonU(r.u) === canonU(SANS);
+// Affichage d'un article : nom, puis quantité et unité (la quantité seule si « Sans unité »)
+const qtyText = (q, u) => [q, u && canonU(u) !== canonU(SANS) ? u : ''].filter(Boolean).join(' ');
 const itemText = (name, q, u) => { const t = noCut(qtyText(q, u)); return t ? name + ' · ' + t : name; };
 // Une quantité ne se sépare pas de son unité en fin de ligne
 const noCut = t => t.replace(/(\d) (?=\S)/g, '$1\u00a0');
@@ -2670,21 +2686,13 @@ function fitUnit(el){
   t.remove();
 }
 function fitUnits(){ document.querySelectorAll('select.unit').forEach(fitUnit); }
-// Masque la quantité quand l'unité est « Sans quantité »
-function syncQty(t){
-  if (!t || !t.id || !/-u$/.test(t.id)) return;
-  const q = document.getElementById(t.id.replace(/-u$/, '-q'));
-  if (q) q.style.display = t.value === 'Sans quantité' ? 'none' : '';
-  const row = t.closest('.irow, .srow');
-  if (row) row.classList.toggle('noq', t.value === 'Sans quantité');
-}
 function qtyCell(kind, id, j, r){
-  if (noQty(r)) return '';
+  if (isCond(r.n)) return '';
   return `<input type="text" id="${kind}-${esc(id)}-${j}-q" data-${kind}="${esc(id)}" data-idx="${j}" data-w="q" value="${esc(r.q)}" placeholder="Qté" aria-label="Quantité" inputmode="decimal" autocomplete="off">`;
 }
 function unitCell(kind, id, j, r){
   if (isCond(r.n)) return '<span></span>';
-  const cur = unitOf(r.u);
+  const cur = r.u ? unitOf(r.u) : SANS;
   return `<select id="${kind}-${esc(id)}-${j}-u" data-${kind}="${esc(id)}" data-idx="${j}" data-w="u" class="unit${cur ? '' : ' bad'}" aria-label="Unité"><option value="">Unité ?</option>${UNIT_LIST.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(UNIT_SHORT[x] || x)}</option>`).join('')}</select>`;
 }
 // Découpe une ligne du type « 200 g de farine » en quantité, unité et ingrédient
@@ -2697,7 +2705,7 @@ function parseLineIng(line){
   let u = '';
   const mu = s.match(UNIT_SUGG);
   if (mu) { u = unitOf(mu[1]) || mu[1]; s = s.slice(mu[0].length); }
-  if (!q && !u) u = 'Sans quantité';
+  if (!u) u = SANS;
   return {q, u, n: s.trim(), keep: true};
 }
 function parseSuggest(id){
@@ -2708,7 +2716,7 @@ function parseSuggest(id){
 async function acceptSugg(id){
   const rows = (SUGG[id] || []).filter(r => r.keep && (r.n || '').trim());
   const draft = ingDraft(id);
-  rows.forEach(r => { if (!draft.some(x => norm(x.n) === norm(r.n.trim()))) draft.push({q: noQty(r) ? '' : r.q, u: isCond(r.n) ? '' : r.u, n: r.n.trim()}); });
+  rows.forEach(r => { if (!draft.some(x => norm(x.n) === norm(r.n.trim()))) draft.push({q: isCond(r.n) ? '' : r.q, u: isCond(r.n) ? '' : r.u, n: r.n.trim()}); });
   delete SUGG[id];
   await saveCompose(id);
 }
@@ -2716,7 +2724,7 @@ async function acceptSugg(id){
 function webBlock(id, d){
   const sug = SUGG[id];
   const link = 'https://www.google.com/search?q=' + encodeURIComponent('recette ' + d.name);
-  const rows = sug ? sug.map((r, j) => `<div class="srow${noQty(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${qtyCell('sug', id, j, r)}${unitCell('sug', id, j, r)}</div>`).join('') : '';
+  const rows = sug ? sug.map((r, j) => `<div class="srow${noUnit(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${qtyCell('sug', id, j, r)}${unitCell('sug', id, j, r)}</div>`).join('') : '';
   return `<div class="webbox"><p style="margin:0 0 8px"><a class="rlink" target="_blank" rel="noopener" href="${esc(link)}">Chercher une recette sur internet →</a></p><label class="lbl">Colle ici la liste des ingrédients trouvée</label><textarea id="paste-${esc(id)}" class="wide" rows="3" placeholder="Une ligne par ingrédient, par exemple : 200 g de farine"></textarea><div class="actions" style="margin:6px 0 10px"><button class="ghost" data-act="ingparse" data-slot="${esc(id)}">Proposer ces ingrédients</button></div>${sug ? `<p class="hint-h">Coche ceux à garder, corrige si besoin :</p>${rows}<div class="actions"><button class="main" data-act="ingaccept" data-slot="${esc(id)}">Ajouter les ingrédients cochés</button></div>` : ''}</div>`;
 }
 // Un même plat placé sur plusieurs jours : une seule liste d'ingrédients, partagée
@@ -2732,10 +2740,10 @@ function dishIds(){
   });
 }
 function placesOf(id){ return siblingIds(id).map(x => slotLabel(x)).join(' · '); }
-// Nouvel ingrédient : unité « Sans quantité » par défaut, curseur dans le nom. Une ligne encore vide est réutilisée.
+// Nouvel ingrédient : « Sans unité » par défaut, curseur dans le nom. Une ligne encore vide est réutilisée.
 function addIng(id){
   const l = ingDraft(id);
-  if (!l.length || (l[l.length - 1].n || '').trim()) { l.push({q: '', u: 'Sans quantité', n: ''}); render(); }
+  if (!l.length || (l[l.length - 1].n || '').trim()) { l.push({q: '', u: SANS, n: ''}); render(); }
   $(`ing-${id}-${l.length - 1}-n`)?.focus();
 }
 // Entrée : ingrédient suivant, ou nouvelle ligne à la fin de la liste
@@ -2796,7 +2804,7 @@ function viewListMine(){
   const pct = total ? Math.round(100 * doneN / total) : 0;
   const rowFn = it => {
     const done = !!dm['k|' + it.key];
-    const missing = !it.cond && !it.raws.length;
+    const missing = !it.opt && !it.raws.length;
     return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('k|' + it.key)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(labelOf(it))}</span><span class="src">${it.src.length > 1 ? esc('commun à ' + it.src.length + ' plats') : esc(it.src.join(', '))}</span></span>${missing ? `<input type="text" class="qin" data-qfix="${esc(it.key)}" placeholder="Quantité">` : ''}</label>`;
   };
   const exRow = x => {
@@ -2900,7 +2908,7 @@ document.addEventListener('click', e => {
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
   if (act === 'xedit') { XEDIT = d.doc; render(); return; }
   if (act === 'addopen') { if (d.k === 'votes') ITYP = VCAT; ADDPANEL = d.k; OPEN_D[{ideas: ITYP === 'petitdej' ? 'add-pd' : 'add-idea', votes: 'add-idea', drinks: 'add-boisson', logi: 'add-logi'}[d.k]] = true; render(); return; }
-  if (act === 'addclose') { OPEN_D = {...OPEN_D, 'add-idea': false, 'add-pd': false, 'add-boisson': false, 'add-logi': false}; ADDPANEL = ''; render(); return; }
+  if (act === 'addclose') { closeAdd(); return; }
   if (act === 'xecancel') { XEDIT = ''; render(); return; }
   if (act === 'xesave') { saveExtraEdit(d.doc); return; }
 });
@@ -2926,7 +2934,7 @@ document.addEventListener('change', e => {
   }
   if (d.fby !== undefined) { FBY[d.fby] = t.value; render(); return; }
   if (d.fcat !== undefined) { FCAT[d.fcat] = t.value; render(); return; }
-  if (t.classList && t.classList.contains('unit')) { syncQty(t); fitUnit(t); }
+  if (t.classList && t.classList.contains('unit')) fitUnit(t);
   if (d.item !== undefined) { PICK[d.item] = t.value; if (t.value.endsWith('__autre')) render(); else t.blur(); return; }
   if (d.pick !== undefined) { if (t.value) placeIdea(t.value, d.pick); return; }
   if (d.ball !== undefined) { if (t.value) setBuyerAll(d.ball, t.value); return; }
@@ -2941,7 +2949,7 @@ document.addEventListener('change', e => {
     const r = ingDraft(d.ing)[+d.idx];
     r.u = t.value; render();
     // Une unité vient d'être choisie : il ne manque plus que la quantité
-    if (!noQty(r) && !r.q) $(`ing-${d.ing}-${d.idx}-q`)?.focus();
+    if (!noUnit(r) && !r.q) $(`ing-${d.ing}-${d.idx}-q`)?.focus();
     return;
   }
   if (d.sug !== undefined && d.w === 'u') { SUGG[d.sug][+d.idx].u = t.value; render(); return; }
@@ -2963,6 +2971,7 @@ document.addEventListener('click', e => { if (DEL && e.target.dataset && e.targe
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ZOOM) { ZOOM = ''; render(); return; }
   if (e.key === 'Escape' && EDF) { EDF = ''; ACCMSG = ''; render(); return; }
+  if (e.key === 'Escape' && ADDPANEL) { closeAdd(); return; }
   if (e.key === 'Escape' && GUIDE) { closeHelp(); return; }
   if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('avphoto')) { e.preventDefault(); $('avfile').click(); return; }
