@@ -88,12 +88,15 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .apero-band span{font-size:.8rem;color:#8a7335}
 .plan-mode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:.9rem;color:var(--muted)}
 .plan-mode .iicon.on{background:var(--ok, #2f6b3a);color:#fff;border-color:transparent}
-.irow.noq{grid-template-columns:minmax(0,1fr) auto 34px}
-.srow.noq{grid-template-columns:24px minmax(0,1fr) auto}
-.irow{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 34px;gap:6px;margin-bottom:6px;animation:rise .3s var(--ease) backwards}
-.irow input{padding:6px 8px;font-size:.9rem}
-.irow button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px}
-@media(max-width:520px){.irow{grid-template-columns:60px 80px 1fr 30px}}
+/* Ingrédients : une seule ligne par ingrédient (nom, quantité, unité, supprimer) */
+.irow,.srow{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.irow>input,.irow>select,.srow>input[type=text],.srow>select{height:38px;box-sizing:border-box;padding:0 8px;font-size:.9rem;border-radius:9px;min-width:0}
+.irow>[data-w="n"],.srow>[data-w="n"]{flex:1 1 0}
+.irow>[data-w="q"],.srow>[data-w="q"]{flex:none;width:50px;text-align:right}
+.irow>select,.srow>select{flex:none;-webkit-appearance:none;appearance:none;padding-right:20px;background:#fffefb url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236f6357' stroke-width='1.5'/></svg>") no-repeat right 7px center}
+.irow.noq>select,.srow.noq>select{color:var(--muted)}
+.irow>button{flex:none;width:32px;height:38px;padding:0;background:transparent;color:var(--muted);border:0;font-size:1.15rem;line-height:1}
+.srow>input[type=checkbox]{flex:none;margin:0 3px 0 0}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .addfree{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -112,6 +115,7 @@ button.freebtn{width:100%;text-align:left;background:rgba(255,253,248,.7);border
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 ul.plain{margin:4px 0 0;padding-left:18px;font-size:.9rem}
 ul.plain li{margin:2px 0}
+ul.plain li.ok{color:var(--muted);opacity:.65;list-style-type:'✓ '}
 a.rlink{border-radius:999px;background:var(--soft);padding:2px 10px;text-decoration:none;color:var(--green);font-weight:500;font-size:.82rem}
 a.rlink:hover{background:var(--green);color:#fff}
 details.card summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -219,9 +223,7 @@ body.inner main{padding-top:40px}
 /* Recherche de recette et propositions d'ingrédients */
 textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #e2d5bf;border-radius:12px;background:#fffefb;color:var(--ink);resize:vertical}
 .webbox{border-top:1px dashed #e8dcc8;margin-top:12px;padding-top:12px}
-.srow{display:grid;grid-template-columns:24px minmax(0,1fr) auto minmax(0,70px);gap:6px;align-items:center;margin-bottom:6px}
-.srow input[type=text]{padding:6px 8px;font-size:.9rem}
-select.bad{border-color:#b5232c;color:#b5232c;background:#fff5f4}
+select.bad{border-color:#b5232c;color:#b5232c;background-color:#fff5f4}
 .modal-bg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(42,36,32,.45)}
 .modal{background:#fffdf8;width:100%;max-width:360px;margin:0;text-align:center}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -469,7 +471,6 @@ main{max-width:100%;overflow-x:hidden}
 .plan,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .addfree input.wide,select.wide{min-width:0;flex:1 1 150px;max-width:100%}
 .addfree input.sm,.addfree select.sm{max-width:100%}
-.irow{grid-template-columns:minmax(0,1fr) auto minmax(0,70px) 34px}
 .xhead h1{font-size:clamp(1.3rem,6vw,2rem);overflow-wrap:anywhere}
 ul.plain,.hint-h,.when,p{overflow-wrap:anywhere}
 @media (max-width:600px){.plan,.two{grid-template-columns:minmax(0,1fr)}.addfree{gap:6px}.addfree>*{flex:1 1 100%}.addfree>button.main{flex:1 1 100%}}
@@ -642,7 +643,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .help-pop.alone::after{display:none}
 @media (max-width:600px){
   /* 16 px au minimum : en dessous, l'iPhone agrandit toute la page quand on touche un champ */
-  input[type=text],input[type=password],input[type=number],select,textarea,.irow input,.srow input[type=text],.fbar select,.fbar.fbar2 .fgrp select,.mrow input.qin{font-size:16px}
+  input[type=text],input[type=password],input[type=number],select,textarea,.irow input,.irow>select,.srow input[type=text],.srow>select,.fbar select,.fbar.fbar2 .fgrp select,.mrow input.qin{font-size:16px}
   /* Tuiles de l'accueil : même grille partout, le chiffre toujours en bas à droite */
   .tiles:not(.group) .tile{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;column-gap:8px;align-items:start}
   .tiles:not(.group) .tile .tico{grid-area:1/1}
@@ -657,7 +658,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .addpanel .addfree>*{width:100% !important;min-width:0;height:46px;box-sizing:border-box}
   .addpanel .addfree>.wide:not(.unit),.addpanel .addfree>button.main,.addpanel .addfree:not(:has(.unit))>select.sm{grid-column:1/-1}
   .addpanel .addfree>select.wide.unit+input{grid-column:1/-1}
-  .addpanel .addfree>select,.irow>select,.srow>select{padding-left:9px;padding-right:4px}
+  .addpanel .addfree>select{padding-left:9px;padding-right:4px}
   .addpanel .addfree>button.main{justify-self:stretch;padding:0 14px;font-size:1rem;margin-top:4px}
   .addpanel [data-act="addclose"]{width:100%;height:46px;padding:0 14px}
   /* Filtres Personne et Thème : deux moitiés égales */
@@ -668,17 +669,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .fbar.fbar2 .fgrp select{padding:6px 4px 6px 8px}
   .fbar.fbar2 .fpill{min-width:0}
   .fbar.fbar2 .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  /* Ingrédients : le nom sur toute la ligne, unité et quantité dessous */
-  .irow,.irow.noq{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed #e8dcc8}
-  .irow>[data-w="n"]{grid-area:1/1/2/3}
-  .irow>button{grid-area:1/3;height:100%;min-height:40px}
-  .irow>select{grid-column:1;width:100% !important;max-width:none}
-  .irow>input[data-w="q"]{grid-column:2/4;width:100%}
-  .irow>input,.irow>select{height:42px;box-sizing:border-box}
-  .srow{grid-template-columns:24px repeat(2,minmax(0,1fr));margin-bottom:10px}
-  .srow>[data-w="n"]{grid-column:2/4}
-  .srow>select{grid-column:2;width:100% !important;max-width:none}
-  .srow>input[data-w="q"]{grid-column:3;width:100%}
   /* Acheteur : même colonne sur toutes les lignes */
   .mrow:has(> .buyer){grid-template-columns:minmax(0,1fr) 146px}
   .mrow:has(> .buyer):has(> .iicon){grid-template-columns:minmax(0,1fr) 124px 32px}
@@ -1254,13 +1244,13 @@ try { GUEST = localStorage.getItem('noel-guest') === '1'; } catch (e) {}
 if (GUEST) me = GUEST_NAME;
 const saveGuest = v => { GUEST = v; try { if (v) localStorage.setItem('noel-guest', '1'); else localStorage.removeItem('noel-guest'); } catch (e) {} };
 function enterGuest(){
-  saveGuest(true); me = GUEST_NAME; doneCache = null;
+  saveGuest(true); me = GUEST_NAME;
   VIEW = 'home'; LSUB = 'mine'; ACCMSG = ''; DBNOTE = ''; IEDIT = ''; XEDIT = ''; ADDPANEL = ''; PLANEDIT = false; GUIDE = false;
   Object.keys(FBY).forEach(k => { FBY[k] = ''; });
   unsubscribe(); subscribe(); render();
 }
 function leaveGuest(){
-  saveGuest(false); me = ''; doneCache = null; VIEW = 'home'; ZOOM = ''; GUIDE = false; DBNOTE = '';
+  saveGuest(false); me = ''; VIEW = 'home'; ZOOM = ''; GUIDE = false; DBNOTE = '';
   try { localStorage.removeItem('noel-me'); } catch (e) {}
   unsubscribe(); if (!ACC.on) subscribe();
   render();
@@ -1280,7 +1270,7 @@ function lockView(){
 }
 let W = newW();
 function newW(){ return {slot: 0, type: 'plat', name: '', free: false, recipeId: '', ideaId: '', ing: [], people: 7, step: 3, msg: ''}; }
-let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {}, PHOTOS_DOCS = {};
+let SLOTS_DOCS = {}, EXTRAS_DOCS = {}, IDEAS_DOCS = {}, VOTES_DOCS = {}, PHOTOS_DOCS = {}, DONE_DOCS = {};
 let LOADED = false, DBNOTE = '', DBX = null, cols = {};
 let OPEN_D = {};
 let ITYP = 'plat';
@@ -1376,7 +1366,7 @@ function onAccounts(m, uid){
     if (uid && !mine) { ACCMSG = 'Ce compte n’est plus actif. Demande un nouvel accès à l’administrateur.'; window.noelAuth.signOut(); }
     const name = mine ? mine.name : (GUEST && !uid ? GUEST_NAME : '');
     if (name && uid) carryLocal(uid, name);
-    if (name !== me && name && sameUser) { me = name; doneCache = null; }
+    if (name !== me && name && sameUser) me = name;
     else if (name !== me) { me = name; VIEW = 'home'; IEDIT = ''; ADDPANEL = ''; }
     DBNOTE = '';
     if (me) subscribe(); else unsubscribe();
@@ -1387,7 +1377,7 @@ function onAccounts(m, uid){
 function carryLocal(uid, name){
   try {
     const old = localStorage.getItem('noel-name-' + uid);
-    if (old && old !== name) ['noel-done-', 'noel-seen-', 'noel-guide-'].forEach(k => {
+    if (old && old !== name) ['noel-done-', 'noel-wait-', 'noel-seen-', 'noel-guide-'].forEach(k => {
       const v = localStorage.getItem(k + old);
       if (v !== null) localStorage.setItem(k + name, v);
     });
@@ -1427,6 +1417,10 @@ function saveProfile(name){
       (docs[id].ing || []).forEach((x, j) => { if (x && x.to === old) m[root + '/' + id + '/ing/' + j + '/to'] = name; });
     });
     fields('ideas', IDEAS_DOCS); fields('slots', SLOTS_DOCS); fields('extras', EXTRAS_DOCS);
+    Object.keys(DONE_DOCS).filter(k => DONE_DOCS[k].p === old).forEach(k => {
+      m['achats/' + k] = null;
+      m['achats/' + doneId(name, DONE_DOCS[k].k)] = Object.assign(clone(DONE_DOCS[k]), {p: name});
+    });
     Object.keys(VOTES_DOCS).filter(k => VOTES_DOCS[k].by === old).forEach(k => {
       m['votes/' + k] = null;
       m['votes/' + VOTES_DOCS[k].idea + '__' + name] = Object.assign(clone(VOTES_DOCS[k]), {by: name});
@@ -1538,6 +1532,13 @@ function removeUser(uid){
         hit.forEach(r => { r.to = me; });
         await col.doc(id).set(d);
       }
+    }
+    // Ce qui était déjà acheté le reste, au nom de l'administrateur
+    for (const k of Object.keys(DONE_DOCS)) {
+      const x = DONE_DOCS[k];
+      if (x.p !== u.name) continue;
+      await cols.achats.doc(doneId(me, x.k)).set(Object.assign(clone(x), {p: me}));
+      await cols.achats.doc(k).delete();
     }
     const m = {['members/' + uid]: null};
     if (u.avatar) m['avatars/' + u.avatar] = null;
@@ -1721,17 +1722,43 @@ const CATTABS = () => COURSES.map(k => [k, catIco(k)]);
 // Onglets des idées : les trois plats + les petits-déjeuners (liste commune, hors planning et hors vote)
 const COMPTABS = () => [['petitdej', catIco('petitdej')], ...CATTABS()];
 const SPLITTABS = () => [...COMPTABS(), ['boisson', catIco('boisson')], ['logi', catIco('logi')]];
-let doneCache = null;
+// Cases cochées : partagées, pour que chacun voie ce qui est déjà acheté (achats/<personne et article>)
+// Une coche pas encore envoyée (réseau coupé) attend sur l'appareil et repart à la connexion suivante
+const doneId = (p, key) => (p + ' ' + key).replace(/[^\p{L}\p{N} -]/gu, c => '_' + c.codePointAt(0).toString(16) + '_');
+const waitOf = () => { let o = {}; try { o = JSON.parse(localStorage.getItem('noel-wait-' + me) || '{}'); } catch (e) {} return o; };
+const saveWait = (p, o) => { try { localStorage.setItem('noel-wait-' + p, JSON.stringify(o)); } catch (e) {} };
+const bought = (p, key) => !!DONE_DOCS[doneId(p, key)];
+const okRow = (p, key) => bought(p, key) ? ' ok' : '';
 function doneMap(){
-  if (doneCache && doneCache.__for === me) return doneCache;
-  let o = {};
-  try { o = JSON.parse(localStorage.getItem('noel-done-' + me) || '{}'); } catch (e) {}
-  o.__for = me; doneCache = o; return o;
+  const m = {};
+  Object.values(DONE_DOCS).forEach(x => { if (x.p === me) m[x.k] = true; });
+  if (!GUEST) Object.entries(waitOf()).forEach(([k, v]) => { if (v) m[k] = true; else delete m[k]; });
+  return m;
 }
 function setDone(key, v){
-  const m = doneMap();
-  if (v) m[key] = true; else delete m[key];
-  try { localStorage.setItem('noel-done-' + me, JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k]) => k !== '__for')))); } catch (e) {}
+  if (!writeOk()) return;
+  const w = waitOf(); w[key] = v; saveWait(me, w);
+  sendDone(key, v);
+}
+async function sendDone(key, v){
+  const p = me, ref = cols.achats.doc(doneId(p, key));
+  try {
+    await (v ? ref.set({p, k: key, at: new Date().toISOString()}) : ref.delete());
+    if (p !== me) return;
+    const w = waitOf();
+    if (w[key] === v) { delete w[key]; saveWait(p, w); }
+  } catch (e) { DBNOTE = 'Ta coche est gardée sur cet appareil, mais les autres ne la voient pas encore.'; render(); }
+}
+// À la connexion : envoie les coches en attente, et une seule fois celles d'avant le partage
+function flushDone(){
+  if (GUEST || !me) return;
+  const w = waitOf();
+  try {
+    const old = JSON.parse(localStorage.getItem('noel-done-' + me) || '{}');
+    Object.keys(old).forEach(k => { if (old[k] && w[k] === undefined) w[k] = true; });
+    saveWait(me, w); localStorage.removeItem('noel-done-' + me);
+  } catch (e) {}
+  Object.entries(w).forEach(([k, v]) => sendDone(k, v));
 }
 
 // ---------- Données partagées ----------
@@ -1743,14 +1770,14 @@ async function initDB(){
     render(); return;
   }
   DBX = db;
-  cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes'), photos: db.collection('photos')};
+  cols = {slots: db.collection('slots'), extras: db.collection('extras'), ideas: db.collection('ideas'), votes: db.collection('votes'), photos: db.collection('photos'), achats: db.collection('achats')};
   if (window.noelAuth) window.noelAuth.watch(onAccounts); else subscribe();
 }
 let UNSUB = null;
 function unsubscribe(){
   if (UNSUB) UNSUB.forEach(f => { if (typeof f === 'function') f(); });
   UNSUB = null; LOADED = false;
-  SLOTS_DOCS = {}; EXTRAS_DOCS = {}; IDEAS_DOCS = {}; VOTES_DOCS = {}; PHOTOS_DOCS = {};
+  SLOTS_DOCS = {}; EXTRAS_DOCS = {}; IDEAS_DOCS = {}; VOTES_DOCS = {}; PHOTOS_DOCS = {}; DONE_DOCS = {};
 }
 function subscribe(){
   if (UNSUB) return;
@@ -1762,6 +1789,7 @@ function subscribe(){
     setter(o); LOADED = true; DBNOTE = ''; refresh();
   }, err => {
     if (UNSUB !== list) return;
+    if (GUEST && name === 'achats') return; // les règles de la base peuvent réserver les coches aux comptes
     // Juste après la connexion, l'accès peut mettre un instant à s'ouvrir
     if (GUEST && ACC.on) { DBNOTE = 'Le mode invité n’est pas encore ouvert. Demande à l’administrateur de mettre à jour les règles de la base.'; render(); return; }
     if (ACC.on && tries < 4) { setTimeout(() => { if (UNSUB === list) sub(name, setter, label, tries + 1); }, 400 * (tries + 1)); return; }
@@ -1770,6 +1798,8 @@ function subscribe(){
   sub('extras', o => EXTRAS_DOCS = o, 'listes');
   sub('ideas', o => IDEAS_DOCS = o, 'idées');
   sub('votes', o => VOTES_DOCS = o, 'votes');
+  let sent = false;
+  sub('achats', o => { DONE_DOCS = o; if (!sent) { sent = true; setTimeout(() => { if (UNSUB === list) flushDone(); }); } }, 'achats');
   if (ACC.on && !GUEST) sub('photos', o => PHOTOS_DOCS = o, 'photos');
 }
 // Ne pas redessiner pendant la saisie d'un créneau
@@ -1879,7 +1909,7 @@ function ingCount(ideaId){
 }
 function composeCard(i){
   const id = i.id;
-  const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${esc(id)}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient" aria-label="Ingrédient">${unitCell('ing', id, j, r)}${qtyCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
+  const lines = ingDraft(id).map((r, j) => `<div class="irow${noQty(r) ? ' noq' : ''}"><input type="text" id="ing-${esc(id)}-${j}-n" data-ing="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient" aria-label="Ingrédient" enterkeyhint="next" autocomplete="off">${qtyCell('ing', id, j, r)}${unitCell('ing', id, j, r)}<button type="button" data-act="ingrm" data-slot="${esc(id)}" data-idx="${j}" aria-label="Supprimer">×</button></div>`).join('');
   const placed = slotsOf(id).length;
   return `<div class="card" style="margin:8px 0;padding:12px"><label class="lbl" for="ied-name-${esc(id)}">Nom du plat</label><input type="text" id="ied-name-${esc(id)}" class="wide" value="${esc(i.name)}" placeholder="Nom du plat">${i.t === 'plat' ? `<input type="text" id="ied-acc-${esc(id)}" class="wide" value="${esc(i.acc || '')}" placeholder="Accompagnement (facultatif)" aria-label="Accompagnement" style="margin-top:6px">` : ''}
     <p class="lbl" style="margin:14px 0 6px">Ingrédients</p>${lines || `<p class="when" style="margin:0 0 6px">Aucun ingrédient pour l’instant.</p>`}<button class="ghost" style="margin-top:6px" data-act="ingadd" data-slot="${esc(id)}">+ Ingrédient</button>
@@ -2084,7 +2114,7 @@ function splitHTML(){
     const proposer = idea ? idea.by : d.by;
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim() && (!FBY.split || (x.r.to || proposer) === FBY.split));
     if (!ing.length) return '';
-    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || proposer || '?', r.n)}</div>`).join('')}</details>`;
+    return `<details class="card" data-key="split-${esc(id)}"><summary><b>${esc(d.name)}</b> <span class="when">${esc(slotLabel(id))}</span></summary><div class="split-head" style="margin-top:10px;justify-content:flex-end"><label class="when">Tout confier à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>${ing.map(({r, j}) => `<div class="mrow${okRow(r.to || d.by, 'k|' + keyOf(r))}"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || proposer || '?', r.n)}</div>`).join('')}</details>`;
   }).join('');
   return blocks;
 }
@@ -2092,7 +2122,7 @@ function splitHTML(){
 function breakSplitHTML(){
   const xs = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.split || (x.to || x.by) === FBY.split));
   if (!xs.length) return '<p class="when">Aucun petit-déjeuner pour l’instant.</p>';
-  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
+  return `<div class="card"><h3>${xs.length} article(s)</h3>` + xs.map(x => `<div class="mrow${okRow(x.to || x.by, 'x|' + x.id)}"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
 }
 function splitHTMLOld(){
   const ids = Object.keys(SLOTS_DOCS).sort();
@@ -2101,7 +2131,7 @@ function splitHTMLOld(){
     const ing = (d.ing || []).map((r, j) => ({r, j})).filter(x => (x.r.n || '').trim());
     if (!ing.length) return '';
     return `<div class="split-head"><div class="rayon">${esc(slotLabel(id))} · ${esc(d.name)}</div><label class="when">Tout attribuer à <select data-ball="${esc(id)}"><option value="">Choisir…</option>${PEOPLE.map(p => `<option>${esc(p)}</option>`).join('')}</select></label></div>` +
-      ing.map(({r, j}) => `<div class="mrow"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || d.by || '?', r.n)}</div>`).join('');
+      ing.map(({r, j}) => `<div class="mrow${okRow(r.to || d.by, 'k|' + keyOf(r))}"><span class="nm">${esc(itemText(r.n, r.q, r.u))}</span>${buyerHTML(`data-bslot="${esc(id)}" data-bidx="${j}"`, r.to || d.by || '?', r.n)}</div>`).join('');
   }).join('');
   return blocks ? `<details class="card" data-key="split"><summary><b>Répartir les ingrédients des plats</b> <span class="when">choisis qui achète chaque ingrédient</span></summary><p class="hint-h" style="margin-top:8px">Par défaut, c'est la personne qui a placé le plat qui achète. Tu peux confier un ingrédient à quelqu'un d'autre.</p>${blocks}</details>` : '';
 }
@@ -2198,7 +2228,7 @@ function guideCtx(){
       `Le filtre « Personne » permet de voir ce que chacun a ajouté.`,
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
-      `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté.`,
+      `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté : il apparaît barré chez les autres.`,
       `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]],
     accounts: ['Mon compte', 'Ici tu gères ton profil et ton mot de passe.', [
       `<b>Ma photo</b> : touche le crayon posé dessus pour prendre un dessin encore libre, choisir une photo ou la recadrer.`,
@@ -2317,8 +2347,11 @@ function listCard(p){
   const its = aggregate(rowsOf(p)), xs = extrasOf(p), n = its.length + xs.length;
   const of = k => xs.filter(x => CATS[x.cat] && CATS[x.cat].s === k).length;
   const sum = [[its.length, 'pour les plats'], [of('repas'), 'petit-déjeuner'], [of('boisson'), 'boisson(s)'], [of('logi'), 'maison']].filter(x => x[0]).map(x => x[0] + ' ' + x[1]);
-  const head = listHead(p, n ? sum : 'Rien pour l’instant', n);
-  return n ? `<details class="card glist" data-key="gl-${esc(p)}"><summary>${head}</summary><ul class="plain">${its.map(it => `<li>${esc(labelOf(it))}</li>`).join('')}${xs.map(x => `<li>${esc(itemText(x.name, x.q, x.u))}</li>`).join('')}</ul></details>` : `<div class="card glist"><div class="gl-h">${head}</div></div>`;
+  // Ce que la personne a déjà acheté est barré ; la pastille compte ce qui reste, comme dans ma liste
+  const got = its.filter(it => bought(p, 'k|' + it.key)).length + xs.filter(x => bought(p, 'x|' + x.id)).length;
+  const li = (key, t) => bought(p, key) ? `<li class="ok"><s>${esc(t)}</s></li>` : `<li>${esc(t)}</li>`;
+  const head = listHead(p, n ? (got ? `${got} sur ${n} acheté(s)` : sum) : 'Rien pour l’instant', n - got);
+  return n ? `<details class="card glist" data-key="gl-${esc(p)}"><summary>${head}</summary><ul class="plain">${its.map(it => li('k|' + it.key, labelOf(it))).join('')}${xs.map(x => li('x|' + x.id, itemText(x.name, x.q, x.u))).join('')}</ul></details>` : `<div class="card glist"><div class="gl-h">${head}</div></div>`;
 }
 function guestsHTML(){
   const others = PEOPLE.filter(p => p !== me);
@@ -2439,7 +2472,7 @@ function breakForm(){
 function breakHTML(){
   // Même filtre « Personne » que les plats ; ici il porte sur la personne affichée, celle qui achète
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => x.cat === 'petitdej' && (!FBY.ideas || (x.to || x.by) === FBY.ideas));
-  const list = items.length ? items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : `<p class="when">${FBY.ideas ? 'Aucun article pour ' + esc(FBY.ideas) + '.' : 'Rien pour l’instant.'}</p>`;
+  const list = items.length ? items.map(x => `<div class="mrow${okRow(x.to || x.by, 'x|' + x.id)}"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}${`<button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('') : `<p class="when">${FBY.ideas ? 'Aucun article pour ' + esc(FBY.ideas) + '.' : 'Rien pour l’instant.'}</p>`;
   return `<div class="card"><h3>Petit-déjeuner · ${items.length} article(s)</h3>${list}</div>`;
 }
 async function addBreak(){
@@ -2583,7 +2616,7 @@ function drinkForm(kind, hint){
 function buyersHTML(kind){
   const items = Object.keys(EXTRAS_DOCS).map(id => Object.assign({id}, EXTRAS_DOCS[id])).filter(x => CATS[x.cat] && CATS[x.cat].s === kind && (!FBY.split || (x.to || x.by) === FBY.split));
   if (!items.length) return '';
-  return `<div class="card"><h3>${kind === 'logi' ? 'Maison' : 'Boissons'} · ${items.length} article(s)</h3>` + items.map(x => `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
+  return `<div class="card"><h3>${kind === 'logi' ? 'Maison' : 'Boissons'} · ${items.length} article(s)</h3>` + items.map(x => `<div class="mrow${okRow(x.to || x.by, 'x|' + x.id)}"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${buyerHTML(`data-xbuy="${esc(x.id)}"`, x.to || x.by || '?', x.name)}</div>`).join('') + '</div>';
 }
 function viewDrinks(kind){
   const section = (kind, title, hint) => {
@@ -2593,7 +2626,7 @@ function viewDrinks(kind){
     const body = cats.map(([k, l]) => {
       const list = items.filter(x => x.cat === k);
       if (!list.length) return '';
-      return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
+      return `<div class="rayon">${esc(l)}</div>` + list.map(x => XEDIT === x.id ? xEditRow(x, kind) : `<div class="mrow${okRow(x.to || x.by, 'x|' + x.id)}"><span class="nm">${esc(itemText(x.name, x.q, x.u))}</span>${`<button class="iicon" data-act="xedit" data-doc="${esc(x.id)}" title="Modifier" aria-label="Modifier">${ICO.pen}</button><button class="iicon iicon-del" data-act="xdel" data-doc="${esc(x.id)}" title="Retirer" aria-label="Retirer">${ICO.trash}</button>`}</div>`).join('');
     }).join('');
     return filtersBar(kind) + `<div class="card"><h3>${items.length ? items.length + ' article(s)' : 'Liste'}</h3>${body || '<p class="when">Rien pour l\'instant.</p>'}</div>`;
   };
@@ -2610,6 +2643,8 @@ let PLANEDIT = false;
 let SUGG = {};
 // Unités proposées dans la liste déroulante
 const UNIT_LIST = ['Sans quantité','pièce(s)','kg','g','l','ml','c. à soupe','c. à café'];
+// Libellés courts dans la liste déroulante ; la valeur enregistrée ne change pas
+const UNIT_SHORT = {'Sans quantité':'Sans','pièce(s)':'pièce','c. à soupe':'c. à s.','c. à café':'c. à c.'};
 const canonU = s => norm(s).replace(/cuill\w*/g, 'c').replace(/\(s\)/g, '').replace(/[.\s]/g, '').replace(/s$/, '');
 function unitOf(u){ const k = canonU(u || ''); return k ? (UNIT_LIST.find(x => canonU(x) === k) || '') : ''; }
 // Condiments : pas de quantité ni d'unité, seulement un élément à prévoir
@@ -2630,7 +2665,7 @@ function fitUnit(el){
   t.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:' + getComputedStyle(el).font;
   t.textContent = o ? o.textContent : '';
   document.body.appendChild(t);
-  el.style.width = Math.ceil(t.getBoundingClientRect().width + 40) + 'px';
+  el.style.width = Math.ceil(t.getBoundingClientRect().width + (el.closest('.irow, .srow') ? 31 : 40)) + 'px';
   el.style.maxWidth = '100%';
   t.remove();
 }
@@ -2645,12 +2680,12 @@ function syncQty(t){
 }
 function qtyCell(kind, id, j, r){
   if (noQty(r)) return '';
-  return `<input type="text" id="${kind}-${esc(id)}-${j}-q" data-${kind}="${esc(id)}" data-idx="${j}" data-w="q" value="${esc(r.q)}" placeholder="Quantité">`;
+  return `<input type="text" id="${kind}-${esc(id)}-${j}-q" data-${kind}="${esc(id)}" data-idx="${j}" data-w="q" value="${esc(r.q)}" placeholder="Qté" aria-label="Quantité" inputmode="decimal" autocomplete="off">`;
 }
 function unitCell(kind, id, j, r){
   if (isCond(r.n)) return '<span></span>';
   const cur = unitOf(r.u);
-  return `<select id="${kind}-${esc(id)}-${j}-u" data-${kind}="${esc(id)}" data-idx="${j}" data-w="u" class="unit${cur ? '' : ' bad'}" aria-label="Unité"><option value="">Unité ?</option>${UNIT_LIST.map(x => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  return `<select id="${kind}-${esc(id)}-${j}-u" data-${kind}="${esc(id)}" data-idx="${j}" data-w="u" class="unit${cur ? '' : ' bad'}" aria-label="Unité"><option value="">Unité ?</option>${UNIT_LIST.map(x => `<option value="${esc(x)}"${x === cur ? ' selected' : ''}>${esc(UNIT_SHORT[x] || x)}</option>`).join('')}</select>`;
 }
 // Découpe une ligne du type « 200 g de farine » en quantité, unité et ingrédient
 const UNIT_SUGG = /^(kg|g|gr|l|cl|ml|c\.? ?à soupe|c\.? ?à café|cuillères? à soupe|cuillères? à café|pincées?|gousses?|bottes?|bouquets?|pièces?|tranches?|boîtes?|sachets?|feuilles?|brins?)\s+(?:d['’]\s*|de\s+|du\s+|des\s+)?/i;
@@ -2681,7 +2716,7 @@ async function acceptSugg(id){
 function webBlock(id, d){
   const sug = SUGG[id];
   const link = 'https://www.google.com/search?q=' + encodeURIComponent('recette ' + d.name);
-  const rows = sug ? sug.map((r, j) => `<div class="srow${noQty(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${unitCell('sug', id, j, r)}${qtyCell('sug', id, j, r)}</div>`).join('') : '';
+  const rows = sug ? sug.map((r, j) => `<div class="srow${noQty(r) ? ' noq' : ''}"><input type="checkbox" data-sugk="${esc(id)}" data-idx="${j}"${r.keep ? ' checked' : ''} aria-label="Garder"><input type="text" id="sug-${id}-${j}-n" data-sug="${esc(id)}" data-idx="${j}" data-w="n" value="${esc(r.n)}" placeholder="Ingrédient">${qtyCell('sug', id, j, r)}${unitCell('sug', id, j, r)}</div>`).join('') : '';
   return `<div class="webbox"><p style="margin:0 0 8px"><a class="rlink" target="_blank" rel="noopener" href="${esc(link)}">Chercher une recette sur internet →</a></p><label class="lbl">Colle ici la liste des ingrédients trouvée</label><textarea id="paste-${esc(id)}" class="wide" rows="3" placeholder="Une ligne par ingrédient, par exemple : 200 g de farine"></textarea><div class="actions" style="margin:6px 0 10px"><button class="ghost" data-act="ingparse" data-slot="${esc(id)}">Proposer ces ingrédients</button></div>${sug ? `<p class="hint-h">Coche ceux à garder, corrige si besoin :</p>${rows}<div class="actions"><button class="main" data-act="ingaccept" data-slot="${esc(id)}">Ajouter les ingrédients cochés</button></div>` : ''}</div>`;
 }
 // Un même plat placé sur plusieurs jours : une seule liste d'ingrédients, partagée
@@ -2697,6 +2732,18 @@ function dishIds(){
   });
 }
 function placesOf(id){ return siblingIds(id).map(x => slotLabel(x)).join(' · '); }
+// Nouvel ingrédient : unité « Sans quantité » par défaut, curseur dans le nom. Une ligne encore vide est réutilisée.
+function addIng(id){
+  const l = ingDraft(id);
+  if (!l.length || (l[l.length - 1].n || '').trim()) { l.push({q: '', u: 'Sans quantité', n: ''}); render(); }
+  $(`ing-${id}-${l.length - 1}-n`)?.focus();
+}
+// Entrée : ingrédient suivant, ou nouvelle ligne à la fin de la liste
+function nextIng(id, j){
+  const l = ingDraft(id);
+  if (j < l.length - 1) $(`ing-${id}-${j + 1}-n`)?.focus();
+  else addIng(id);
+}
 function ingDraft(id){
   if (!ING[id]) ING[id] = composition(id);
   return ING[id];
@@ -2848,7 +2895,7 @@ document.addEventListener('click', e => {
   if (act === 'guide') { GUIDE = true; render(); return; }
   if (act === 'guideclose') { GUIDE = false; if (me) { try { localStorage.setItem('noel-guide-' + me, '1'); } catch (e) {} } render(); return; }
   if (act === 'seenpropose') { markSeen(); ITYP = 'plat'; VIEW = 'ideas'; OPEN_D['add-idea'] = true; render(); return; }
-  if (act === 'ingadd') { ingDraft(d.slot).push({q: '', u: '', n: ''}); render(); return; }
+  if (act === 'ingadd') { addIng(d.slot); return; }
   if (act === 'ingparse') { parseSuggest(d.slot); return; }
   if (act === 'ingaccept') { acceptSugg(d.slot); return; }
   if (act === 'xedit') { XEDIT = d.doc; render(); return; }
@@ -2890,7 +2937,13 @@ document.addEventListener('change', e => {
     render(); // le compteur et la barre suivent chaque coche
     return;
   }
-  if (d.ing !== undefined && d.w === 'u') { ingDraft(d.ing)[+d.idx].u = t.value; render(); return; }
+  if (d.ing !== undefined && d.w === 'u') {
+    const r = ingDraft(d.ing)[+d.idx];
+    r.u = t.value; render();
+    // Une unité vient d'être choisie : il ne manque plus que la quantité
+    if (!noQty(r) && !r.q) $(`ing-${d.ing}-${d.idx}-q`)?.focus();
+    return;
+  }
   if (d.sug !== undefined && d.w === 'u') { SUGG[d.sug][+d.idx].u = t.value; render(); return; }
   if (d.qfix) { if (t.value.trim()) setQty(d.qfix, t.value.trim()); return; }
   if (d.sugk !== undefined) { SUGG[d.sugk][+d.idx].keep = t.checked; return; }
@@ -2914,6 +2967,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && DEL) { DEL = null; render(); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('avphoto')) { e.preventDefault(); $('avfile').click(); return; }
   if (e.key !== 'Enter') return;
+  if (!GUEST && !e.isComposing && e.target.dataset && e.target.dataset.ing !== undefined && e.target.tagName === 'INPUT') { e.preventDefault(); nextIng(e.target.dataset.ing, +e.target.dataset.idx); return; }
   const id = e.target.id || '';
   if (id === 'iname') addIdea();
   else if (id === 'acc-user' || id === 'acc-login') { e.preventDefault(); if (id === 'acc-user' && $('acc-login') && !$('acc-login').value) $('acc-login').focus(); else login(); }
