@@ -384,6 +384,18 @@ details.glist>summary .gl-p{white-space:nowrap}
 .glist>summary,.glist>.gl-h{gap:var(--gg);font-size:1rem}
 .glist .gl-n b{font-size:1rem;font-weight:700}
 .mylist .prog{margin-top:12px}
+/* Onglets de la liste, et historique des achats */
+.vcats.lt{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.vcats.lt .vcat{padding-left:4px;padding-right:4px;white-space:nowrap}
+@media (max-width:600px){.vcats.lt .ic{display:none}.vcats.lt .vcat{font-size:.86rem}}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed #e8dcc8}
+.hrow .av{width:32px;height:32px}
+.hrow .nm{display:flex;flex-direction:column;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+/* Récapitulatif des articles achetés, sous ce qui reste à acheter */
+.got{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+details.card .got>summary{font-weight:600;font-size:.95rem;color:var(--green);min-height:36px}
+details.card .got:not([open])>summary::after{transform:none}
+.got .mrow.ok .nm{text-decoration:none;opacity:1;color:var(--muted)}
 .two.lists{align-items:start}
 .two.lists>.card.glist{margin-bottom:0}
 .nav:empty{display:none}
@@ -708,6 +720,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 @media (max-width:349px){
   .tiles:not(.group) .tile .tt{white-space:normal;line-height:1.25;padding-top:2px}
+  .vcats.lt.lt .vcat{font-size:.8rem}
   .vcats.two .vcat{padding-left:4px;padding-right:4px;font-size:.8rem;white-space:nowrap}
   .idea-row{grid-template-columns:minmax(0,1fr);gap:8px}
   .idea-row .iacts{justify-content:flex-end}
@@ -847,6 +860,7 @@ const ICO = {
   maison: svgI('<path d="M4 10.5 12 4l8 6.5V20H4z"/>'),
   boisson: svgI('<path d="M8 3h8l-.8 7.2a3.2 3.2 0 0 1-6.4 0z"/><path d="M12 13.4V21M8.5 21h7"/>'),
   logi: svgI('<path d="M4 10.5 12 4l8 6.5V20H4z"/>'),
+  hist: svgI('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 3.8v4.6h4.6M12 7.5V12l3 2"/>'),
   cart: svgI('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.8l2.5 11.5h10.4l2.3-7.8H6.3"/>'),
   calendar: svgI('<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/>'),
   out: svgI('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15.5 8l4 4-4 4M19.5 12H10"/>'),
@@ -1751,10 +1765,16 @@ function setDone(key, v){
   const w = waitOf(); w[key] = v; saveWait(me, w);
   sendDone(key, v);
 }
+// Nom et quantité d'un article acheté, d'après les listes actuelles
+function doneLabel(p, key){
+  if (key.startsWith('x|')) { const x = EXTRAS_DOCS[key.slice(2)]; return x ? itemText(x.name, x.q, x.u) : ''; }
+  const it = aggregate(rowsOf(p)).find(i => 'k|' + i.key === key);
+  return it ? itemText(it.name, qtyOf(it), '') : '';
+}
 async function sendDone(key, v){
-  const p = me, ref = cols.achats.doc(doneId(p, key));
+  const p = me, ref = cols.achats.doc(doneId(p, key)), n = doneLabel(p, key); // le nom est gardé pour l'historique
   try {
-    await (v ? ref.set({p, k: key, at: new Date().toISOString()}) : ref.delete());
+    await (v ? ref.set(Object.assign({p, k: key, at: new Date().toISOString()}, n && {n})) : ref.delete());
     if (p !== me) return;
     const w = waitOf();
     if (w[key] === v) { delete w[key]; saveWait(p, w); }
@@ -2244,8 +2264,9 @@ function guideCtx(){
       `Le filtre « Personne » permet de voir ce que chacun a ajouté.`,
       `Les articles apparaissent ensuite dans la liste de la personne qui les achète.`]],
     list: ['Liste', 'Ta liste de courses, et la répartition des achats.', [
-      `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté : il apparaît barré chez les autres.`,
-      `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`]],
+      `<b>Ma liste</b> : tout ce que tu dois acheter, par rayon. Coche un article une fois acheté : il passe dans « Achetés », en bas de ta liste, et apparaît barré chez les autres.`,
+      `<b>Qui achète quoi</b> : pour chaque plat, touche l’avatar pour choisir qui achète chaque ingrédient. Par défaut, c'est la personne qui a proposé le plat.`,
+      `<b>Historique</b> : tout ce qui a été acheté, par qui et quand.`]],
     accounts: ['Mon compte', 'Ici tu gères ton profil et ton mot de passe.', [
       `<b>Ma photo</b> : touche le crayon posé dessus pour prendre un dessin encore libre, choisir une photo ou la recadrer.`,
       `<b>Mon prénom</b> : touche le crayon pour le modifier, c’est enregistré tout seul.`,
@@ -2758,7 +2779,7 @@ function ingDraft(id){
 }
 let LSUB = 'mine';
 // Filtres par personne : « qui a saisi » (proposé par, ou ajouté par pour les boissons et la maison)
-let FBY = {ideas: '', boisson: '', logi: ''};
+let FBY = {hist: '', ideas: '', boisson: '', logi: ''};
 // Filtre par thème (catégorie) sur Boissons et Maison ; cumulable avec le filtre par personne
 let FCAT = {boisson: '', logi: ''};
 // Une seule ligne de filtres : par personne, puis par thème (cumulables)
@@ -2786,13 +2807,29 @@ function firstVisit(){ try { return !!me && !localStorage.getItem('noel-seen-' +
 function markSeen(){ try { localStorage.setItem('noel-seen-' + me, '1'); } catch (e) {} }
 function lsubTabs(){
   const b = (k, ico, l) => `<button class="vcat${LSUB === k ? ' on' : ''}" role="tab" aria-selected="${LSUB === k}" data-act="lsub" data-k="${k}">${ico} ${l}</button>`;
-  return `<div class="vcats two" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, GUEST ? 'Les listes' : 'Ma liste (' + remainingCount() + ')')}</div>`;
+  return `<div class="vcats lt" role="tablist">${b('split', ICO.pen, 'Qui achète quoi')}${b('mine', ICO.cart, GUEST ? 'Les listes' : 'Ma liste (' + remainingCount() + ')')}${GUEST && !Object.keys(DONE_DOCS).length ? '' : b('hist', ICO.hist, 'Historique')}</div>`;
+}
+// Historique : tout ce que chacun a coché comme acheté, du plus récent au plus ancien, jour par jour
+function histHTML(){
+  const rows = Object.values(DONE_DOCS).filter(x => x.p && x.k && (!FBY.hist || x.p === FBY.hist))
+    .map(x => {
+      const d = new Date(x.at || NaN), ok = !isNaN(d);
+      // Article supprimé depuis, coché avant que l'historique garde les noms : il reste au moins le nom de l'ingrédient
+      const label = x.n || doneLabel(x.p, x.k) || (x.k.startsWith('k|') ? x.k.split('|')[1] : 'Article retiré de la liste');
+      return {p: x.p, label, t: ok ? +d : 0,
+        day: ok ? d.toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'}) : 'Date inconnue',
+        hour: ok ? d.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}).replace(':', ' h ') : ''};
+    }).sort((a, b) => b.t - a.t || a.label.localeCompare(b.label, 'fr'));
+  if (!rows.length) return `<p class="when">${FBY.hist ? esc(FBY.hist) + ' n’a rien coché pour l’instant.' : 'Rien n’a encore été acheté. Chaque article coché dans une liste apparaît ici.'}</p>`;
+  const days = [...new Set(rows.map(x => x.day))];
+  return `<div class="card"><h3>${rows.length} article(s) acheté(s)</h3>${days.map(day => `<div class="rayon">${esc(day)}</div>${rows.filter(x => x.day === day).map(x => `<div class="hrow">${avatarHTML(x.p)}<span class="nm"><span>${esc(x.label)}</span><span class="when">${esc(x.p)}</span></span><span class="when">${esc(x.hour)}</span></div>`).join('')}`).join('')}</div>`;
 }
 function viewList(){
   if (LSUB === 'split') {
     if (LCAT === 'boisson' || LCAT === 'logi') return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + buyersHTML(LCAT);
     return lsubTabs() + segTabs(LCAT, 'lcat', SPLITTABS()) + fbar('split') + (splitHTML() || `<p class="when">Rien à répartir ici pour l’instant.${GUEST ? '' : ' Note les ingrédients d’un plat avec son bouton Composer, dans Repas.'}</p>`);
   }
+  if (LSUB === 'hist') return lsubTabs() + fbar('hist') + histHTML();
   return lsubTabs() + (GUEST ? guestLists() : viewListMine());
 }
 function viewListMine(){
@@ -2813,12 +2850,16 @@ function viewListMine(){
     return `<label class="mrow${done ? ' ok' : ''}"><input type="checkbox" data-done="${esc('x|' + x.id)}"${done ? ' checked' : ''}><span class="nm"><span>${esc(itemText(x.name, x.q, x.u))}</span></span>${missing ? `<input type="text" class="qin" data-qfix="${esc('x|' + x.id)}" placeholder="Quantité">` : ''}</label>`;
   };
   const exHTML = Object.keys(CATS).map(k => {
-    const list = ex.filter(x => x.cat === k);
+    const list = ex.filter(x => x.cat === k && !dm['x|' + x.id]);
     return list.length ? `<div class="rayon rz" data-rz="${CATS[k].s === 'boisson' ? 'boisson' : 'maison'}">${esc(CATS[k].l)}</div>` + list.map(exRow).join('') : '';
   }).join('');
+  // Un article coché quitte la liste et rejoint « Achetés », replié au départ ; le décocher le remet dans la liste
+  const todo = items.filter(it => !dm['k|' + it.key]);
+  const got = items.filter(it => dm['k|' + it.key]).map(rowFn).join('') + ex.filter(x => dm['x|' + x.id]).map(exRow).join('');
+  const gotHTML = doneN ? `<details class="got" data-key="gl-achetes"><summary>Achetés (${doneN})</summary>${got}</details>` : '';
   // Ma liste est dépliée au départ, celles des autres sont repliées ; le choix est gardé ensuite
   const mine = total
-    ? `<details class="card glist mylist" data-key="gl-moi" open><summary>${listHead(me, `${doneN} sur ${total} coché(s)`, total - doneN)}</summary><div class="prog"><span style="width:${pct}%"></span></div>${byRayon(items, rowFn)}${exHTML}</details>`
+    ? `<details class="card glist mylist" data-key="gl-moi" open><summary>${listHead(me, `${doneN} sur ${total} acheté(s)`, total - doneN)}</summary><div class="prog"><span style="width:${pct}%"></span></div>${doneN === total ? '<p class="when" style="margin:8px 0 0">Tout est acheté.</p>' : byRayon(todo, rowFn) + exHTML}${gotHTML}</details>`
     : `<div class="card glist mylist"><div class="gl-h">${listHead(me, 'Rien à acheter pour l’instant', 0)}</div></div>`;
   return `${mine}
     <h2 style="margin-top:22px">Les listes des autres</h2>
